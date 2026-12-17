@@ -453,6 +453,8 @@ html,body{font-size:calc(17px * var(--sc))}
 .gtile .gtnm{font-size:calc(10.5px * var(--sc));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gtile.empty{border-style:dashed;background:transparent}
 .scard.renal{border-color:#7a5a22;background:#241d10}
+.fbar.fletters{gap:calc(6px * var(--sc))}
+.chip.flet{width:calc(28px * var(--sc));height:calc(26px * var(--sc));padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .vaso{padding:calc(7px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #1e3446}
 .vaso:first-of-type{border-top:0;padding-top:0}
 .vaso .vname{font-size:calc(11px * var(--sc));color:#9fd8ff;font-weight:600;margin-bottom:calc(4px * var(--sc))}
@@ -1000,9 +1002,8 @@ function careView(){
  grps.sort();
  const F=UI.bedFilter||{};
  if(grps.length){
-  h+='<div class="fbars"><div class="fbar"><span class="fbl">المجموعة \\ Group</span>'+
-   '<button class="chip'+(F.grp?'':' on')+'" data-act="bedfilter" data-k="grp" data-v="">الكل \\ All</button>'+
-   grps.map(function(v){ return '<button class="chip'+(F.grp===v?' on':'')+'" data-act="bedfilter" data-k="grp" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('')+
+  h+='<div class="fbars"><div class="fbar fletters">'+
+   grps.map(function(v){ return '<button class="chip flet'+(F.grp===v?' on':'')+'" data-act="bedfilter" data-k="grp" data-v="'+esc(v)+'" title="'+esc(v)+'">'+esc(v)+'</button>'; }).join('')+
    '</div></div>';
  }
  const vis=beds.filter(function(b){ const p2=pOfBed(b);
@@ -1996,7 +1997,7 @@ document.addEventListener('click', function(e){
  if(act==='settings'){ openSettings(); return; }
  if(act==='bedgrid'){ UI.bedGrid=!UI.bedGrid; try{localStorage.setItem('icu-bedgrid',UI.bedGrid?'1':'0');}catch(e){} render(); return; }
  if(act==='bedmode'){ DB.groupMode=ds.m||'none'; persist(); render(); return; }
- if(act==='bedfilter'){ UI.bedFilter=UI.bedFilter||{}; UI.bedFilter[ds.k]=ds.v||''; try{localStorage.setItem('icu-bedfilter',JSON.stringify(UI.bedFilter));}catch(e){} render(); return; }
+ if(act==='bedfilter'){ UI.bedFilter=UI.bedFilter||{}; const kk=ds.k, vv=ds.v||''; UI.bedFilter[kk]=(vv&&UI.bedFilter[kk]===vv)?'':vv; try{localStorage.setItem('icu-bedfilter',JSON.stringify(UI.bedFilter));}catch(e){} render(); return; }
  if(act==='bedgroup'){ openBedGroup(ds.bed); return; }
  if(act==='bgfill'){ const t=$('#bg-'+ds.k); if(t) t.value=ds.v||''; return; }
  if(act==='savebedgroup'){ const b=bedById(ds.bed); if(!b) return;
