@@ -108,6 +108,8 @@ h1,h2,h3,b{font-weight:600}
 .fitem .in{min-width:72px}
 .fitem .frow+.frow{margin-top:6px}
 .fitem .dlab{font-size:9px;gap:3px}
+.cname{display:flex;align-items:center;gap:3px}
+.cname .in{min-width:0;width:auto}
 .fauto{font-size:8px;padding:0 3px;color:#5fe0bd;border:1px solid var(--green);border-radius:6px;padding:1px 5px;text-transform:uppercase;letter-spacing:.4px}
 .railbtn .r-ar{font-size:10.5px}
 .railbtn.long .r-ar{font-size:9.5px;line-height:1.3}
@@ -301,14 +303,13 @@ function toast(msg){ const t=$('#toast'); t.innerHTML='<span>'+esc(msg)+'</span>
 /* ================= lab panel (matches the unit flow sheet) ================= */
 const LAB_PANEL=[
  {g:'CBC', items:[['wbc','WBCs','×10³/µL'],['rbc','RBCs','×10⁶/µL'],['hb','Hb','g/dL'],['hct','Hct','%'],['plt','Platelets','×10³/µL']]},
- {g:'Coagulation', items:[['pt','PT','sec'],['pc','PC','%'],['inr','INR',''],['ptt','PTT','sec']]},
- {g:'Liver', items:[['tp','Total Protein','g/dL'],['alb','Albumin','g/dL'],['tbil','T.Bilirubin','mg/dL'],['dbil','D.Bilirubin','mg/dL'],['alt','ALT (SGPT)','U/L'],['ast','AST (SGOT)','U/L'],['alp','ALP','U/L']]},
- {g:'Kidney', items:[['urea','Urea','mg/dL'],['creat','Creatinine','mg/dL'],['uric','Uric acid','mg/dL']]},
- {g:'Electrolytes', items:[['na','Na+','mEq/L'],['k','K+','mEq/L'],['ca','Ca++','mg/dL'],['mg','Mg++','mg/dL'],['po4','PO4','mg/dL']]},
- {g:'Cardiac', items:[['cpk','CPK','U/L'],['cpkmb','CPK-MB','U/L'],['ldh','LDH','U/L'],['trop','Troponin','ng/mL']]},
- {g:'Lipid', items:[['chol','Cholesterol','mg/dL'],['tg','Triglycerides','mg/dL'],['ldl','LDL','mg/dL'],['hdl','HDL','mg/dL']]},
- {g:'ABG', items:[['ph','pH',''],['pco2','PCO2','mmHg'],['o2sat','O2 sat','%'],['hco3','HCO','mmol/L']]},
- {g:'Others', items:[['esr','ESR','mm/h'],['crp','CRP','mg/L'],['x1','—',''],['x2','—','']]}
+ {g:'وظائف الكلى \\ KFT', items:[['urea','Urea','mg/dL'],['creat','Creatinine','mg/dL'],['uric','Uric acid','mg/dL'],['na','Na+','mEq/L'],['k','K+','mEq/L'],['ca','Ca++','mg/dL'],['mg','Mg++','mg/dL'],['po4','PO4','mg/dL']]},
+ {g:'غازات الدم \\ ABG', items:[['ph','pH',''],['po2','PaO2','mmHg'],['pco2','PaCO2','mmHg'],['hco3','HCO3','mmol/L'],['be','Base excess','mmol/L'],['lac','Lactate','mmol/L'],['o2sat','SaO2','%']]},
+ {g:'وظائف الكبد \\ LFT', items:[['tp','Total Protein','g/dL'],['alb','Albumin','g/dL'],['tbil','T.Bilirubin','mg/dL'],['dbil','D.Bilirubin','mg/dL'],['alt','ALT (SGPT)','U/L'],['ast','AST (SGOT)','U/L'],['alp','ALP','U/L']]},
+ {g:'التجلط \\ Coagulation', items:[['pt','PT','sec'],['pc','PC','%'],['inr','INR',''],['ptt','PTT','sec']]},
+ {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L'],['cpkmb','CPK-MB','U/L'],['ldh','LDH','U/L'],['trop','Troponin','ng/mL']]},
+ {g:'الدهون \\ Lipids', items:[['chol','Cholesterol','mg/dL'],['tg','Triglycerides','mg/dL'],['ldl','LDL','mg/dL'],['hdl','HDL','mg/dL']]},
+ {g:'الباقي \\ Others', items:[['esr','ESR','mm/h'],['crp','CRP','mg/L']]}
 ];
 const CRIT={k:[6,2.5],na:[155,120],hb:[null,7],plt:[null,20],ph:[null,7.2]};
 function isCrit(key,val){
@@ -347,9 +348,9 @@ add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Pos
  pres:{complaint:'Progressive dyspnea over 3 days with central chest pain; transferred after deterioration at another hospital.',dx:'Post-op CABG · cardiogenic shock improving'},
  history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2015',tx:'Amlodipine 5 mg OD'},{id:uid('c'),name:'Type 2 diabetes',since:'2010',tx:'Metformin 1 g BD (held)'},{id:uid('c'),name:'Ischemic heart disease',since:'2018',tx:'Aspirin 81 mg OD · Atorvastatin 40 mg ON'}],meds:'Aspirin 81 mg OD · Atorvastatin 40 mg ON · Amlodipine 5 mg OD'},
  labs:[
-  {id:uid('l'),date:'2026-12-15',time:'06:30',vals:{wbc:'14.2',hb:'8.0',plt:'310',urea:'96',creat:'1.9',na:'134',k:'4.6',crp:'120',ph:'7.31',pco2:'46',hco3:'22',o2sat:'92',trop:'0.8'},prev:{}},
-  {id:uid('l'),date:'2026-12-16',time:'07:00',vals:{wbc:'12.8',hb:'9.1',plt:'292',urea:'68',creat:'1.5',na:'136',k:'4.4',crp:'96',ph:'7.34',pco2:'43',hco3:'23',o2sat:'94'},prev:{}},
-  {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'11.4',hb:'10.2',plt:'268',urea:'42',creat:'1.1',na:'137',k:'4.1',crp:'74',ph:'7.38',pco2:'40',hco3:'24',o2sat:'96'},prev:{}}
+  {id:uid('l'),date:'2026-12-15',time:'06:30',vals:{wbc:'14.2',hb:'8.0',plt:'310',urea:'96',creat:'1.9',na:'134',k:'4.6',crp:'120',ph:'7.31',pco2:'46',hco3:'22',o2sat:'92',trop:'0.8',po2:'68',lac:'3.2'},prev:{}},
+  {id:uid('l'),date:'2026-12-16',time:'07:00',vals:{wbc:'12.8',hb:'9.1',plt:'292',urea:'68',creat:'1.5',na:'136',k:'4.4',crp:'96',ph:'7.34',pco2:'43',hco3:'23',o2sat:'94',po2:'76',lac:'2.1'},prev:{}},
+  {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'11.4',hb:'10.2',plt:'268',urea:'42',creat:'1.1',na:'137',k:'4.1',crp:'74',ph:'7.38',pco2:'40',hco3:'24',o2sat:'96',po2:'88',lac:'1.4'},prev:{}}
  ],
  rad:[{id:uid('r'),name:'CT chest',date:'2026-12-15',text:'Bilateral basal atelectasis. No pleural effusion, no pneumothorax.'},
       {id:uid('r'),name:'Echo',date:'2026-12-15',text:'EF 40% · mild MR · no pericardial effusion · IVC 1.8 cm.'},
@@ -445,6 +446,7 @@ function normP(p){
  p.safety=p.safety||{allergy:'',code:'Full',isolation:'',height:''};
  p.today=p.today||{changed:'',p1:'',p2:'',p3:''};
  p.events=p.events||[]; p.rad=p.rad||[]; p.plans=p.plans||[]; p.labs=p.labs||[]; p.fluids=p.fluids||[];
+ p.labcustom=(p.labcustom||[]).map(function(c){ return {key:c.key||('c'+uid('x')),label:c.label||''}; });
  p.meds=(p.meds||[]).map(function(m){ return {id:m.id||uid('m'),name:m.name||'',dose:m.dose||'',start:m.start||'',end:m.end||'',status:(m.status==='stopped'||(m.end&&m.end!==''))?'stopped':'active'}; });
  p.slots=p.slots||{x1:'',x2:''};
  if(!p.tasks) p.tasks=(p.pending||[]).map(function(q){ return {id:q.id||uid('q'),text:q.text,owner:'',status:q.done?'done':'open',created:todayISO()}; });
@@ -657,17 +659,23 @@ function sectionBody(p,sec,bed){
   h+='<div class="labscroll"><table class="labgrid"><thead><tr><th class="lgn">Parameter</th>';
   sets.forEach(function(s,i){ h+='<th>'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+'</th>'; });
   h+='<th class="lgt">Trend</th></tr></thead><tbody>';
-  LAB_PANEL.forEach(function(g){
-   h+='<tr class="lgrprow"><td class="lgn">'+g.g+'</td><td colspan="'+(sets.length+1)+'"></td></tr>';
-   g.items.forEach(function(it){
-    const k=it[0], label=(k==='x1'||k==='x2')?(p.slots[k]||'Custom '+(k==='x1'?'1':'2')):it[1];
-    h+='<tr><td class="lgn">'+esc(label)+(it[2]?'<span class="lgu">'+esc(it[2])+'</span>':'')+'</td>';
-    sets.forEach(function(s){
-     const v=(s.vals&&s.vals[k]!==undefined&&s.vals[k]!==null)?s.vals[k]:'';
-     h+='<td><input class="lcell'+(isCrit(k,v)?' crit':'')+'" inputmode="decimal" data-f="labg" data-lid="'+s.id+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="—"></td>';
-    });
-    h+='<td class="lgt">'+trendHtml(sets,k)+'</td></tr>';
+  const cellRow=function(k,nameCell,unit){
+   let r='<tr><td class="lgn">'+nameCell+(unit?'<span class="lgu">'+esc(unit)+'</span>':'')+'</td>';
+   sets.forEach(function(s){
+    const v=(s.vals&&s.vals[k]!==undefined&&s.vals[k]!==null)?s.vals[k]:'';
+    r+='<td><input class="lcell'+(isCrit(k,v)?' crit':'')+'" inputmode="decimal" data-f="labg" data-lid="'+s.id+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="—"></td>';
    });
+   return r+'<td class="lgt">'+trendHtml(sets,k)+'</td></tr>';
+  };
+  LAB_PANEL.forEach(function(g,gi){
+   h+='<tr class="lgrprow"><td class="lgn">'+g.g+'</td><td colspan="'+(sets.length+1)+'"></td></tr>';
+   g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2]); });
+   if(gi===LAB_PANEL.length-1){
+    (p.labcustom||[]).forEach(function(cp){
+     h+=cellRow(cp.key,'<span class="cname"><input class="in sm2" style="font-size:11px;padding:4px 6px" data-f="labname" data-k="'+cp.key+'" value="'+esc(cp.label)+'" placeholder="اسم التحليل"><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
+    });
+    h+='<tr><td colspan="'+(sets.length+2)+'" style="padding:7px 4px"><button class="addbtn" data-act="addlabparam" style="margin:0">+ تحليل جديد \\ Add lab</button></td></tr>';
+   }
   });
   h+='</tbody></table></div>';
   h+='<button class="addbtn" data-act="newlab">+ New lab set</button>';
@@ -1543,6 +1551,13 @@ document.addEventListener('click', function(e){
  if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:'',rate:'',hours:'24'}); persist(); render(); } return; }
  if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
  if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
+ if(act==='addlabparam'&&p){ p.labcustom=p.labcustom||[]; p.labcustom.push({key:'c'+uid('x'),label:''}); persist(); render(); return; }
+ if(act==='dellabparam'&&p){
+  const k=ds.k;
+  p.labcustom=(p.labcustom||[]).filter(function(c){return c.key!==k;});
+  (p.labs||[]).forEach(function(s2){ if(s2.vals) delete s2.vals[k]; });
+  persist(); render(); return;
+ }
  if(act==='addmed'&&p){ p.meds=p.meds||[]; p.meds.push({id:uid('m'),name:'',dose:'',start:todayISO(),end:'',status:'active'}); persist(); render(); return; }
  if(act==='stopmed'&&p){ const m=(p.meds||[]).find(function(x){return x.id===ds.mid;}); if(m){ m.status='stopped'; m.end=todayISO(); persist(); render(); } return; }
  if(act==='resumemed'&&p){ const m=(p.meds||[]).find(function(x){return x.id===ds.mid;}); if(m){ m.status='active'; m.end=''; persist(); render(); } return; }
@@ -1619,6 +1634,12 @@ document.addEventListener('input', function(e){
   if(!d) return;
   const it=(d.items||[]).find(function(i){return i.id===el.getAttribute('data-iid');});
   if(it){ if(f==='fluid.label') it.label=v; else it.vol=v; saveSoon(); }
+  return;
+ }
+ if(f==='labname'){
+  const k=el.getAttribute('data-k');
+  const cp=(p.labcustom||[]).find(function(c){return c.key===k;});
+  if(cp){ cp.label=v; saveSoon(); }
   return;
  }
  if(f==='labg'){
