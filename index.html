@@ -452,6 +452,11 @@ html,body{font-size:calc(17px * var(--sc))}
 .gtile .gtn{font-size:calc(16px * var(--sc));font-weight:700;color:#f0b45a;line-height:1.1}
 .gtile .gtnm{font-size:calc(10.5px * var(--sc));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gtile.empty{border-style:dashed;background:transparent}
+.ksum{margin-top:calc(6px * var(--sc));display:flex;flex-direction:column;gap:calc(3px * var(--sc))}
+.ksum .krow{display:flex;align-items:baseline;justify-content:space-between;gap:calc(8px * var(--sc));font-size:calc(11.5px * var(--sc))}
+.ksum .krow span{color:var(--muted);font-size:calc(9.5px * var(--sc));letter-spacing:.04em;text-transform:uppercase;flex:0 0 auto}
+.ksum .krow b{color:#e8f2fb;font-weight:600;text-align:right}
+
 .gtile .gtb{position:absolute;top:calc(3px * var(--sc));right:calc(4px * var(--sc));font-size:calc(9.5px * var(--sc));font-weight:700;color:#9fd8ff;background:#17324a;border-radius:calc(5px * var(--sc));padding:0 calc(4px * var(--sc));line-height:1.45}
 .gtile.empty .gtn{color:var(--dim)}
 .fbars{margin:calc(4px * var(--sc)) 0 calc(8px * var(--sc))}
@@ -549,7 +554,7 @@ const T=(text,owner,status)=>({id:uid('q'),text:text,owner:owner||'',status:stat
 const P=(o)=>Object.assign({
  enc:o.enc,name:'',age:'',sex:'Male',weight:'',basic:'',tags:[],customTags:[],adm:todayISO(),
  vitals:{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''},
- nor:{dose:'',trend:'',ts:''},vent:{fio2:'',peep:'',mode:''},bal:{in:'',out:'',cum:''},
+ nor:{dose:'',trend:'',ts:''},dob:{dose:'',ts:''},vent:{fio2:'',peep:'',mode:''},bal:{in:'',out:'',cum:''},
  safety:{allergy:'',code:'Full',isolation:'',height:''},floor:'',grp:'',
  history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
  labs:[],rad:[],events:[],plans:[],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
@@ -560,7 +565,7 @@ const pts={}; const add=p=>{pts[p.enc]=p;};
 
 add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Post CABG day 2',adm:'2026-12-15',
  tags:['vent','nor'],updatedAt:'17/12 13:40',
- vitals:V(105,62,96,96,37.8,14,0.8,'13:40'),nor:{dose:'0.04',trend:'down',ts:'13:40'},vent:{fio2:'40',peep:'6',mode:'SIMV'},bal:{in:'1850',out:'1450',cum:'1200'},
+ vitals:V(105,62,96,96,37.8,14,0.8,'13:40'),nor:{dose:'0.04',trend:'down',ts:'13:40'},dob:{dose:'5',ts:'13:40'},vent:{fio2:'40',peep:'6',mode:'MV'},bal:{in:'1850',out:'1450',cum:'1200'},
  safety:{allergy:'Penicillin (rash)',code:'Full',isolation:'',height:'172'},
  pres:{complaint:'Progressive dyspnea over 3 days with central chest pain; transferred after deterioration at another hospital.',dx:'Post-op CABG · cardiogenic shock improving'},
  history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2015',tx:'Amlodipine 5 mg OD'},{id:uid('c'),name:'Type 2 diabetes',since:'2010',tx:'Metformin 1 g BD (held)'},{id:uid('c'),name:'Ischemic heart disease',since:'2018',tx:'Aspirin 81 mg OD · Atorvastatin 40 mg ON'}],meds:'Aspirin 81 mg OD · Atorvastatin 40 mg ON · Amlodipine 5 mg OD'},
@@ -586,7 +591,7 @@ add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Pos
 
 add(P({enc:'ENC-4M9B',name:'Mona A.',age:'34',sex:'Female',weight:'62',basic:'DKA · new T1DM',adm:'2026-12-16',
  tags:['flu'],updatedAt:'17/12 12:10',
- vitals:V(112,70,88,99,37.1,15,1.1,'12:10'),nor:{dose:'',trend:'',ts:''},vent:{fio2:'',peep:'',mode:''},bal:{in:'2400',out:'2600',cum:'-800'},
+ vitals:V(112,70,88,99,37.1,15,1.1,'12:10'),nor:{dose:'',trend:'',ts:''},vent:{fio2:'',peep:'',mode:'O2'},bal:{in:'2400',out:'2600',cum:'-800'},
  safety:{allergy:'',code:'Full',isolation:'',height:'165'},
  pres:{complaint:'Recurrent vomiting and deep rapid breathing since morning, with marked thirst and polyuria for a week.',dx:'DKA resolved · transitioning to subcutaneous insulin'},
  history:{chronic:[{id:uid('c'),name:'Type 1 diabetes (new)',since:'2026-12',tx:'IV insulin infusion — converting to SC'}],meds:'Insulin infusion · KCl 20 mEq in fluids'},
@@ -604,7 +609,7 @@ add(P({enc:'ENC-4M9B',name:'Mona A.',age:'34',sex:'Female',weight:'62',basic:'DK
 
 add(P({enc:'ENC-8T3C',name:'Sameh H.',age:'71',sex:'Male',weight:'85',basic:'Severe CAP · type 1 RF',adm:'2026-12-14',
  tags:['vent'],updatedAt:'17/12 11:25',
- vitals:V(118,68,104,94,38.2,11,0.5,'11:25'),nor:{dose:'',trend:'',ts:''},vent:{fio2:'45',peep:'8',mode:'SIMV'},bal:{in:'2100',out:'1900',cum:'900'},
+ vitals:V(118,68,104,94,38.2,11,0.5,'11:25'),nor:{dose:'',trend:'',ts:''},vent:{fio2:'45',peep:'8',mode:'MV'},bal:{in:'2100',out:'1900',cum:'900'},
  safety:{allergy:'',code:'Full',isolation:'Contact (MRSA screen pending)',height:'170'},
  pres:{complaint:'Cough with yellow sputum and fever for 4 days; worsening breathlessness today, cannot speak in full sentences.',dx:'Severe community-acquired pneumonia · right lower lobe'},
  history:{chronic:[{id:uid('c'),name:'COPD',since:'2012',tx:'Tiotropium inhaler'},{id:uid('c'),name:'Hypertension',since:'2009',tx:'Perindopril 5 mg OD'}],meds:'Tiotropium 18 mcg OD · Perindopril 5 mg OD'},
@@ -620,7 +625,7 @@ add(P({enc:'ENC-8T3C',name:'Sameh H.',age:'71',sex:'Male',weight:'85',basic:'Sev
 
 add(P({enc:'ENC-2W6D',name:'Karima F.',age:'58',sex:'Female',weight:'90',basic:'Post-op day 3',adm:'2026-12-15',
  tags:['nor','flu'],updatedAt:'17/12 10:05',
- vitals:V(100,58,92,97,37.4,15,0.9,'10:05'),nor:{dose:'0.03',trend:'flat',ts:'10:05'},vent:{fio2:'',peep:'',mode:''},bal:{in:'2600',out:'2200',cum:'-300'},
+ vitals:V(100,58,92,97,37.4,15,0.9,'10:05'),nor:{dose:'0.03',trend:'flat',ts:'10:05'},vent:{fio2:'',peep:'',mode:'O2'},bal:{in:'2600',out:'2200',cum:'-300'},
  safety:{allergy:'',code:'Full',isolation:'',height:'158'},
  pres:{complaint:'Generalised abdominal pain with rigidity for 2 days; presented in shock and taken for emergency surgery.',dx:'Intra-abdominal sepsis after Hartmann procedure · improving'},
  history:{chronic:[{id:uid('c'),name:'Obesity',since:'—',tx:'—'},{id:uid('c'),name:'Type 2 diabetes',since:'2016',tx:'Insulin Mixtard 30/70'}],meds:'Insulin Mixtard 30/70 · Enoxaparin 40 mg OD'},
@@ -635,7 +640,7 @@ add(P({enc:'ENC-2W6D',name:'Karima F.',age:'58',sex:'Female',weight:'90',basic:'
 
 add(P({enc:'ENC-5J8E',name:'Mahmoud O.',age:'45',sex:'Male',weight:'76',basic:'ICH · GCS 12',adm:'2026-12-17',
  tags:[],updatedAt:'17/12 13:00',
- vitals:V(158,92,78,98,36.9,12,1.3,'13:00'),nor:{dose:'',trend:'',ts:''},vent:{fio2:'',peep:'',mode:''},bal:{in:'1200',out:'1500',cum:'0'},
+ vitals:V(158,92,78,98,36.9,12,1.3,'13:00'),nor:{dose:'',trend:'',ts:''},vent:{fio2:'',peep:'',mode:'MV'},bal:{in:'1200',out:'1500',cum:'0'},
  safety:{allergy:'',code:'Full',isolation:'',height:'176'},
  pres:{complaint:'Sudden severe headache and vomiting, then reduced level of consciousness. Poorly controlled hypertension.',dx:'Right basal ganglia ICH · conservative management'},
  history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2019',tx:'Not on regular medication'}],meds:'Labetalol infusion · Mannitol 20%'},
@@ -658,6 +663,7 @@ function normP(p){
  if(!p) return p;
  p.vitals=p.vitals||{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''};
  p.nor=p.nor||{dose:'',trend:'',ts:''};
+ p.dob=p.dob||{dose:'',ts:''};
  p.vent=p.vent||{fio2:'',peep:'',mode:''};
  p.bal=p.bal||{in:'',out:'',cum:''};
  p.safety=p.safety||{allergy:'',code:'full',isolation:'',height:''};
@@ -838,20 +844,37 @@ function placeChip(bed){
  const bits=[bed.floor,bed.section,bed.grp].filter(function(x){return x&&String(x).trim()!=='';});
  return '<button class="bchip" data-act="bedgroup" data-bed="'+bed.id+'">'+(bits.length?esc(bits.join(' · ')):'+ مكان السرير \\ Place')+'</button>';
 }
+function respLine(p){
+ const m=String((p.vent&&p.vent.mode)||'').trim();
+ let base=m;
+ if(!base) base=((p.tags||[]).indexOf('vent')>=0)?'MV':'';
+ if(!base||/^none$/i.test(base)) return 'None';
+ const ex=[];
+ if(p.vent&&p.vent.fio2) ex.push('FiO2 '+p.vent.fio2+'%');
+ if(p.vent&&p.vent.peep) ex.push('PEEP '+p.vent.peep);
+ return base+(ex.length?' · '+ex.join(' · '):'');
+}
+function drugLine(p){
+ const b=[];
+ if(p.nor&&p.nor.dose) b.push('Nor '+p.nor.dose+(p.nor.trend==='up'?' ↑':p.nor.trend==='down'?' ↓':'')+' mcg/kg/min');
+ if(p.dob&&p.dob.dose) b.push('Dob '+p.dob.dose+' mcg/kg/min');
+ return b.length? b.join(' · '):'None';
+}
 function bedCard(bed){
  const p=pOfBed(bed);
  if(!p) return '<div class="bed empty" data-act="newpt" data-bed="'+bed.id+'"><div class="btop"><div class="bname">Bed '+esc(bed.no)+' — empty</div><button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div><div class="bmeta">Tap to admit a patient</div>'+placeChip(bed)+'</div>';
- const nt=openTasks(p), lp=latestPlan(p);
- return '<div class="bed'+(nt?' pend':'')+'" data-act="open" data-bed="'+bed.id+'">'+
+ const v=p.vitals||{}, lp=latestPlan(p);
+ return '<div class="bed" data-act="open" data-bed="'+bed.id+'">'+
  '<div class="btop"><div class="bname">'+esc(p.name||'Unnamed')+'</div><button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div>'+
  '<div class="bmeta">'+esc(p.age||'—')+' y · ICU day '+icuDay(p)+' · adm '+fmtDate(p.adm)+'</div>'+
  (p.pres.dx?'<div class="bdx">'+esc(p.pres.dx)+'</div>':'')+
- snapCells(p)+
- tagsHtml(p,false)+
- '<div class="bdash"></div>'+
+ '<div class="ksum">'+
+  '<div class="krow"><span>GCS</span><b>'+esc(v.gcs||'—')+'</b></div>'+
+  '<div class="krow"><span>Resp</span><b>'+esc(respLine(p))+'</b></div>'+
+  '<div class="krow"><span>Drugs</span><b>'+esc(drugLine(p))+'</b></div>'+
+ '</div>'+
  '<div class="bplan">'+(lp&&lp.text?esc(lp.text.split('\n')[0]):'<span class="muted">No plan yet</span>')+'</div>'+
- '<div class="bfoot"><span class="bupd">'+(p.updatedAt?('Updated '+esc(p.updatedAt)):'Not updated')+(nt?' · '+nt+' open task'+(nt>1?'s':''):'')+'</span>'+
- '<button class="repbtn" data-act="report" data-bed="'+bed.id+'">Final report</button></div>'+placeChip(bed)+
+ '<div class="bfoot" style="justify-content:flex-end"><button class="repbtn" data-act="report" data-bed="'+bed.id+'">Final report</button></div>'+
  '</div>';
 }
 function bedTile(b){
@@ -1134,6 +1157,10 @@ function sectionBody(p,sec,bed){
   '</div><div class="sgrid3" style="margin-top:7px">'+
   '<div class="fld'+(onNor?'':' off')+'"><span>Nor trend</span><select data-f="nor.trend"'+(onNor?'':' disabled')+'><option value="">—</option>'+['up','flat','down'].map(function(o){return '<option value="'+o+'"'+(p.nor.trend===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
   fld('FiO2 %','vent.fio2',p.vent.fio2,onVent)+fld('PEEP','vent.peep',p.vent.peep,onVent)+
+  '</div><div class="sgrid3" style="margin-top:7px">'+
+  '<div class="fld"><span>Resp support</span><select data-f="vent.mode">'+['','MV','NIV','O2','None'].map(function(o){return '<option value="'+o+'"'+(String(p.vent.mode||'')===o?' selected':'')+'>'+(o||'—')+'</option>';}).join('')+'</select></div>'+
+  fld('Dob mcg/kg/min','dob.dose',p.dob.dose)+
+  '<div class="fld"><span>&nbsp;</span><div class="in ro">—</div></div>'+
   '</div><div class="sgrid3" style="margin-top:7px">'+
   fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',p.bal.cum)+
   '</div>';
@@ -2073,7 +2100,7 @@ document.addEventListener('input', function(e){
  if(f.indexOf('.')>0){
   setPath(p,f,v);
   if(f==='vitals.sbp'||f==='vitals.dbp'){ p.vitals.map=''; const m=$('[data-f="vitals.map"]'); if(m) m.value=mapOf(p); }
-  if(f.indexOf('vitals.')===0||f.indexOf('nor.')===0||f.indexOf('bal.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); }
+  if(f.indexOf('vitals.')===0||f.indexOf('nor.')===0||f.indexOf('dob.')===0||f.indexOf('vent.')===0||f.indexOf('bal.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); }
   saveSoon(); return;
  }
 });
@@ -2125,6 +2152,7 @@ document.addEventListener('change', function(e){
   const pl=p.plans.find(function(y){return y.id===el.getAttribute('data-plid');});
   if(pl){ pl.date=el.value; persist(); render(); } return;
  }
+ if(f.indexOf('.')>0){ setPath(p,f,el.value); if(f.indexOf('vent.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); } saveSoon(); return; }
 });
 document.addEventListener('keydown', function(e){
  if(e.key!=='Enter') return;
