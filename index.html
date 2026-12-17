@@ -132,6 +132,8 @@ h1,h2,h3,b{font-weight:600}
 .trend-down{color:#5fe0bd;font-weight:700}
 .trend-eq{color:var(--dim)}
 .tflag{display:block;font-size:8px;color:#f0b429;text-transform:uppercase;letter-spacing:.3px}
+.spark{display:block;margin:1px auto 0}
+.labgrid .lgt{padding:2px 2px}
 .mrow3{margin-top:6px}
 /* section cards */
 .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px}
@@ -488,6 +490,22 @@ function labPrev(p,si,key){
  if(si>0){ const v=p.labs[si-1].vals[key]; if(v!==undefined&&v!==null&&String(v).trim()!=='') return Number(v); }
  return null;
 }
+function sparkHtml(sets,k){
+ const nums=[];
+ sets.forEach(function(s){ const v=s.vals?s.vals[k]:undefined; if(v!==undefined&&v!==null&&String(v).trim()!==''){ const n=parseFloat(v); if(isFinite(n)) nums.push(n); } });
+ if(nums.length<2) return '<span class="trend-eq">—</span>';
+ const W=44,H=18,pad=2;
+ const mn=Math.min.apply(null,nums), mx=Math.max.apply(null,nums), span=(mx-mn)||1;
+ const pts=nums.map(function(v,i){ const x=pad+(W-2*pad)*(i/(nums.length-1)); const y=H-pad-(H-2*pad)*((v-mn)/span); return [Math.round(x*10)/10, Math.round(y*10)/10]; });
+ const d=pts.map(function(p,i){ return (i?'L':'M')+p[0]+' '+p[1]; }).join(' ');
+ const last=pts[pts.length-1], n1=nums[nums.length-1], n0=nums[nums.length-2];
+ const dir=(n1>n0)?'up':(n1<n0?'down':'eq');
+ const col=(dir==='up')?'#f6b17a':(dir==='down'?'#5fe0bd':'#7e93a8');
+ const fl=labFlag(k,String(n1),String(n0));
+ return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" title="'+esc(nums.join(' → '))+'">'+
+  '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="1.9" fill="'+col+'"/></svg>'+(fl?'<span class="tflag">check</span>':'');
+}
 function trendHtml(sets,k){
  const vals=[];
  sets.forEach(function(s){ const v=s.vals?s.vals[k]:undefined; if(v!==undefined&&v!==null&&String(v).trim()!=='') vals.push(String(v)); });
@@ -666,7 +684,7 @@ function sectionBody(p,sec,bed){
     const v=(s.vals&&s.vals[k]!==undefined&&s.vals[k]!==null)?s.vals[k]:'';
     r+='<td><input class="lcell'+(isCrit(k,v)?' crit':'')+'" inputmode="decimal" data-f="labg" data-lid="'+s.id+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="—"></td>';
    });
-   return r+'<td class="lgt">'+trendHtml(sets,k)+'</td></tr>';
+   return r+'<td class="lgt">'+sparkHtml(sets,k)+'</td></tr>';
   };
   LAB_PANEL.forEach(function(g,gi){
    h+='<tr class="lgrprow"><td class="lgn">'+g.g+'</td><td colspan="'+(sets.length+1)+'"></td></tr>';
