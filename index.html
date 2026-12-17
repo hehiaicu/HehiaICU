@@ -678,6 +678,7 @@ html,body{font-size:calc(17px * var(--sc))}
 .cchip.unset{background:#1d3145;color:#8ba4bb;border:calc(1px * var(--sc)) solid #2a4257}
 .brow-c{margin-top:calc(4px * var(--sc))}
 .brow-c .cchip{cursor:pointer;margin-inline-start:0;border:0;font-family:inherit}
+.bedno-in{width:calc(34px * var(--sc));background:#12222f;border:calc(1px * var(--sc)) solid #2a4257;border-radius:calc(4px * var(--sc));color:var(--text);font:inherit;font-weight:700;text-align:center;padding:0 calc(2px * var(--sc))}
 </style>
 </head>
 <body>
@@ -964,7 +965,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='0dc9b68';
+const APP_BUILD='9a644ec';
 let __fromStorage=false;
 function persist(){
  try{
@@ -1578,7 +1579,7 @@ function patientView(bedId){
  const pbw=pbwOf(p);
  let h='<a class="backlink" href="#/">← Patients</a>';
  const pgrp=String(p.grp||'').trim();
- h+='<div class="hd"><div class="t"><div class="nrow"><button class="pgb'+(pgrp?'':' ghost')+'" data-act="editpgrp" title="group">'+(pgrp?esc(pgrp):'＋')+'</button><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"></div><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
+ h+='<div class="hd"><div class="t"><div class="nrow"><button class="pgb'+(pgrp?'':' ghost')+'" data-act="editpgrp" title="group">'+(pgrp?esc(pgrp):'＋')+'</button><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"></div><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed <input class="bedno-in" data-bedno="'+esc(bed.id)+'" value="'+esc(bed.no)+'" inputmode="numeric" title="Bed number"> · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
  h+='<div class="chips">';
  if(p.safety.allergy) h+='<button class="chip alert" data-act="editallergy">⚠ '+esc(p.safety.allergy)+'</button>';
@@ -3310,6 +3311,18 @@ document.addEventListener('input', function(e){
  }
 });
 document.addEventListener('change', function(e){
+ const bn=e.target;
+ if(bn&&bn.getAttribute&&bn.getAttribute('data-bedno')){
+  const id=bn.getAttribute('data-bedno');
+  const b=(DB.beds||[]).filter(function(x){return x.id===id;})[0];
+  const v=String(bn.value||'').trim();
+  if(!b) return;
+  if(!v){ bn.value=b.no; return; }
+  if(v===String(b.no)) return;
+  b.no=v;
+  if(b.pid&&DB.patients[b.pid]) DB.patients[b.pid].bedNo=v;
+  persist(); render(); return;
+ }
  const el=e.target;
  if(el.getAttribute && el.getAttribute('data-file')==='radimg'){
   const file=el.files&&el.files[0]; if(!file) return;
