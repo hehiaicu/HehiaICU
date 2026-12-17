@@ -3681,8 +3681,9 @@ function drawCard(blocks){
   x.fillText(val,xx+14,yy+58);
   if(it.s){ const wv=x.measureText(val).width; x.fillStyle='#6b7a88'; x.font=FF(14,600); x.fillText(String(it.s),xx+14+wv+7,yy+58); }
  }
- let y=PAD; const heads=[];
+ let y=PAD; const heads=[]; const starts=[];
  ops.forEach(function(op){
+  starts.push(y);
   if(op.t==='hero'){
    x.fillStyle='#0d1b2a'; x.fillRect(0,0,W,150);
    x.textAlign='left'; x.fillStyle='#f0b429'; x.font=FF(20,700); x.fillText('ICU Handover',PAD,46);
@@ -3786,7 +3787,7 @@ function drawCard(blocks){
  });
  x.textAlign='center'; x.fillStyle='#8a98a6'; x.font=FF(15);
  x.fillText('ICU Handover · demo build · fictional data',W/2,c.height-26);
- c.__heads=heads;
+ c.__heads=heads; c.__starts=starts;
  return c;
 }
 function pdfFromCanvas(cvs){
@@ -3796,14 +3797,16 @@ function pdfFromCanvas(cvs){
  const sliceH=Math.floor(usableH/sc);
  const imgH=sliceH-24;
  const pages=[];
- const heads=(cvs.__heads||[]).slice();
+ const starts=(cvs.__starts||[]).slice();
  for(let y=0;y<cvs.height;){
   let end=y+imgH;
   if(end<cvs.height){
-   for(let i=0;i<heads.length;i++){
-    const hd=heads[i];
-    if(hd>y+200 && hd<end && (end-hd)<140){ end=hd-8; break; }
+   let best=-1;
+   for(let i=0;i<starts.length;i++){
+    const st=starts[i];
+    if(st>y+120 && st<=end-10) best=st; else if(st>end-10) break;
    }
+   if(best>0) end=best-6;
   }
   const h=Math.min(end-y,cvs.height-y);
   const t=document.createElement('canvas'); t.width=cvs.width; t.height=h+24;
