@@ -599,6 +599,16 @@ html,body{font-size:calc(17px * var(--sc))}
 .btk{font-size:calc(10.5px * var(--sc));font-weight:700;color:#f0b45a;border:calc(1px * var(--sc)) solid #5c4a2c;border-radius:calc(6px * var(--sc));padding:0 calc(5px * var(--sc))}
 .btkt{font-size:calc(10.5px * var(--sc));color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .gtk{position:absolute;top:calc(5px * var(--sc));right:calc(5px * var(--sc));font-size:calc(9.5px * var(--sc));font-weight:700;color:#f0b45a}
+.task .tt{flex:1;min-width:0}
+.tacts{display:flex;gap:calc(4px * var(--sc));flex:none}
+.tact{width:calc(24px * var(--sc));height:calc(24px * var(--sc));border-radius:calc(6px * var(--sc));border:calc(1px * var(--sc)) solid #33506b;background:transparent;color:#9fb4c8;font-size:calc(12px * var(--sc));display:grid;place-items:center;cursor:pointer;padding:0}
+.tact.on{background:#12a07f;border-color:#12a07f;color:#062019;font-weight:800}
+.task.tpost .tact.on{background:#c8a86a;border-color:#c8a86a;color:#221a08}
+.task.tcanc{opacity:.4}
+.task.tcanc .tt{text-decoration:line-through}
+.task.tpost{border-left:calc(2px * var(--sc)) solid #c8a86a}
+.tsn{margin-inline-start:calc(6px * var(--sc));color:#c8a86a;font-weight:600}
+.task.tdone .tsn{color:#12a07f}
 </style>
 </head>
 <body>
@@ -820,7 +830,15 @@ function plansSorted(p){
  }).map(function(o){ return o.x; });
 }
 const latestPlan = p => { const l=plansSorted(p).filter(function(x){ return String(x.text||'').trim(); }); return l[0]||null; };
-const openTasks = p => (p.tasks||[]).filter(function(q){return q.status!=='done'&&q.status!=='cancelled';}).length;
+function taskDue(q){
+ if(q.status!=='postponed') return false;
+ if(!q.snooze) return true;
+ const d=new Date(q.snooze);
+ if(isNaN(d.getTime())) return true;
+ return d.getTime()<=Date.now();
+}
+function taskOpen(q){ return q.status==='open' || (q.status==='postponed' && taskDue(q)); }
+const openTasks = p => (p.tasks||[]).filter(taskOpen).length;
 const TASK_STATUS={open:'Open',inprogress:'In progress',waiting:'Waiting',done:'Done',cancelled:'Cancelled'};
 const FLUID_DEFAULTS=[['IV fluids','in'],['Drugs / dilutions','in'],['Enteral feed','in'],['Blood products','in'],['Urine','out'],['Drains','out'],['Stool','out'],['Insensible loss','out']];
 function itemVol(it){
@@ -1247,7 +1265,7 @@ function bedCard(bed){
   '<div class="krow"><span>Drugs</span><b>'+esc(drugLine(p))+'</b></div>'+
  '</div>'+
  '<div class="bplan">'+(lp&&lp.text?esc(lp.text.split('\n')[0]):'<span class="muted">مفيش خطة \\ No plan</span>')+'</div>'+
- '<div class="btasks">'+(function(){ const ot=(p.tasks||[]).filter(function(q){return q.status!=='done'&&q.status!=='cancelled';}); if(!ot.length) return ''; return '<span class="btk">مهام مفتوحة: '+ot.length+'</span>'+(ot[0].text?'<span class="btkt">'+esc(ot[0].text)+'</span>':''); })()+'</div>'+
+ '<div class="btasks">'+(function(){ const ot=(p.tasks||[]).filter(taskOpen); if(!ot.length) return ''; return '<span class="btk">مهام مفتوحة: '+ot.length+'</span>'+(ot[0].text?'<span class="btkt">'+esc(ot[0].text)+'</span>':''); })()+'</div>'+
  '<div class="bfoot" style="justify-content:flex-end"><button class="repbtn" data-act="report" data-bed="'+bed.id+'">Final report</button></div>'+
  '</div>';
 }
@@ -1258,7 +1276,7 @@ function bedTile(b){
   (g?'<span class="gtb">'+esc(g)+'</span>':'')+
   '<span class="gtn">'+esc(b.no)+'</span>'+
   '<span class="gtnm">'+(p?esc(p.name||''):'فاضي \\ Empty')+'</span>'+
-  (p&&(p.tasks||[]).filter(function(q){return q.status!=='done'&&q.status!=='cancelled';}).length?'<span class="gtk">✓ '+((p.tasks||[]).filter(function(q){return q.status!=='done'&&q.status!=='cancelled';}).length)+'</span>':'')+'</button>';
+  (p&&(p.tasks||[]).filter(taskOpen).length?'<span class="gtk">✓ '+((p.tasks||[]).filter(taskOpen).length)+'</span>':'')+'</button>';
 }
 function bedGroupVal(b,mode){ if(mode==='floor') return b.floor||''; if(mode==='section') return b.section||''; if(mode==='grp') return b.grp||''; return ''; }
 function careView(){
@@ -1526,12 +1544,18 @@ function sectionBody(p,sec,bed){
   const tasksOf=function(pid){ return allTasks.filter(function(q){ return String(q.planId||'')===pid; }).sort(function(a,b){ return (isDone(a)?1:0)-(isDone(b)?1:0); }); };
   const openCount=function(list){ return list.filter(function(q){ return !isDone(q); }).length; };
   const taskRow=function(q){
-    const done=isDone(q);
+    const st=q.status||'open';
+    const done=(st==='done'), canc=(st==='cancelled'), post=(st==='postponed');
     const when=(q.ts?q.ts:(q.created?fmtDate(q.created):''));
-    return '<div class="task'+(done?' tdone':'')+'">'+
-      '<button class="tck'+(done?' on':'')+'" data-act="toggletask" data-qid="'+q.id+'" title="تم / لسه">'+(done?'✓':'')+'</button>'+
-      '<div class="tt">'+esc(q.text)+((when||q.owner)?'<div class="tmeta">'+esc([when,q.owner].filter(Boolean).join(' · '))+'</div>':'')+'</div>'+
-      '<button class="mini" data-act="deltask" data-qid="'+q.id+'">✕</button></div>';
+    const meta=[when,q.owner].filter(Boolean).join(' · ');
+    return '<div class="task'+(done?' tdone':'')+(canc?' tcanc':'')+(post?' tpost':'')+'">'+
+      '<div class="tt">'+esc(q.text)+
+        ((meta||post)?'<div class="tmeta">'+esc(meta)+(post?'<span class="tsn">مؤجل لـ '+esc(snoozeLabel(q))+'</span>':(done&&q.doneAt?'<span class="tsn">تم '+esc(q.doneAt)+'</span>':''))+'</div>':'')+'</div>'+
+      '<div class="tacts">'+
+        '<button class="tact'+(done?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="done" title="تم \ Done">✓</button>'+
+        '<button class="tact'+(canc?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="cancelled" title="لاغي \ Cancel">⊘</button>'+
+        '<button class="tact'+(post?' on':'')+'" data-act="openpostpone" data-qid="'+q.id+'" title="يؤجل \ Postpone">⏱</button>'+
+      '</div></div>';
   };
   const addRow=function(pid){
     const id='ntask-'+(pid||'general');
@@ -2553,7 +2577,9 @@ document.addEventListener('click', function(e){
   closeModal(); persist(); render(); return; }
  if(act==='delplan'&&p){ if(confirm('Delete this plan?')){ p.plans=p.plans.filter(function(x){return x.id!==ds.plid;}); persist(); render(); } return; }
  if(act==='deltask'&&p){ p.tasks=p.tasks.filter(function(q){return q.id!==ds.qid;}); persist(); render(); return; }
- if(act==='toggletask'&&p){ const q=(p.tasks||[]).filter(function(x){return x.id===ds.qid;})[0]; if(q){ q.status=(q.status==='done')?'open':'done'; if(q.status==='done') q.doneAt=nowTime(); persist(); render(); } return; }
+ if(act==='settask'&&p){ const q=(p.tasks||[]).filter(function(x){return x.id===ds.qid;})[0]; if(q){ const st=ds.st; if(q.status===st){ q.status='open'; q.doneAt=''; q.snooze=''; } else { q.status=st; q.doneAt=(st==='done')?nowTime():''; if(st!=='postponed') q.snooze=''; } persist(); render(); } return; }
+ if(act==='openpostpone'&&p){ openPostpone(ds.qid); return; }
+ if(act==='dopostpone'&&p){ doPostpone(ds.qid); return; }
  if(act==='addtask'&&p){ addTask(ds.plid||''); return; }
  if(act==='move'&&p){ openMove(p); return; }
  if(act==='domove'&&p){ doMove(p,ds.bed); return; }
@@ -2872,6 +2898,34 @@ document.addEventListener('click', function(e){
   slots:{x1:'',x2:''},status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:''};
  DB.patients[enc]=base; bed.pid=enc; persist(); closeModal(); go('#/bed/'+bed.id); toast('Admitted to bed '+bed.no);
 });
+function snoozeLabel(q){
+ if(!q.snooze) return 'الراوند الجاي';
+ const d=new Date(q.snooze); if(isNaN(d.getTime())) return 'الراوند الجاي';
+ const dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+ return dd+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function openPostpone(qid){
+ const p=curP(); if(!p) return;
+ const q=(p.tasks||[]).filter(function(x){return x.id===qid;})[0]; if(!q) return;
+ const d=new Date(Date.now()+4*3600*1000);
+ const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ openModal('<h3>يؤجل \\ Postpone</h3><p class="demo">'+esc(q.text)+'</p>'+
+  '<div class="row2" style="margin-bottom:9px"><input type="date" class="in" id="snooze-date" value="'+iso+'" style="flex:1;color-scheme:dark"><input type="time" class="in" id="snooze-time" value="'+hm+'" style="flex:1;color-scheme:dark"></div>'+
+  '<p class="ref" style="margin:0 0 9px">لو سبت التاريخ فاضي، المهمة ترجع في الراوند الجاي.</p>'+
+  '<button class="btn green" data-act="dopostpone" data-qid="'+esc(qid)+'">تأجيل \\ Postpone</button>'+
+  '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
+}
+function doPostpone(qid){
+ const p=curP(); if(!p) return;
+ const q=(p.tasks||[]).filter(function(x){return x.id===qid;})[0]; if(!q) return;
+ const dv=(document.getElementById('snooze-date')||{}).value||'';
+ const tv=(document.getElementById('snooze-time')||{}).value||'';
+ q.status='postponed';
+ q.snooze=(dv&&tv)?(dv+'T'+tv+':00'):'';
+ q.doneAt='';
+ persist(); closeModal(); render(); toast(q.snooze?'Postponed to '+snoozeLabel(q):'Postponed to next round');
+}
 function addTask(pid){
  const p=curP(); if(!p) return;
  const el=document.getElementById('ntask-'+(pid||'general'));
