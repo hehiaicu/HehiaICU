@@ -483,6 +483,14 @@ html,body{font-size:calc(17px * var(--sc))}
 .gtile.empty{border-style:dashed;background:transparent}
 .scard.renal{border-color:#7a5a22;background:#241d10}
 .scard.urineal{border-color:#7a5a22;background:#241d10}
+.ftrend{margin:0 0 calc(8px * var(--sc));background:var(--card2);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(12px * var(--sc));padding:calc(7px * var(--sc)) calc(8px * var(--sc))}
+.ftrend .ft-head{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(10.5px * var(--sc));color:var(--muted)}
+.ftrend .ft-head b{color:var(--text);font-size:calc(12px * var(--sc))}
+.ftrend .ft-legend{display:flex;align-items:center;font-size:calc(9.5px * var(--sc));color:var(--dim);margin:calc(4px * var(--sc)) 0 calc(1px * var(--sc))}
+.ftrend .li{width:calc(8px * var(--sc));height:calc(8px * var(--sc));border-radius:calc(2px * var(--sc));display:inline-block;margin:0 calc(3px * var(--sc)) 0 calc(8px * var(--sc))}
+.ftrend .li:first-child{margin-left:0}
+.ftrend .ftrend-svg{display:block;width:100%}
+.ftrend .ft-axes{display:flex;justify-content:space-between;font-size:calc(9px * var(--sc));color:var(--dim)}
 .scard.urineal.amber{border-left:calc(4px * var(--sc)) solid var(--gold)}
 .scard.urineal.red{border-color:#7a2b2b;background:#2a1414;border-left:calc(4px * var(--sc)) solid var(--red)}
 .scard.urineal .rhead b{color:var(--gold)}
@@ -577,6 +585,7 @@ const FLOORS=[['دور أول','First floor'],['دور تاني','Second floor']
 function floorEn(v){ const f=FLOORS.filter(function(x){return x[0]===String(v||'').trim();})[0]; return f?f[1]:''; }
 function floorLabel(v){ return String(v||'').trim(); }
 const nowTime = () => { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const dShort = d => { if(!d) return '—'; const p=String(d).split('-'); return p.length===3 ? p[2]+'/'+p[1] : String(d); };
 const fmtDate = d => { if(!d) return '—'; const p=String(d).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : d; };
 const R = x => Math.round(x*10)/10;
 function toast(msg){ const t=$('#toast'); t.innerHTML='<span>'+esc(msg)+'</span>'; clearTimeout(window._tt); window._tt=setTimeout(function(){t.innerHTML='';},2200); }
@@ -1048,6 +1057,32 @@ function renalAlert(p){
  h+='<p class="lnote" style="margin:6px 0 0">A prompt to check, not a prescription — confirm against the renal dosing reference before changing a dose.</p></div>';
  return h;
 }
+function fluidTrend(p){
+ const days=(p.fluids||[]).slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+ if(days.length<2) return '';
+ const use=days.slice(-10), rows=[]; let cum=0;
+ use.forEach(function(d){ const t=fluidTotals(d); cum+=t.net; rows.push({date:d.date,in:t.in,out:t.out,net:t.net,cum:cum}); });
+ const vals=[0]; rows.forEach(function(r){ vals.push(r.in,r.out,r.net,r.cum); });
+ const mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), span=(mx-mn)||1;
+ const W=190, H=62, pad=5;
+ const x=function(i){ return pad+(W-2*pad)*(rows.length===1?0.5:i/(rows.length-1)); };
+ const y=function(v){ return H-pad-(H-2*pad)*((v-mn)/span); };
+ const path=function(k){ return rows.map(function(r,i){ return (i?'L':'M')+Math.round(x(i)*10)/10+' '+Math.round(y(r[k])*10)/10; }).join(' '); };
+ const zero=(mn<0&&mx>0)?'<line x1="'+pad+'" y1="'+Math.round(y(0)*10)/10+'" x2="'+(W-pad)+'" y2="'+Math.round(y(0)*10)/10+'" stroke="#33506b" stroke-width="0.7" stroke-dasharray="2 2"/>':'';
+ const dots=function(k,c){ return rows.map(function(r,i){ return '<circle cx="'+Math.round(x(i)*10)/10+'" cy="'+Math.round(y(r[k])*10)/10+'" r="1.5" fill="'+c+'"/>'; }).join(''); };
+ const tip=rows.map(function(r){ return dShort(r.date)+' in '+r.in+' out '+r.out+' net '+(r.net>0?'+':'')+r.net+' cum '+(r.cum>0?'+':'')+r.cum; }).join(' · ');
+ const svg='<svg class="ftrend-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" height="'+H+'"><title>'+esc(tip)+'</title>'+zero+
+  '<path d="'+path('in')+'" fill="none" stroke="#5fe0bd" stroke-width="1.4"/>'+
+  '<path d="'+path('out')+'" fill="none" stroke="#f6b17a" stroke-width="1.4"/>'+
+  '<path d="'+path('net')+'" fill="none" stroke="#9fd3ff" stroke-width="1.4"/>'+
+  '<path d="'+path('cum')+'" fill="none" stroke="#f0b429" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+  dots('net','#9fd3ff')+dots('cum','#f0b429')+'</svg>';
+ const last=rows[rows.length-1];
+ return '<div class="ftrend"><div class="ft-head"><b>اتجاه الميزان \\ Balance trend</b><span>'+rows.length+' d · cum '+(last.cum>0?'+':'')+last.cum+' mL</span></div>'+
+  '<div class="ft-legend"><i class="li" style="background:#5fe0bd"></i>In<i class="li" style="background:#f6b17a"></i>Out<i class="li" style="background:#9fd3ff"></i>Net<i class="li" style="background:#f0b429"></i>Cumulative</div>'+
+  svg+
+  '<div class="ft-axes"><span>'+esc(dShort(rows[0].date))+'</span><span>'+esc(dShort(last.date))+'</span></div></div>';
+}
 function urineAlert(p){
  const W=parseFloat(p.weight)||0;
  if(!W) return '';
@@ -1303,6 +1338,7 @@ function sectionBody(p,sec,bed){
   const cum=fluidCum(p);
   h+='<div class="scard"><div class="scard-h"><b>السوائل \\ Fluids</b><span>in / out / cumulative</span></div>';
   h+=urineAlert(p);
+  h+=fluidTrend(p);
   if(!days.length) h+='<div class="empty">No fluid chart yet</div>';
   h+='<button class="addbtn" data-act="addfday">+ Add day</button></div>';
   days.forEach(function(d){
