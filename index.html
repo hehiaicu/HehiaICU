@@ -126,6 +126,9 @@ h1,h2,h3,b{font-weight:600}
 .labgrid thead .lgt{z-index:3}
 .labgrid .lgrprow .lgt{background:var(--card2)}
 .labgrid .lgrprow .lgn,.labgrid .lgrprow td{background:var(--card2);color:#5fe0bd;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:5px 4px}
+.labgrid .lgrprow{cursor:pointer}
+.lgarrow{display:inline-block;width:11px;font-size:9px;opacity:.85}
+.lgcount{background:rgba(18,160,127,.18);border-radius:5px;padding:0 4px;font-size:8.5px;margin-left:4px}
 .labgrid .lgrprow .lgrpl{position:sticky;left:0;text-align:left;white-space:nowrap;background:var(--card2);color:#5fe0bd;font-size:9px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:5px 6px}
 .lcell{width:48px;background:#0f2437;border:1px solid var(--line);border-radius:7px;color:var(--text);font:inherit;font-size:12px;text-align:center;padding:5px 2px;outline:none;color-scheme:dark}
 .lcell.crit{border-color:var(--red);color:#ff9d9d;background:rgba(224,85,85,.12)}
@@ -306,14 +309,13 @@ function toast(msg){ const t=$('#toast'); t.innerHTML='<span>'+esc(msg)+'</span>
 
 /* ================= lab panel (matches the unit flow sheet) ================= */
 const LAB_PANEL=[
- {g:'CBC', items:[['wbc','WBCs','×10³/µL'],['rbc','RBCs','×10⁶/µL'],['hb','Hb','g/dL'],['hct','Hct','%'],['plt','Platelets','×10³/µL']]},
- {g:'وظائف الكلى \\ KFT', items:[['urea','Urea','mg/dL'],['creat','Creatinine','mg/dL'],['uric','Uric acid','mg/dL'],['na','Na+','mEq/L'],['k','K+','mEq/L'],['ca','Ca++','mg/dL'],['mg','Mg++','mg/dL'],['po4','PO4','mg/dL']]},
+ {g:'CBC', items:[['wbc','WBCs','×10³/µL'],['rbc','RBCs','×10⁶/µL'],['hb','Hb','g/dL'],['mcv','MCV','fL'],['hct','Hct','%'],['plt','Platelets','×10³/µL']]},
+ {g:'وظائف الكلى \\ KFT', items:[['urea','Urea','mg/dL'],['creat','Creatinine','mg/dL'],['uric','Uric acid','mg/dL'],['na','Na+','mEq/L'],['k','K+','mEq/L']]},
  {g:'غازات الدم \\ ABG', items:[['ph','pH',''],['po2','PaO2','mmHg'],['pco2','PaCO2','mmHg'],['hco3','HCO3','mmol/L'],['be','Base excess','mmol/L'],['lac','Lactate','mmol/L'],['o2sat','SaO2','%']]},
  {g:'وظائف الكبد \\ LFT', items:[['tp','Total Protein','g/dL'],['alb','Albumin','g/dL'],['tbil','T.Bilirubin','mg/dL'],['dbil','D.Bilirubin','mg/dL'],['alt','ALT (SGPT)','U/L'],['ast','AST (SGOT)','U/L'],['alp','ALP','U/L']]},
  {g:'التجلط \\ Coagulation', items:[['pt','PT','sec'],['pc','PC','%'],['inr','INR',''],['ptt','PTT','sec']]},
  {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L'],['cpkmb','CPK-MB','U/L'],['ldh','LDH','U/L'],['trop','Troponin','ng/mL']]},
- {g:'الدهون \\ Lipids', items:[['chol','Cholesterol','mg/dL'],['tg','Triglycerides','mg/dL'],['ldl','LDL','mg/dL'],['hdl','HDL','mg/dL']]},
- {g:'الباقي \\ Others', items:[['esr','ESR','mm/h'],['crp','CRP','mg/L']]}
+ {g:'الباقي \\ Others', items:[['ca','Ca++','mg/dL'],['mg','Mg++','mg/dL'],['po4','PO4','mg/dL'],['crp','CRP','mg/L']]}
 ];
 const CRIT={k:[6,2.5],na:[155,120],hb:[null,7],plt:[null,20],ph:[null,7.2]};
 function isCrit(key,val){
@@ -327,7 +329,7 @@ function isCrit(key,val){
 /* ================= state ================= */
 const KEY='icu-handover-v2';
 let DB=null;
-const UI={lgrp:{},openG:{}};
+const UI={lgrp:{},openG:{},labclosed:{}};
 let params = new URLSearchParams((location.hash.split('?')[1]||''));
 
 function seed(){
@@ -689,7 +691,9 @@ function sectionBody(p,sec,bed){
    return r+'<td class="lgt">'+sparkHtml(sets,k)+'</td></tr>';
   };
   LAB_PANEL.forEach(function(g,gi){
-   h+='<tr class="lgrprow"><td class="lgrpl" colspan="'+(sets.length+2)+'">'+g.g+'</td></tr>';
+   const closed=!!UI.labclosed[gi];
+   h+='<tr class="lgrprow" data-act="labgrp" data-g="'+gi+'"><td class="lgrpl" colspan="'+(sets.length+2)+'"><span class="lgarrow">'+(closed?'▸':'▾')+'</span>'+g.g+(closed?' <span class="lgcount">'+g.items.length+'</span>':'')+'</td></tr>';
+   if(closed) return;
    g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2]); });
    if(gi===LAB_PANEL.length-1){
     (p.labcustom||[]).forEach(function(cp){
@@ -1572,6 +1576,7 @@ document.addEventListener('click', function(e){
  if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:'',rate:'',hours:'24'}); persist(); render(); } return; }
  if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
  if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
+ if(act==='labgrp'){ const gi=ds.g; UI.labclosed[gi]=UI.labclosed[gi]?0:1; render(); return; }
  if(act==='addlabparam'&&p){
   const nm=prompt('اسم التحليل / Lab name:','');
   if(nm===null) return;
