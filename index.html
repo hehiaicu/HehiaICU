@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ICU Handover</title>
+<title>تسليم العناية · ICU Handover</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0d1b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ICU Handover">
+<meta name="apple-mobile-web-app-title" content="تسليم العناية">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -61,6 +61,7 @@ h1,h2,h3,b{font-weight:600}
 .bed.empty .bno{background:#1b3448;color:#8fa4b8}
 /* patient header + safety */
 .pname{font-size:20px;font-weight:700;line-height:1.25}
+.pname-in{width:100%;background:transparent;border:0;border-bottom:1px dashed #2b4a66;color:var(--text);font:inherit;font-size:20px;font-weight:700;padding:0 0 3px;outline:none}
 .psub{color:var(--muted);font-size:12px;margin-top:2px}
 .safety{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 12px}
 .scell{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 9px;min-width:0}
@@ -84,8 +85,8 @@ h1,h2,h3,b{font-weight:600}
 .lset-sub input{flex:1;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:6px;color:var(--text);font:inherit;font-size:12px;color-scheme:dark}
 /* side rail */
 .pwrap{display:flex;gap:10px;align-items:flex-start}
-.rail{order:2;flex:none;width:84px;display:flex;flex-direction:column;gap:5px;position:sticky;top:6px}
-.railbtn{font-size:11px;padding:9px 3px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#b9c9d8;text-align:center;line-height:1.2;font-family:inherit;cursor:pointer}
+.rail{order:2;flex:none;width:92px;display:flex;flex-direction:column;gap:5px;position:sticky;top:6px}
+.railbtn{font-size:10.5px;padding:8px 3px;line-height:1.25;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#b9c9d8;text-align:center;line-height:1.2;font-family:inherit;cursor:pointer}
 .railbtn.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .pbody{order:1;flex:1;min-width:0}
 /* section cards */
@@ -187,7 +188,9 @@ details.old>summary::-webkit-details-marker{display:none}
 .pactions .act.danger{color:#f3a19b;border-color:#5c2c2c;background:rgba(92,44,44,.18)}
 /* nav */
 .nav{position:fixed;bottom:0;left:0;right:0;max-width:440px;margin:0 auto;background:#0b1826;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 1px 16px;z-index:5}
-.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#7e93a8;text-decoration:none;font-size:10px;line-height:1.3;font-weight:600}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:1px;color:#7e93a8;text-decoration:none;font-size:10.5px;line-height:1.25;font-weight:600}
+.nav .nv-ar{font-family:"Noto Sans Arabic","Segoe UI",sans-serif}
+.nav .nv-en{font-size:8.5px;opacity:.65;letter-spacing:.2px}
 .nav a.on{color:var(--green)}
 .nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* modal + toast */
@@ -234,11 +237,11 @@ details.old>summary::-webkit-details-marker{display:none}
 <body>
 <div class="app" id="app"></div>
 <nav class="nav" id="nav">
-<a href="#/" data-tab="patients"><svg viewBox="0 0 24 24"><path d="M3 18v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5"/><path d="M3 18h18M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/><path d="M12 5v6"/></svg>Patients</a>
-<a href="#/plans" data-tab="plans"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>Plans</a>
-<a href="#/calc" data-tab="calc"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>Calculators</a>
-<a href="#/abx" data-tab="abx"><svg viewBox="0 0 24 24"><path d="M8 3h8v4l3 3v11H5V10l3-3z"/><path d="M9 14h6"/></svg>Antibiotics</a>
-<a href="#/guidelines" data-tab="guidelines"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z"/></svg>Guidelines</a>
+<a href="#/" data-tab="patients"><svg viewBox="0 0 24 24"><path d="M3 18v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5"/><path d="M3 18h18M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/><path d="M12 5v6"/></svg><span class="nv-ar">العناية</span><span class="nv-en">Patients</span></a>
+<a href="#/plans" data-tab="plans"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg><span class="nv-ar">الخطط</span><span class="nv-en">Plans</span></a>
+<a href="#/calc" data-tab="calc"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg><span class="nv-ar">الحاسبات</span><span class="nv-en">Calculators</span></a>
+<a href="#/abx" data-tab="abx"><svg viewBox="0 0 24 24"><path d="M8 3h8v4l3 3v11H5V10l3-3z"/><path d="M9 14h6"/></svg><span class="nv-ar">المضادات</span><span class="nv-en">Antibiotics</span></a>
+<a href="#/guidelines" data-tab="guidelines"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z"/></svg><span class="nv-ar">البروتوكولات</span><span class="nv-en">Guidelines</span></a>
 </nav>
 <div class="toast" id="toast"></div>
 <div id="modal"></div>
@@ -531,7 +534,7 @@ function bedCard(bed){
 function careView(){
  const beds=DB.beds.slice().sort(function(a,b){return +a.no-+b.no;});
  const occ=activeBeds();
- let h=hdr('ICU Handover',occ.length+' of '+beds.length+' beds in use',
+ let h=hdr('تسليم العناية · ICU Handover',occ.length+' of '+beds.length+' beds in use',
   '<button class="pillbtn" data-act="addbed2">+ Bed</button><button class="iconbtn" data-act="settings">'+GEAR+'</button>');
  h+=DEMO;
  h+=beds.map(bedCard).join('');
@@ -548,16 +551,16 @@ function patientView(bedId){
  const sec=params.get('s')||'today';
  const pbw=pbwOf(p);
  let h='<a class="backlink" href="#/">← Patients</a>';
- h+='<div class="hd"><div class="t"><b class="pname">'+esc(p.name||'Unnamed')+'</b><span class="psub">'+esc(p.age||'—')+' y · '+esc(p.sex)+' · Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div>'+
+ h+='<div class="hd"><div class="t"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:64px;flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:88px;flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
  h+='<div class="safety">'+
-  '<div class="scell full'+(p.safety.allergy?' alert':'')+'"><span>Allergies</span><input data-f="safety.allergy" value="'+esc(p.safety.allergy)+'" placeholder="None known"></div>'+
-  '<div class="scell"><span>Height (cm)</span><input data-f="safety.height" value="'+esc(p.safety.height)+'" placeholder="cm → PBW"></div>'+
-  '<div class="scell"><span>Code status</span><select data-f="safety.code">'+['Full','DNR','DNI','Ceiling: ward'].map(function(o){return '<option'+(p.safety.code===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
-  '<div class="scell full'+(p.safety.isolation?' alert':'')+'"><span>Isolation</span><input data-f="safety.isolation" value="'+esc(p.safety.isolation)+'" placeholder="None"></div>'+
+  '<div class="scell full'+(p.safety.allergy?' alert':'')+'"><span>الحساسية \\ Allergies</span><input data-f="safety.allergy" value="'+esc(p.safety.allergy)+'" placeholder="None known"></div>'+
+  '<div class="scell"><span>الطول \\ Height (cm)</span><input data-f="safety.height" value="'+esc(p.safety.height)+'" placeholder="cm → PBW"></div>'+
+  '<div class="scell"><span>الحالة \\ Code status</span><select data-f="safety.code">'+['Full','DNR','DNI','Ceiling: ward'].map(function(o){return '<option'+(p.safety.code===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
+  '<div class="scell full'+(p.safety.isolation?' alert':'')+'"><span>العزل \\ Isolation</span><input data-f="safety.isolation" value="'+esc(p.safety.isolation)+'" placeholder="None"></div>'+
  '</div>';
  h+='<div class="psub" style="margin:-6px 0 10px">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
- const secs=[['today','Today'],['history','History'],['presentation','Presentation'],['labs','Labs'],['fluids','Fluids'],['radiology','Radiology'],['events','Events'],['plan','Plan']];
+ const secs=[['today','اليوم\\Today'],['history','التاريخ المرضي\\History'],['presentation','الشكوى\\Presentation'],['labs','التحاليل\\Labs'],['fluids','السوائل\\Fluids'],['radiology','الأشعة\\Radiology'],['events','الأحداث\\Events'],['plan','الخطة\\Plan']];
  h+='<div class="pwrap"><nav class="rail">'+secs.map(function(s){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+'" data-act="sec" data-s="'+s[0]+'">'+s[1]+'</button>'; }).join('')+'</nav><div class="pbody">';
  h+=sectionBody(p,sec,bed);
@@ -568,7 +571,7 @@ function patientView(bedId){
 }
 function sectionBody(p,sec,bed){
  if(sec==='history'){
-  let h='<div class="scard"><div class="scard-h"><b>History</b><span>chronic + current treatment</span></div>';
+  let h='<div class="scard"><div class="scard-h"><b>التاريخ المرضي \\ History</b><span>chronic + current treatment</span></div>';
   (p.history.chronic||[]).forEach(function(c){
    h+='<div class="chronic" style="background:var(--card2);border-radius:11px;padding:9px;margin-bottom:7px">'+
     '<div class="row2"><input class="in" style="flex:1" data-f="chronic.name" data-cid="'+c.id+'" value="'+esc(c.name)+'" placeholder="Condition"><button class="mini" data-act="delchronic" data-cid="'+c.id+'">✕</button></div>'+
@@ -579,12 +582,12 @@ function sectionBody(p,sec,bed){
   return h;
  }
  if(sec==='presentation'){
-  return '<div class="scard"><div class="scard-h"><b>Presentation</b><span>complaint + provisional diagnosis</span></div>'+
+  return '<div class="scard"><div class="scard-h"><b>الشكوى والتشخيص \\ Presentation</b><span>complaint + provisional diagnosis</span></div>'+
    '<span class="lbl">Complaint</span><textarea class="ta" data-f="complaint" placeholder="Presenting complaint…">'+esc(p.pres.complaint)+'</textarea>'+
    '<span class="lbl">Provisional diagnosis</span><input class="in" data-f="dx" value="'+esc(p.pres.dx)+'" placeholder="Provisional diagnosis"></div>';
  }
  if(sec==='labs'){
-  let h='<div class="scard"><div class="scard-h"><b>Labs</b><span>value + previous + flag</span></div>';
+  let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>value + previous + flag</span></div>';
   h+='<button class="addbtn" data-act="newlab" style="margin:0 0 10px">+ New lab set</button>';
   h+=p.labs.map(function(s,si){return labSet(p,si);}).join('')||'<div class="empty">No labs yet</div>';
   h+='<p class="lnote">Amber = big change since the previous value (urea/creatinine down &gt; 50%, Hb up &gt;= 2 g/dL, platelets down &gt;= 30%) — means "check", not "wrong".<br>Red = critical value (K &gt;= 6 or &lt;= 2.5 · Na &gt;= 155 or &lt;= 120 · Hb &lt;= 7 · Plt &lt;= 20 · pH &lt;= 7.2).</p></div>';
@@ -593,7 +596,7 @@ function sectionBody(p,sec,bed){
  if(sec==='fluids'){
   const days=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
   const cum=fluidCum(p);
-  let h='<div class="scard"><div class="scard-h"><b>Fluids</b><span>in / out / cumulative</span></div>';
+  let h='<div class="scard"><div class="scard-h"><b>السوائل \\ Fluids</b><span>in / out / cumulative</span></div>';
   if(days.length){
    const d0=days[0], t0=fluidTotals(d0);
    h+='<div class="fsum"><div class="fc"><span>In</span><b>'+t0.in+'</b></div><div class="fc"><span>Out</span><b>'+t0.out+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(t0.net<0?'neg':'pos')+'">'+(t0.net>0?'+':'')+t0.net+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(cum<0?'neg':'pos')+'">'+(cum>0?'+':'')+cum+'</b></div></div>';
@@ -618,7 +621,7 @@ function sectionBody(p,sec,bed){
   return h;
  }
  if(sec==='radiology'){
-  let h='<div class="scard"><div class="scard-h"><b>Radiology</b><span>one row per study</span></div>';
+  let h='<div class="scard"><div class="scard-h"><b>الأشعة \\ Radiology</b><span>one row per study</span></div>';
   h+=p.rad.map(function(r){
    return '<div class="rad"><div class="rh"><input class="rn" data-f="radname" data-rid="'+r.id+'" value="'+esc(r.name)+'" placeholder="CT brain / Echo …">'+
    '<input type="date" class="rd" data-f="raddate" data-rid="'+r.id+'" value="'+esc(r.date)+'">'+
@@ -630,7 +633,7 @@ function sectionBody(p,sec,bed){
  }
  if(sec==='events'){
   const evs=(p.events||[]).slice().sort(function(a,b){return ((b.date||'')+' '+(b.time||'')).localeCompare((a.date||'')+' '+(a.time||''));});
-  let h='<div class="scard"><div class="scard-h"><b>Major events</b><span>newest first</span>'+(evs.length?'<span class="num">'+evs.length+'</span>':'')+'</div>';
+  let h='<div class="scard"><div class="scard-h"><b>الأحداث المهمة \\ Major events</b><span>newest first</span>'+(evs.length?'<span class="num">'+evs.length+'</span>':'')+'</div>';
   h+=evs.map(function(x){
    return '<div class="rad"><div class="rh"><input type="date" class="rd" data-f="evdate" data-eid="'+x.id+'" value="'+esc(x.date)+'">'+
    '<input type="time" class="rd" style="width:96px" data-f="evtime" data-eid="'+x.id+'" value="'+esc(x.time)+'">'+
@@ -642,7 +645,7 @@ function sectionBody(p,sec,bed){
  }
  if(sec==='plan'){
   const plans=(p.plans||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
-  let h='<div class="scard"><div class="scard-h"><b>Plan</b><span>one per day</span></div>';
+  let h='<div class="scard"><div class="scard-h"><b>الخطة \\ Plan</b><span>one per day</span></div>';
   if(plans.length){
    const cur=plans[0];
    h+='<div class="plan"><div class="ph"><span class="pd">'+fmtDate(cur.date)+'</span><span class="now">Latest</span><span style="flex:1"></span>'+
@@ -661,7 +664,7 @@ function sectionBody(p,sec,bed){
  }
  /* today */
  const v=p.vitals||{};
- let h='<div class="scard"><div class="scard-h"><b>Snapshot</b><span>'+(p.updatedAt?('updated '+esc(p.updatedAt)):'not updated')+'</span></div>';
+ let h='<div class="scard"><div class="scard-h"><b>لمحة سريعة \\ Snapshot</b><span>'+(p.updatedAt?('updated '+esc(p.updatedAt)):'not updated')+'</span></div>';
  h+='<div class="sgrid3">'+
   fld('SBP','vitals.sbp',v.sbp)+fld('DBP','vitals.dbp',v.dbp)+fld('MAP','vitals.map',mapOf(p))+
   '</div><div class="sgrid3" style="margin-top:7px">'+
@@ -675,7 +678,7 @@ function sectionBody(p,sec,bed){
   fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',p.bal.cum)+
   '</div>';
  h+=tagsHtml(p,true)+'</div>';
- h+='<div class="scard"><div class="scard-h"><b>Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
+ h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
   '<span class="lbl">Top 3 priorities</span><input class="in sm2" data-f="today.p1" value="'+esc(p.today.p1)+'" placeholder="1.">'+
   '<input class="in sm2" style="margin-top:5px" data-f="today.p2" value="'+esc(p.today.p2)+'" placeholder="2.">'+
   '<input class="in sm2" style="margin-top:5px" data-f="today.p3" value="'+esc(p.today.p3)+'" placeholder="3."></div>';
@@ -683,7 +686,7 @@ function sectionBody(p,sec,bed){
   const rank={open:0,inprogress:1,waiting:2,done:3,cancelled:4};
   return (rank[a.status]||0)-(rank[b.status]||0);
  });
- h+='<div class="scard"><div class="scard-h"><b>Tasks</b><span>carried day to day</span>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>المهام \\ Tasks</b><span>carried day to day</span>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
  h+=tasks.map(function(q){
   return '<div class="task"><div class="tt">'+esc(q.text)+(q.owner?'<div class="tmeta">'+esc(q.owner)+'</div>':'')+'</div>'+
   '<select class="stsel '+q.status+'" data-f="task.status" data-qid="'+q.id+'">'+Object.keys(TASK_STATUS).map(function(k){return '<option value="'+k+'"'+(q.status===k?' selected':'')+'>'+TASK_STATUS[k]+'</option>';}).join('')+'</select>'+
@@ -724,7 +727,7 @@ function labSet(p,si){
 
 function plansView(){
  const occ=activeBeds();
- let h=hdr('Plans','All beds · one screen','<button class="pillbtn" data-act="copyplans">Copy</button>');
+ let h=hdr('الخطط \\ Plans','All beds · one screen','<button class="pillbtn" data-act="copyplans">Copy</button>');
  if(!occ.length) h+='<div class="empty">No occupied beds</div>';
  occ.forEach(function(b){
   const p=DB.patients[b.pid], lp=latestPlan(p), nt=openTasks(p);
@@ -746,7 +749,7 @@ const GUIDELINES=[
  {t:'VTE prophylaxis',s:'CHEST 2018',steps:['Assess bleeding risk on admission and daily.','LMWH or UFH unless contraindicated.','Mechanical prophylaxis if pharmacologic is contraindicated.','Renal impairment: dose-adjust or use UFH.','Reassess after procedures and bleeding events.']}
 ];
 function guidelinesView(){
- let h=hdr('Guidelines','Ready lists and bundles','');
+ let h=hdr('البروتوكولات \\ Guidelines','Ready lists and bundles','');
  h+='<p class="demo">Demo content — always follow your unit protocol.</p>';
  h+=GUIDELINES.map(function(g,i){
   const open=UI.openG[i]?' open':'';
@@ -768,7 +771,7 @@ function reportView(bedId){
  const chronic=(p.history.chronic||[]).map(function(c){return c.name+(c.tx?' ('+c.tx+')':'');}).join(' · ');
  const v=p.vitals||{};
  let h='<a class="backlink" href="#/bed/'+bed.id+'">← Patient file</a>';
- h+=hdr('Final report',(p.name||'')+' · Bed '+bed.no,'<button class="pillbtn" data-act="exportrep">Export</button>');
+ h+=hdr('التقرير النهائي \\ Final report',(p.name||'')+' · Bed '+bed.no,'<button class="pillbtn" data-act="exportrep">Export</button>');
  h+='<div class="scard"><div class="scard-h"><b>Snapshot</b></div><div class="inbox" style="margin:0">BP '+(v.sbp||'—')+'/'+(v.dbp||'—')+' (MAP '+mapOf(p)+') · HR '+(v.hr||'—')+' · SpO2 '+(v.spo2||'—')+'% · Temp '+(v.temp||'—')+' · GCS '+(v.gcs||'—')+(p.nor.dose?' · Nor '+esc(p.nor.dose)+' mcg/kg/min':'')+(p.vent.fio2?' · FiO2 '+esc(p.vent.fio2)+'% · PEEP '+esc(p.vent.peep):'')+'</div></div>';
  h+='<div class="scard"><div class="scard-h"><b>Diagnosis</b></div><div class="inbox" style="margin:0">'+(p.pres.dx?esc(p.pres.dx):'—')+'</div></div>';
  h+='<div class="scard"><div class="scard-h"><b>History</b></div><div class="inbox" style="margin:0">'+(chronic?esc(chronic):'—')+(p.history.meds?'<div class="muted" style="margin-top:5px;font-size:12px">'+esc(p.history.meds)+'</div>':'')+'</div></div>';
@@ -788,7 +791,7 @@ function reportView(bedId){
 function calcView(){
  const id=params.get('id');
  if(!id){
-  let h=hdr('Calculators',CALCS.length+' scores and formulas','');
+  let h=hdr('الحاسبات \\ Calculators',CALCS.length+' scores and formulas','');
   h+='<div class="search"><input id="calcq" placeholder="Search by name" oninput="calcFilter(this.value)"></div>';
   CALC_GROUPS.forEach(function(g){
    const items=CALCS.filter(function(c){return c.g===g;});
