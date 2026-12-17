@@ -549,7 +549,7 @@ const P=(o)=>Object.assign({
  enc:o.enc,name:'',age:'',sex:'Male',weight:'',basic:'',tags:[],customTags:[],adm:todayISO(),
  vitals:{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''},
  nor:{dose:'',trend:'',ts:''},vent:{fio2:'',peep:'',mode:''},bal:{in:'',out:'',cum:''},
- safety:{allergy:'',code:'Full',isolation:'',height:''},
+ safety:{allergy:'',code:'Full',isolation:'',height:''},floor:'',grp:'',
  history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
  labs:[],rad:[],events:[],plans:[],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
  slots:{x1:'',x2:''},status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:''
@@ -873,13 +873,11 @@ function careView(){
  if(!grid) h+='<div class="chips">'+[['none','بدون تجميع \\ None'],['floor','الدور \\ Floor'],['section','المقطع \\ Section'],['grp','مجموعة \\ A/B']].map(function(x){
    return '<button class="chip'+(mode===x[0]?' on':'')+'" data-act="bedmode" data-m="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
  if(grid){
-  const secs=[], floors=[], grps=[];
-  beds.forEach(function(b){
-   const f=(b.floor||'').trim(), s2=(b.section||'').trim(), g=(b.grp||'').trim();
-   if(f&&floors.indexOf(f)<0) floors.push(f);
-   if(s2&&secs.indexOf(s2)<0) secs.push(s2);
-   if(g&&grps.indexOf(g)<0) grps.push(g);
-  });
+  const floors=[], grps=[];
+  function placeOf(b){ const p=pOfBed(b)||{}; return {floor:(p.floor||b.floor||'').trim(), grp:(p.grp||b.grp||'').trim()}; }
+  beds.forEach(function(b){ const pl=placeOf(b);
+   if(pl.floor&&floors.indexOf(pl.floor)<0) floors.push(pl.floor);
+   if(pl.grp&&grps.indexOf(pl.grp)<0) grps.push(pl.grp); });
   const F=UI.bedFilter||{};
   function frow(label,key,vals){
    if(!vals.length) return '';
@@ -887,11 +885,10 @@ function careView(){
     '<button class="chip'+(F[key]?'':' on')+'" data-act="bedfilter" data-k="'+key+'" data-v="">الكل \\ All</button>'+
     vals.map(function(v){ return '<button class="chip'+(F[key]===v?' on':'')+'" data-act="bedfilter" data-k="'+key+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('')+'</div>';
   }
-  let fh=frow('الدور \\ Floor','floor',floors)+frow('المقطع \\ Section','section',secs)+frow('المجموعة \\ Group','grp',grps);
+  let fh=frow('الدور \\ Floor','floor',floors)+frow('المجموعة \\ Group','grp',grps);
   if(fh) h+='<div class="fbars">'+fh+'</div>';
-  const vis=beds.filter(function(b){
-   return (!F.floor||(b.floor||'')===F.floor)&&(!F.section||(b.section||'')===F.section)&&(!F.grp||(b.grp||'')===F.grp);
-  });
+  const vis=beds.filter(function(b){ const pl=placeOf(b);
+   return (!F.floor||pl.floor===F.floor)&&(!F.grp||pl.grp===F.grp); });
   h+='<div class="tiles">'+vis.map(bedTile).join('')+'</div>';
   if(!vis.length) h+='<div class="empty" style="margin-top:10px">مفيش أسرّة في الاختيار ده \\ No beds in this filter</div>';
   h+='<div class="empty" style="margin-top:12px">Tap an empty bed to admit a patient</div>';
@@ -928,6 +925,8 @@ function patientView(bedId){
  h+='<button class="chip" data-act="editheight">'+(p.safety.height?esc(p.safety.height)+' cm':'الطول \\ Height')+'</button>';
  h+='<button class="chip" data-act="editcode">'+esc(codeLabel(p.safety.code))+'</button>';
  h+='<button class="chip ghost" data-act="editenc" title="patient code">'+esc(p.enc||'')+' ✎</button>';
+ h+='<button class="chip" data-act="editpfloor">'+(p.floor?'🏢 '+esc(p.floor):'الدور \\ Floor')+'</button>';
+ h+='<button class="chip" data-act="editpgrp">'+(p.grp?'مجموعة '+esc(p.grp):'المجموعة \\ Group')+'</button>';
  if(!p.safety.allergy) h+='<button class="chip ghost" data-act="editallergy">+ حساسية \\ Allergy</button>';
  if(!p.safety.isolation) h+='<button class="chip ghost" data-act="editisolation">+ عزل \\ Isolation</button>';
  h+='</div>';
@@ -1894,6 +1893,8 @@ document.addEventListener('click', function(e){
   DB.beds.forEach(function(b){ if(b.pid===old) b.pid=nv; });
   persist(); render(); toast('Code: '+nv); return; }
  if(act==='editcode'&&p){ openCode(p); return; }
+ if(act==='editpfloor'&&p){ const v=prompt('الدور \\ Floor (مثال: دور أول):',p.floor||''); if(v===null) return; p.floor=v.trim(); persist(); render(); return; }
+ if(act==='editpgrp'&&p){ const v=prompt('المجموعة \\ Group (A / B / C ...):',p.grp||''); if(v===null) return; p.grp=v.trim().toUpperCase(); persist(); render(); return; }
  if(act==='setcode'&&p){ p.safety.code=ds.c||'full'; persist(); closeModal(); render(); return; }
  if(act==='fimode'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(!d) return;
   const it=(d.items||[]).find(function(i){return i.id===ds.iid;}); if(!it) return;
@@ -2152,7 +2153,7 @@ function openBedGroup(id){
  openModal('<h3>مكان السرير \\ Bed place</h3>'+
   row('الدور \\ Floor','floor',['دور أول','دور تاني'])+
   row('المقطع \\ Section','section',['مقطع أ','مقطع ب','مقطع ج'])+
-  row('المجموعة \\ Group','grp',['A','B'])+
+  row('المجموعة \\ Group','grp',['A','B','C'])+
   '<button class="btn green" data-act="savebedgroup" data-bed="'+id+'">Save</button>'+
   '<button class="btn ghost" data-act="closemodal" style="margin-top:calc(7px * var(--sc))">Cancel</button>');
 }
