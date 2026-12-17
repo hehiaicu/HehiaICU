@@ -343,6 +343,16 @@ const CSS=`
 .abx-src{margin-top:11px;font-size:11px;color:#7e93a8;letter-spacing:.2px}
 .abx-foot{font-size:11px;color:#7e93a8;line-height:1.6;padding:14px 2px 4px;border-top:1px solid #22405a;margin-top:14px}
 .abx-empty{color:#7e93a8;font-size:13px;padding:18px 4px}
+.abx-pt{margin:8px 0 10px;padding:9px 11px;border:1px solid #24425c;border-radius:10px;background:#0f2437;font-size:12.5px;line-height:1.6;color:#c7d8e6}
+.abx-pt b{color:#f0b45a}
+.abx-pt .warn{color:#f6b17a}
+.abx-calc{margin:7px 0 0;padding:8px 10px;border-radius:9px;background:#12293b;border:1px solid #24425c;font-size:12px;line-height:1.6;color:#dbe9f4}
+.abx-calc b{color:#9fd8ff}
+.abx-calc.mut{color:#f6b17a;border-color:#7d5a2a;background:#1d2410}
+.abx-calc .cf{display:block;color:#7e93a8;font-size:11px;margin-top:3px}
+.abx-egy-h{font-size:11.5px;color:#7e93a8;letter-spacing:.4px;text-transform:uppercase;margin:2px 0 8px}
+.abx-row.avoid .v{color:#f3a19b}
+
 `;
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -386,6 +396,113 @@ function cardRen(x){
   </div></div>`;
 }
 
+/* ---------- patient context: weight + Cockcroft-Gault CrCl ---------- */
+function abxPatient(){
+ try{
+  const id=(window.UI&&UI.lastPid)||localStorage.getItem('icu-last-pid');
+  if(id&&window.DB&&DB.patients&&DB.patients[id]) return DB.patients[id];
+ }catch(e){}
+ return null;
+}
+function abxBedNo(p){
+ try{ const b=(DB.beds||[]).filter(function(x){return x.pid===p.id;})[0]; return b?b.no:''; }catch(e){ return ''; }
+}
+function abxNums(){
+ const p=abxPatient(); if(!p) return {p:null};
+ const w=parseFloat(p.weight);
+ let crcl=null, cr=null;
+ try{ if(typeof crclOf==='function') crcl=crclOf(p); }catch(e){}
+ try{ if(typeof creatNow==='function'){ const c=creatNow(p); if(c&&c.cur) cr=c.cur.v; } }catch(e){}
+ return {p:p, weight:isFinite(w)?w:null, crcl:crcl, cr:cr, bed:abxBedNo(p)};
+}
+function abxStrip(){
+ const c=abxNums();
+ if(!c.p) return '<div class="abx-pt">مفيش عيان مفتوح · افتح ملف عيان الأول عشان الجرعات تتحسب من وزنه وكليته.</div>';
+ const bits=[];
+ bits.push('Bed '+(c.bed||'—')+' · '+(c.p.name||'Unnamed'));
+ if(c.weight!==null) bits.push(c.weight+' kg');
+ if(c.cr!==null) bits.push('Cr '+c.cr+' mg/dL');
+ if(c.p.age) bits.push(c.p.age+' y');
+ if(c.p.sex) bits.push(c.p.sex==='Female'?'female':'male');
+ let line=bits.join(' · ');
+ if(c.crcl!==null) line+=' · <b>CrCl '+c.crcl+' mL/min</b> (Cockcroft-Gault)';
+ const warn=[];
+ if(c.weight===null) warn.push('الوزن');
+ if(c.crcl===null) warn.push('الكرياتينين');
+ if(warn.length) line+='<br><span class="warn">أدخل '+warn.join(' و')+' في ملف العيان — من غيرهم مش هحسب جرعة.</span>';
+ return '<div class="abx-pt">'+line+'</div>';
+}
+/* ---------- dose parsing from the existing renal bands ---------- */
+function abxParseBand(s){
+ s=String(s||'').trim();
+ let m=s.match(/^(\d+)\s*[–\-]\s*(\d+)\s*:\s*(.+)$/);
+ if(m) return {lo:+m[1],hi:+m[2],text:m[3]};
+ m=s.match(/^<\s*(\d+)\s*:\s*(.+)$/);
+ if(m) return {lo:0,hi:+m[1]-1,text:m[2]};
+ m=s.match(/^>\s*(\d+)\s*:\s*(.+)$/);
+ if(m) return {lo:+m[1]+1,hi:999,text:m[2]};
+ m=s.match(/^HD\s*:\s*(.+)$/i);
+ if(m) return {hd:true,text:m[1]};
+ return null;
+}
+function abxPickBand(list,crcl){
+ const bands=(list||[]).map(abxParseBand).filter(function(b){return b&&!b.hd;});
+ for(let i=0;i<bands.length;i++){ if(crcl>=bands[i].lo&&crcl<=bands[i].hi) return bands[i]; }
+ return null;
+}
+function abxDose(text,weight){
+ const t=String(text||'');
+ const per=t.match(/(\d+(?:\.\d+)?)\s*(?:[–\-]\s*(\d+(?:\.\d+)?))?\s*mg\s*\/\s*kg/i);
+ const fix=t.match(/(\d+(?:\.\d+)?)\s*(?:[–\-]\s*(\d+(?:\.\d+)?))?\s*(g|mg)\b/i);
+ const iv=t.match(/q\s*\d+(?:\s*[–\-]\s*\d+)?\s*h/i);
+ const out={perKg:null,mg:null,iv:iv?iv[0].replace(/\s+/g,''):''};
+ if(per){
+  out.perKg=+per[1];
+  if(weight) out.mg=Math.round(out.perKg*weight);
+ } else if(fix){
+  const n=+fix[1]; const u=String(fix[3]).toLowerCase();
+  out.mg=Math.round(u==='g'?n*1000:n);
+ }
+ return out;
+}
+function abxCalc(x){
+ const c=abxNums();
+ if(!c.p) return '<div class="abx-calc mut">افتح ملف عيان عشان الجرعة تتحسب من وزنه وكليته.</div>';
+ if(c.weight===null||c.crcl===null){
+  const need=[]; if(c.weight===null) need.push('الوزن'); if(c.crcl===null) need.push('الكرياتينين');
+  return '<div class="abx-calc mut">أدخل '+need.join(' و')+' في ملف العيان — من غيرهم مش هحسب جرعة.</div>';
+ }
+ const b=abxPickBand(x.r,c.crcl);
+ if(!b) return '<div class="abx-calc mut">CrCl '+c.crcl+' · مفيش بند مطابق في الجدول — راجع الجرعة على المرجع.</div>';
+ const dz=abxDose(b.text,c.weight);
+ let line='CrCl <b>'+c.crcl+'</b> · band '+(b.lo+'-'+b.hi)+' → ';
+ if(dz.perKg!==null){
+  line+='<b>'+dz.perKg+' mg/kg</b> × '+c.weight+' kg = <b>'+dz.mg+' mg</b>';
+ } else if(dz.mg!==null){
+  line+='<b>'+dz.mg+' mg</b> (fixed dose)';
+ } else {
+  line+='<b>'+esc(b.text)+'</b>';
+ }
+ if(dz.iv) line+=' · <b>'+esc(dz.iv)+'</b>';
+ return '<div class="abx-calc">'+line+'<span class="cf">'+esc(b.text)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة قبل ما تكتبها.</span></div>';
+}
+/* ---------- Egyptian policy (content comes from egypt.js only) ---------- */
+function egyData(){ const e=window.EGY_POLICY||{}; return {e:e, list:(e.infections||[])}; }
+function cardEgy(x){
+ const e=x||{};
+ const rows=(arr)=> (arr||[]).map(function(d){
+  return '<div class="abx-row"><div class="k">'+esc(d.d)+'</div><div class="v">'+esc(d.dose||'')+(d.adj?' · <b>'+esc(d.adj)+'</b>':'')+(d.note?'<br>'+esc(d.note):'')+'</div></div>';
+ }).join('');
+ return '<div class="abx-card" data-id="'+esc(e.id||'')+'">'+
+  '<button class="abx-hd"><span class="t">'+esc(e.infection||'')+(e.infection_ar?' · '+esc(e.infection_ar):'')+'</span><span class="chev">▾</span></button>'+
+  '<div class="abx-chips">'+(e.setting?'<span class="abx-chip grp">'+esc(e.setting)+'</span>':'')+(e.duration?'<span class="abx-chip dose">'+esc(e.duration)+'</span>':'')+'</div>'+
+  '<div class="abx-body">'+
+   '<div class="abx-sec">الاختيار الأول \\ First choice</div>'+rows(e.first)+
+   '<div class="abx-sec">البديل \\ Alternative</div>'+rows(e.alt)+
+   ((e.avoid&&e.avoid.length)?'<div class="abx-sec">ممنوع / مقيّد \\ Avoid / restricted</div><ul class="abx-ul">'+e.avoid.map(function(a){return '<li>'+esc(a)+'</li>';}).join('')+'</ul>':'')+
+   '<div class="abx-src">'+esc(e.src||'')+'</div>'+
+  '</div></div>';
+}
 const VIEWS={empiric:cardEmp,targeted:cardTgt,renal:cardRen};
 const DATA={empiric:()=>EMPIRIC,targeted:()=>TARGETED,renal:()=>RENAL};
 
@@ -395,8 +512,9 @@ window.ABXTab={mount(root,opts){
   <div class="abx-wrap">
    <div class="abx-banner"><div><b>This app cannot know your ICU antibiogram.</b>Empiric choices below are guideline defaults, adjust them to your unit's local resistance, then de-escalate on culture.</div></div>
    <div class="abx-seg">
-     <button data-v="empiric">Empiric</button><button data-v="targeted">Targeted</button><button data-v="renal">Renal dosing</button>
+     <button data-v="empiric">Empiric</button><button data-v="targeted">Targeted</button><button data-v="renal">Renal dosing</button><button data-v="egypt">السياسات المصرية \\ Egyptian policy</button>
    </div>
+   <div class="abx-pt" id="abxpt"></div>
    <input class="abx-search" placeholder="Search syndrome, organism or drug">
    <div class="abx-list"></div>
    <div class="abx-foot">Adult doses. Normal renal function unless the Renal tab says otherwise. Sources: Surviving Sepsis 2021 · IDSA/ATS HAP-VAP 2016 · ATS/IDSA CAP 2019 · IDSA cUTI 2010 · IDSA/SIS IAI 2017 · IDSA meningitis 2004 · IDSA SSTI 2014 · IDSA/SHEA CDI 2017 · IDSA AMR 2023. Availability of novel agents (ceftazidime–avibactam, ceftolozane–tazobactam, cefiderocol) varies by hospital in Egypt, confirm with your pharmacy.</div>
@@ -404,11 +522,35 @@ window.ABXTab={mount(root,opts){
  const seg=root.querySelector('.abx-seg'),list=root.querySelector('.abx-list'),search=root.querySelector('.abx-search');
  function paint(){
   seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  const pt=root.querySelector('#abxpt'); if(pt) pt.outerHTML=abxStrip();
+  if(view==='egypt'){
+   const d=egyData();
+   const needle0=q.trim().toLowerCase();
+   const all=d.list;
+   const items=!needle0?all:all.filter(x=>JSON.stringify(x).toLowerCase().includes(needle0));
+   if(!all.length){
+    list.innerHTML='<div class="abx-empty"><b>السياسات المصرية \\ Egyptian policy</b><br><br>المحتوى لسه بيتبني من المصادر الرسمية وهيوصل كملف بيانات واحد — مش هيتم تأليف أي جرعة هنا.<br><br>كل عدوى هتظهر بالحقول دي: الاختيار الأول · البديل · الجرعة المعدّلة للوزن والكلى · الممنوع/المقيّد · مدة العلاج · المصدر.<br><span style="opacity:.7">ملف البيانات: egypt.js · الإصدار: '+(d.e.version||'—')+'</span></div>';
+   } else {
+    list.innerHTML=items.length?items.map(cardEgy).join(''):'<div class="abx-empty">Nothing matches that search.</div>';
+    const first=list.querySelector('.abx-card');if(first)first.classList.add('open');
+   }
+   return;
+  }
   const all=DATA[view]();
   const needle=q.trim().toLowerCase();
   const items=!needle?all:all.filter(x=>JSON.stringify(x).toLowerCase().includes(needle));
   list.innerHTML=items.length?items.map(VIEWS[view]).join(''):'<div class="abx-empty">Nothing matches that search.</div>';
   const first=list.querySelector('.abx-card');if(first)first.classList.add('open');
+  if(view==='renal'){
+   list.querySelectorAll('.abx-card').forEach(function(card){
+    const id=card.getAttribute('data-id');
+    const x=(RENAL||[]).filter(function(z){return z.d===card.querySelector('.t').textContent;})[0];
+    if(!x) return;
+    const body=card.querySelector('.abx-body'); if(!body) return;
+    const box=document.createElement('div'); box.innerHTML=abxCalc(x);
+    body.insertBefore(box.firstChild, body.children[1]||null);
+   });
+  }
  }
  seg.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;paint()});
  search.addEventListener('input',e=>{q=e.target.value;paint()});
