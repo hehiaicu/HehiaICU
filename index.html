@@ -1484,13 +1484,13 @@ function patientView(bedId){
  return h;
 }
 function culturesCard(p){
- let h='<div class="scard"><div class="scard-h"><b>المزارع \\ Cultures</b></div>';
+ let h='<div class="scard"><div class="scard-h"><b>المزارع \\ Cultures</b><span>blank = pending</span></div>';
  (p.cultures||[]).forEach(function(c){
   h+='<div class="crow" style="background:var(--card2);border-radius:11px;padding:8px;margin-bottom:7px">'+
    '<div class="row2" style="gap:6px"><input class="in" style="flex:1;min-width:0" data-f="culture.specimen" data-cid="'+c.id+'" value="'+esc(c.specimen)+'" placeholder="Specimen e.g. Sputum">'+
    '<button class="mini" data-act="delculture" data-cid="'+c.id+'">✕</button></div>'+
    '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="width:110px;flex:none" data-f="culture.date" data-cid="'+c.id+'" value="'+esc(c.date)+'">'+
-   '<input class="in sm2" style="flex:1.4;min-width:0" data-f="culture.result" data-cid="'+c.id+'" value="'+esc(c.result)+'" placeholder="Result (empty = pending)"></div></div>';
+   '<input class="in sm2" style="flex:1.4;min-width:0" data-f="culture.result" data-cid="'+c.id+'" value="'+esc(c.result)+'" placeholder="Result (blank)"></div></div>';
  });
  h+='<button class="addbtn" data-act="addculture">+ مزرعة \\ Culture</button></div>';
  return h;
