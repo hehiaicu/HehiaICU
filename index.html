@@ -447,6 +447,16 @@ html,body{font-size:calc(17px * var(--sc))}
 .scalefix button{width:calc(34px * var(--sc));height:calc(30px * var(--sc));border-radius:999px;border:0;background:var(--card2);color:var(--text);font:inherit;font-size:calc(13px * var(--sc));font-weight:700;cursor:pointer;line-height:1;padding:0}
 .scalefix b{font-size:calc(11px * var(--sc));color:var(--muted);min-width:calc(32px * var(--sc));text-align:center;font-weight:600}
 .chip.on{background:rgba(18,160,127,.18);border-color:var(--green);color:#5fe0bd;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(7px * var(--sc))}
+.gtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2px * var(--sc));min-height:calc(50px * var(--sc));padding:calc(6px * var(--sc)) calc(4px * var(--sc));background:var(--card);border:calc(1px * var(--sc)) solid #24425c;border-radius:calc(10px * var(--sc));color:inherit;font:inherit;cursor:pointer}
+.gtile .gtn{font-size:calc(16px * var(--sc));font-weight:700;color:#f0b45a;line-height:1.1}
+.gtile .gtnm{font-size:calc(10.5px * var(--sc));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtile.empty{border-style:dashed;background:transparent}
+.gtile.empty .gtn{color:var(--dim)}
+.fbars{margin:calc(4px * var(--sc)) 0 calc(8px * var(--sc))}
+.fbar{display:flex;flex-wrap:wrap;gap:calc(5px * var(--sc));align-items:center;margin-bottom:calc(5px * var(--sc))}
+.fbar .fbl{font-size:calc(10.5px * var(--sc));color:var(--dim);margin-right:calc(2px * var(--sc))}
+.fbar .chip{padding:calc(3px * var(--sc)) calc(8px * var(--sc));font-size:calc(11px * var(--sc))}
 .bedwrap.grid{display:grid;grid-template-columns:1fr 1fr;gap:calc(7px * var(--sc))}
 .bedwrap.grid .bed{margin-bottom:0;padding:calc(9px * var(--sc))}
 .bedwrap.grid .bname{font-size:calc(15px * var(--sc))}
@@ -843,6 +853,12 @@ function bedCard(bed){
  '<button class="repbtn" data-act="report" data-bed="'+bed.id+'">Final report</button></div>'+placeChip(bed)+
  '</div>';
 }
+function bedTile(b){
+ const p=pOfBed(b);
+ return '<button class="gtile'+(p?'':' empty')+'" data-act="open" data-bed="'+b.id+'">'+
+  '<span class="gtn">'+esc(b.no)+'</span>'+
+  '<span class="gtnm">'+(p?esc(p.name||''):'فاضي \\ Empty')+'</span></button>';
+}
 function bedGroupVal(b,mode){ if(mode==='floor') return b.floor||''; if(mode==='section') return b.section||''; if(mode==='grp') return b.grp||''; return ''; }
 function careView(){
  const beds=DB.beds.slice().sort(function(a,b){return +a.no-+b.no;});
@@ -854,16 +870,41 @@ function careView(){
   '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
  h+=DEMO;
  const mode=DB.groupMode||'none';
- h+='<div class="chips">'+[['none','بدون تجميع \\ None'],['floor','الدور \\ Floor'],['section','المقطع \\ Section'],['grp','مجموعة \\ A/B']].map(function(x){
+ if(!grid) h+='<div class="chips">'+[['none','بدون تجميع \\ None'],['floor','الدور \\ Floor'],['section','المقطع \\ Section'],['grp','مجموعة \\ A/B']].map(function(x){
    return '<button class="chip'+(mode===x[0]?' on':'')+'" data-act="bedmode" data-m="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+ if(grid){
+  const secs=[], floors=[], grps=[];
+  beds.forEach(function(b){
+   const f=(b.floor||'').trim(), s2=(b.section||'').trim(), g=(b.grp||'').trim();
+   if(f&&floors.indexOf(f)<0) floors.push(f);
+   if(s2&&secs.indexOf(s2)<0) secs.push(s2);
+   if(g&&grps.indexOf(g)<0) grps.push(g);
+  });
+  const F=UI.bedFilter||{};
+  function frow(label,key,vals){
+   if(!vals.length) return '';
+   return '<div class="fbar"><span class="fbl">'+label+'</span>'+
+    '<button class="chip'+(F[key]?'':' on')+'" data-act="bedfilter" data-k="'+key+'" data-v="">الكل \\ All</button>'+
+    vals.map(function(v){ return '<button class="chip'+(F[key]===v?' on':'')+'" data-act="bedfilter" data-k="'+key+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('')+'</div>';
+  }
+  let fh=frow('الدور \\ Floor','floor',floors)+frow('المقطع \\ Section','section',secs)+frow('المجموعة \\ Group','grp',grps);
+  if(fh) h+='<div class="fbars">'+fh+'</div>';
+  const vis=beds.filter(function(b){
+   return (!F.floor||(b.floor||'')===F.floor)&&(!F.section||(b.section||'')===F.section)&&(!F.grp||(b.grp||'')===F.grp);
+  });
+  h+='<div class="tiles">'+vis.map(bedTile).join('')+'</div>';
+  if(!vis.length) h+='<div class="empty" style="margin-top:10px">مفيش أسرّة في الاختيار ده \\ No beds in this filter</div>';
+  h+='<div class="empty" style="margin-top:12px">Tap an empty bed to admit a patient</div>';
+  return h;
+ }
  if(mode==='none'){
-  h+='<div class="bedwrap'+(grid?' grid':'')+'">'+beds.map(bedCard).join('')+'</div>';
+  h+='<div class="bedwrap">'+beds.map(bedCard).join('')+'</div>';
  } else {
   const groups={};
   beds.forEach(function(b){ const k=String(bedGroupVal(b,mode)||'').trim()||'—'; (groups[k]=groups[k]||[]).push(b); });
   Object.keys(groups).sort(function(a,b){ return a==='—'?1:(b==='—'?-1:a.localeCompare(b)); }).forEach(function(k){
    h+='<div class="ghead"><b>'+(k==='—'?'بدون مجموعة \\ Ungrouped':esc(k))+'</b><span>'+groups[k].length+'</span></div>';
-   h+='<div class="bedwrap'+(grid?' grid':'')+'">'+groups[k].map(bedCard).join('')+'</div>';
+   h+='<div class="bedwrap">'+groups[k].map(bedCard).join('')+'</div>';
   });
  }
  h+='<div class="empty" style="margin-top:12px">Tap an empty bed to admit a patient</div>';
@@ -1837,6 +1878,7 @@ document.addEventListener('click', function(e){
  if(act==='settings'){ openSettings(); return; }
  if(act==='bedgrid'){ UI.bedGrid=!UI.bedGrid; try{localStorage.setItem('icu-bedgrid',UI.bedGrid?'1':'0');}catch(e){} render(); return; }
  if(act==='bedmode'){ DB.groupMode=ds.m||'none'; persist(); render(); return; }
+ if(act==='bedfilter'){ UI.bedFilter=UI.bedFilter||{}; UI.bedFilter[ds.k]=ds.v||''; try{localStorage.setItem('icu-bedfilter',JSON.stringify(UI.bedFilter));}catch(e){} render(); return; }
  if(act==='bedgroup'){ openBedGroup(ds.bed); return; }
  if(act==='bgfill'){ const t=$('#bg-'+ds.k); if(t) t.value=ds.v||''; return; }
  if(act==='savebedgroup'){ const b=bedById(ds.bed); if(!b) return;
