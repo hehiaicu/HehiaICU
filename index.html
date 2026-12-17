@@ -996,13 +996,23 @@ function taskDue(q){
  return d.getTime()<=Date.now();
 }
 function taskOpen(q){ return q.status==='open' || (q.status==='postponed' && taskDue(q)); }
-const openTasks = p => (p.tasks||[]).filter(taskOpen).length;
+function taskShown(q){ return q.status==='open' || q.status==='inprogress' || q.status==='waiting' || (q.status==='postponed' && taskDue(q)); }
+const openTasks = p => (p.tasks||[]).filter(taskShown).length;
 const TASK_STATUS={open:'Open',inprogress:'In progress',waiting:'Waiting',done:'Done',cancelled:'Cancelled'};
 const FLUID_DEFAULTS=[['IV fluids','in'],['Drugs / dilutions','in'],['Enteral feed','in'],['Blood products','in'],['Urine','out'],['Drains','out'],['Stool','out'],['Insensible loss','out']];
+function posNum(v){ const n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return (isFinite(n)&&n>0)?n:0; }
 function itemVol(it){
  if(isUrine(it)&&urineMode(it)==='6h'){ const u=urineNum(it); return u===null?0:Math.round(u); }
- if((it.mode||'rate')==='q'){ const d=parseFloat(it.dose)||0, ev=parseFloat(it.every)||0; if(d>0&&ev>0) return Math.round(d*(24/ev)); return parseFloat(it.vol)||0; }
- const r=parseFloat(it.rate); if(r>0){ const h=parseFloat(it.hours); return Math.round(r*(h>0?h:24)); } return parseFloat(it.vol)||0; }
+ if((it.mode||'rate')==='q'){ const d=posNum(it.dose), ev=posNum(it.every); if(d>0&&ev>0) return Math.round(d*(24/ev)); return Math.round(posNum(it.vol)); }
+ const r=posNum(it.rate); if(r>0){ const h=posNum(it.hours); return Math.round(r*(h>0?h:(isUrine(it)?24:0))); } return Math.round(posNum(it.vol)); }
+function fluidHint(it){
+ if(isUrine(it)) return urineHint(it);
+ if((it.mode||'rate')==='q'){ const d=posNum(it.dose), ev=posNum(it.every); if(!(d>0&&ev>0)) return 'حدد الكمية وكل كام ساعة \\ set dose and interval'; const n=Math.round(24/ev*10)/10; return 'موصوف \\ prescribed: '+d+' × '+n+' جرعة/يوم = '+Math.round(d*n)+' mL'; }
+ const r=posNum(it.rate), h=posNum(it.hours);
+ if(!(r>0)) return 'معدل مش محدد \\ no rate';
+ if(!(h>0)) return 'حدد المدة \\ set hours';
+ return 'موصوف \\ prescribed: '+r+' mL/h × '+h+' h = '+Math.round(r*h)+' mL';
+}
 function fluidTotals(day){ let i=0,o=0; (day.items||[]).forEach(function(x){ const v=itemVol(x); if(x.kind==='in') i+=v; else o+=v; }); return {in:i,out:o,net:i-o}; }
 function fluidCum(p){ let c=0; (p.fluids||[]).forEach(function(d){ c+=fluidTotals(d).net; }); return c; }
 function fluidDay(p,date){ return (p.fluids||[]).find(function(d){return d.date===date;}); }
@@ -1012,7 +1022,7 @@ function urineUval(it){ return urineMode(it)==='6h' ? (it.dose||'') : (it.rate||
 function urineNum(it){ const s=String(urineUval(it)||'').replace(/[^0-9.]/g,''); if(s==='') return null; const n=parseFloat(s); return isFinite(n)?n:null; }
 function urineHas(it){ return urineNum(it)!==null; }
 function urineHourly(it){ const v=urineNum(it); if(v===null) return null; return urineMode(it)==='6h' ? v/6 : v; }
-function urineHint(it){ if(!urineHas(it)) return 'مفيش قياس \\ no measurement'; const hr=Math.round(urineHourly(it)*10)/10; return '= '+hr+' mL/h · '+itemVol(it)+' mL/day'; }
+function urineHint(it){ if(!urineHas(it)) return 'مفيش قياس \\ no measurement'; const hr=Math.round(urineHourly(it)*10)/10; const h=posNum(it.hours); return '= '+hr+' mL/h · '+itemVol(it)+' mL/day'+(urineMode(it)==='h'&&!(h>0)?' · 24 h مفترضة':''); }
 function icuDay(p){ if(!p.adm) return 1; const d=new Date(p.adm+'T00:00:00'), n=new Date(todayISO()+'T00:00:00'); return Math.max(1,Math.round((n-d)/86400000)+1); }
 function pbwOf(p){ const h=parseFloat(p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
 function mapOf(p){ const v=p.vitals||{}; if(v.sbp&&v.dbp) return String(Math.round((+v.sbp+2*+v.dbp)/3)); return v.map||''; }
@@ -1274,12 +1284,13 @@ function creatRise(p){
  if(c.cur.v<=c.prev.v) return null;
  return {cur:c.cur.v,prev:c.prev.v,when:(c.prev.date||'')+(c.prev.time?' '+c.prev.time:''),pct:Math.round((c.cur.v-c.prev.v)/c.prev.v*100)};
 }
-function crclOf(p){
+function crclRawOf(p){
  const age=parseFloat(p.age), wt=parseFloat(p.weight), c=creatNow(p).cur;
  if(!age||!wt||!c) return null;
  let v=((140-age)*wt)/(72*c.v); if(p.sex==='Female') v*=0.85;
- return Math.round(v);
+ return v;
 }
+function crclOf(p){ const v=crclRawOf(p); return v===null?null:Math.round(v); }
 function renalAlert(p){
  const r=creatRise(p); if(!r) return '';
  const crcl=crclOf(p);
@@ -1303,6 +1314,7 @@ function fluidTrend(p){
  const days=(p.fluids||[]).slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
  if(days.length<2) return '';
  const use=days.slice(-10), rows=[]; let cum=0;
+ days.slice(0,Math.max(0,days.length-10)).forEach(function(d){ cum+=fluidTotals(d).net; });
  use.forEach(function(d){ const t=fluidTotals(d); cum+=t.net; rows.push({date:d.date,in:t.in,out:t.out,net:t.net,cum:cum}); });
  const W=190, pad=6;
  const mk=function(keys,H,cols){
@@ -1331,26 +1343,42 @@ function fluidTrend(p){
 
   '<div class="ft-axes"><span>'+esc(dShort(rows[0].date))+'</span><span>'+esc(dShort(last.date))+'</span></div></div>';
 }
+function urineStaging(p){
+ const W=parseFloat(p.weight)||0; if(!W) return null;
+ const days=(p.fluids||[]).slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+ let run05=0,run03=0,run00=0,best05=0,best03=0,best00=0,last=null,lastPer=null,lastHrs=null,any=false;
+ days.forEach(function(d){
+  if(last&&d.date){ const gap=(new Date(d.date+'T00:00:00')-new Date(last+'T00:00:00'))/86400000; if(!(gap<=1)){ run05=0; run03=0; run00=0; } }
+  last=d.date;
+  (d.items||[]).forEach(function(it){
+   if(!isUrine(it)||!urineHas(it)) return;
+   any=true;
+   const per=urineHourly(it)/W;
+   const hrs=(urineMode(it)==='6h')?6:(posNum(it.hours)||24);
+   lastPer=per; lastHrs=hrs;
+   run00 = per<0.1 ? run00+hrs : 0;
+   run03 = per<0.3 ? run03+hrs : 0;
+   run05 = per<0.5 ? run05+hrs : 0;
+   if(run00>best00) best00=run00; if(run03>best03) best03=run03; if(run05>best05) best05=run05;
+  });
+ });
+ if(!any) return null;
+ let stage=0, basis='';
+ if(best00>=12){ stage=3; basis='anuria under 0.1 mL/kg/h for '+best00+' h'; }
+ else if(best03>=24){ stage=3; basis='under 0.3 mL/kg/h for '+best03+' h'; }
+ else if(best05>=12){ stage=2; basis='under 0.5 mL/kg/h for '+best05+' h'; }
+ else if(best05>=6){ stage=1; basis='under 0.5 mL/kg/h for '+best05+' h'; }
+ return {W:W,stage:stage,basis:basis,per:lastPer,hrs:lastHrs,best05:best05,best00:best00,best03:best03};
+}
 function urineAlert(p){
- const W=parseFloat(p.weight)||0;
- if(!W) return '';
- const days=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
- let hourly=null, hrs=null;
- for(let i=0;i<days.length && hourly===null;i++){
-  const u=(days[i].items||[]).filter(isUrine)[0];
-  if(u&&urineHas(u)){ hourly=urineHourly(u); hrs=(urineMode(u)==='6h')?6:(parseFloat(u.hours)||24); }
- }
- if(hourly===null) return '';
- if(!(hrs>=6)) return '';
- const per=Math.round((hourly/W)*100)/100;
- const anuria=per<0.1, olig=!anuria && per<0.5;
- if(!anuria && !olig) return '';
- const thr=Math.round((anuria?0.1:0.5)*W*10)/10;
- const lvl=anuria?'red':'amber';
- const title=anuria?'انقطاع البول \\ Urine stopped':'قلة البول \\ Urine low';
- const crit=anuria?'Anuria: under 0.1 mL/kg/h (or none) for 6 h':'Oliguria: under 0.5 mL/kg/h for 6 h (KDIGO stage 1)';
- return '<div class="scard urineal '+lvl+'"><div class="rhead"><b>'+title+'</b><span>'+per+' mL/kg/h · '+hrs+' h</span></div>'+
-  '<p class="lnote" style="margin:0">'+crit+' · weight '+W+' kg → under '+thr+' mL/h for '+hrs+' h. A prompt to check, not a prescription.</p></div>';
+ const s=urineStaging(p); if(!s||!s.stage) return '';
+ const thr=Math.round((s.stage>=3?0.3:0.5)*s.W*10)/10;
+ const lvl=(s.stage>=3)?'red':'amber';
+ const title=(s.stage>=3)?'انقطاع/قلة بول شديدة \\ Very low urine output':'قلة البول \\ Urine low';
+ const per=Math.round(s.per*100)/100;
+ const crit='KDIGO AKI stage '+s.stage+' by urine output: '+s.basis+' · weight '+s.W+' kg → under '+thr+' mL/h. '+(s.hrs?'Last reading '+per+' mL/kg/h over '+s.hrs+' h.':'')+' A prompt to check, not a prescription.';
+ return '<div class="scard urineal '+lvl+'"><div class="rhead"><b>'+title+'</b><span>stage '+s.stage+' · '+per+' mL/kg/h</span></div>'+
+  '<p class="lnote" style="margin:0">'+crit+'</p></div>';
 }
 function vtInfo(p){
  const pbw=pbwOf(p); if(!pbw) return null;
@@ -1710,7 +1738,7 @@ function sectionBody(p,sec,bed){
      '<div class="frow fval">'+
      '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' autov':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'"></label>'+
      (auto?'<span class="fauto">auto</span>':'')+
-     '</div></div>';
+     '</div><div class="frow"><span class="uhint">'+(auto?'':'معطى \\ given · ')+fluidHint(it)+'</span></div></div>';
    }).join('');
    h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="in">+ In</button>';
    h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="out">+ Out</button>';
@@ -1841,7 +1869,7 @@ function sectionBody(p,sec,bed){
  h+=vasoBlock(p);
  h+=renalAlert(p);
  h+='<div class="scard"><div class="scard-h"><b>المهام \\ Tasks</b>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
- const allT=(p.tasks||[]).filter(function(q){ return q.status==='open'||q.status==='postponed'; }).sort(function(a,b){
+ const allT=(p.tasks||[]).filter(taskShown).sort(function(a,b){
   const pa=(a.status==='postponed')?1:0, pb=(b.status==='postponed')?1:0;
   if(pa!==pb) return pa-pb;
   return String(b.ts||'').localeCompare(String(a.ts||''));
@@ -1908,7 +1936,7 @@ function plansView(){
  if(!occ.length) h+='<div class="empty">No occupied beds'+(F.grp?(' in group '+esc(F.grp)):'')+'</div>';
  occ.forEach(function(b){
   const p=DB.patients[b.pid], lp=latestPlan(p), nt=openTasks(p);
-  const ot=(p.tasks||[]).filter(function(q){ return q.status==='open'||q.status==='postponed'; }).sort(function(a,b){
+  const ot=(p.tasks||[]).filter(taskShown).sort(function(a,b){
    const pa=(a.status==='postponed')?1:0, pb=(b.status==='postponed')?1:0;
    if(pa!==pb) return pa-pb;
    return String(b.ts||'').localeCompare(String(a.ts||''));
@@ -4071,15 +4099,25 @@ function calcPrefill(c){
 function calcRun(c){
  if(!c) return;
  const box=document.getElementById('calcres'); if(!box) return;
- const v={};
+ const v={}, bad=[];
  document.querySelectorAll('#app [data-k]').forEach(function(el){
    const k=el.getAttribute('data-k');
-   if(el.tagName==='SELECT'){ v[k]= el.value===''?undefined:Number(el.value); }
-   else { const s=String(el.value).trim(); v[k]= s===''?undefined:Number(s); }
+   const f=(c.f||[]).filter(function(x){return x.k===k;})[0]||{};
+   let n;
+   if(el.tagName==='SELECT'){ n= el.value===''?undefined:Number(el.value); }
+   else { const s=String(el.value).trim(); n= s===''?undefined:Number(s); }
+   if(n!==undefined){
+     if(!isFinite(n)){ bad.push((f.l||k)+' — مش رقم'); n=undefined; }
+     else if((f.min!==undefined&&n<f.min)||(f.max!==undefined&&n>f.max)){ bad.push((f.l||k)+' ('+f.min+'–'+f.max+')'); n=undefined; }
+   }
+   v[k]=n;
  });
+ const badMsg=function(msg){ box.innerHTML='<p class="ref" style="margin:0">'+msg+'</p>'; };
+ if(bad.length){ badMsg('Check the inputs — outside the allowed range: '+esc(bad.join(' · '))); return; }
  let r=null;
  try{ r=c.run(v); }catch(e){ r=null; }
- if(!r){ box.innerHTML='<p class="ref" style="margin:0">Check the inputs — one value is outside the allowed range.</p>'; return; }
+ if(!r){ badMsg('Check the inputs — one value is outside the allowed range.'); return; }
+ if(typeof r.val==='number'&&!isFinite(r.val)){ badMsg('Check the inputs — the result is not a number (division by zero or out of range).'); return; }
  let h='<div class="cres"><span class="pill '+(r.cls||'')+'">'+esc(String(r.val))+(r.unit?' <small>'+esc(r.unit)+'</small>':'')+'</span>'+(r.label?'<b class="clab">'+esc(r.label)+'</b>':'')+'</div>';
  if(r.lines&&r.lines.length){ h+='<div class="clines">'+r.lines.map(function(l){ return '<div class="krow"><span>'+esc(l.k)+'</span><b class="cl-'+esc(l.cls||'')+'">'+esc(l.v)+'</b></div>'; }).join('')+'</div>'; }
  if(r.note){ h+='<p class="ref">'+esc(r.note)+'</p>'; }

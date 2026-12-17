@@ -417,10 +417,12 @@ function abxBedNo(p){
 function abxNums(){
  const p=abxPatient(); if(!p) return {p:null};
  const w=parseFloat(p.weight);
- let crcl=null, cr=null;
+ let crcl=null, crclRaw=null, cr=null;
  try{ if(typeof crclOf==='function') crcl=crclOf(p); }catch(e){}
+ try{ if(typeof crclRawOf==='function') crclRaw=crclRawOf(p); }catch(e){}
+ if(crclRaw===null&&crcl!==null) crclRaw=crcl;
  try{ if(typeof creatNow==='function'){ const c=creatNow(p); if(c&&c.cur) cr=c.cur.v; } }catch(e){}
- return {p:p, weight:isFinite(w)?w:null, crcl:crcl, cr:cr, bed:abxBedNo(p)};
+ return {p:p, weight:isFinite(w)?w:null, crcl:crcl, crclRaw:crclRaw, cr:cr, bed:abxBedNo(p)};
 }
 function abxIBW(p){ const h=parseFloat(p&&p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
 function abxAdjBW(p){ const ibw=abxIBW(p); const w=parseFloat(p&&p.weight); if(ibw===null||!isFinite(w)) return null; return Math.round((ibw+0.4*(w-ibw))*10)/10; }
@@ -576,10 +578,14 @@ function egyCalcBlock(x){
  let h='<div class="abx-calc">';
  if(!c.p){ h+='افتح ملف عيان عشان الجرعة تتحسب من وزنه وكليته.'; return h+'</div>'; }
  if(c.weight===null&&c.crcl===null){ h+='أدخل الوزن والكرياتينين في ملف العيان — من غيرهم مش هحسب جرعة.'; return h+'</div>'; }
- const band=bandPick(bands,c.crcl);
- let ln='CrCl <b>'+(c.crcl===null?'—':c.crcl)+'</b>';
+ const crUse=(c.crclRaw===null||c.crclRaw===undefined)?c.crcl:c.crclRaw;
+ const band=bandPick(bands,crUse);
+ const crShown=(c.crcl===null)?'—':(Math.round(crUse*10)/10);
+ let ln='CrCl <b>'+crShown+'</b>';
  if(band){ ln+=' · band <b>'+esc(band.crcl)+'</b> → '+esc(band.dose); }
  else if(c.crcl!==null){ ln+=' · مفيش شريحة مطابقة في الجدول — راجع الجدول كامل تحت'; }
+ const bandR=bandPick(bands,c.crcl);
+ if(band&&bandR&&String(bandR.crcl)!==String(band.crcl)){ ln+=' <span class="warn">(التقريب كان هيغيّر الشريحة — حسبنا على الرقم قبل التقريب)</span>'; }
  h+=ln;
  const dw=abxDoseWeight(x);
  const wd=egyWeightDose(x,dw.w);
