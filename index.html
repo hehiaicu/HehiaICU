@@ -1126,10 +1126,11 @@ function fluidTrend(p){
  const last=rows[rows.length-1];
  const tip=rows.map(function(r){ return dShort(r.date)+' in '+r.in+' out '+r.out+' net '+(r.net>0?'+':'')+r.net+' cum '+(r.cum>0?'+':'')+r.cum; }).join(' · ');
  return '<div class="ftrend" title="'+esc(tip)+'"><div class="ft-head"><b>اتجاه الميزان \\ Balance trend</b><span>'+rows.length+' d · cum '+(last.cum>0?'+':'')+last.cum+' mL</span></div>'+
-  '<div class="ft-legend"><i class="li" style="background:#5fe0bd"></i>In<i class="li" style="background:#f6b17a"></i>Out<i class="li" style="background:#9fd3ff"></i>Net</div>'+
   main+
-  '<div class="ft-legend"><i class="li" style="background:#f0b429"></i>Cumulative</div>'+
+  '<div class="ft-legend"><i class="li" style="background:#5fe0bd"></i>In<i class="li" style="background:#f6b17a"></i>Out<i class="li" style="background:#9fd3ff"></i>Net</div>'+
   cumLine+
+  '<div class="ft-legend"><i class="li" style="background:#f0b429"></i>Cumulative</div>'+
+
   '<div class="ft-axes"><span>'+esc(dShort(rows[0].date))+'</span><span>'+esc(dShort(last.date))+'</span></div></div>';
 }
 function urineAlert(p){
