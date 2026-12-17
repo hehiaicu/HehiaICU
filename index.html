@@ -1056,10 +1056,14 @@ function renalAlert(p){
  const chron=(p.history&&p.history.drugs||[]).map(function(d){ return d.name||''; });
  const medText=onMeds.concat(chron).join(' ');
  const list=RENAL.filter(function(d){ return d[0].test(medText); });
- if(!list.length) return '';
  let h='<div class="scard renal"><div class="rhead"><b>Creatinine ↑ \\ Creatinine rising</b><span>'+esc(r.prev+' → '+r.cur)+' mg/dL (+'+r.pct+'%) since '+esc(r.when)+'</span></div>';
- h+='<p class="lnote" style="margin:0 0 6px">'+(crcl?('CrCl ≈ '+crcl+' mL/min (Cockcroft-Gault) · '):'')+'drugs that can raise creatinine or need a renal dose change — check each one:</p>';
- h+='<div class="rlist">'+list.map(function(d){ return '<div class="ritem"><b>'+esc(d[1])+'</b><span>'+esc(d[2])+'</span></div>'; }).join('')+'</div>';
+ if(crcl) h+='<p class="lnote" style="margin:0 0 6px">CrCl ≈ '+crcl+' mL/min (Cockcroft-Gault)</p>';
+ if(list.length){
+  h+='<p class="lnote" style="margin:0 0 6px">drugs that can raise creatinine or need a renal dose change — check each one:</p>';
+  h+='<div class="rlist">'+list.map(function(d){ return '<div class="ritem"><b>'+esc(d[1])+'</b><span>'+esc(d[2])+'</span></div>'; }).join('')+'</div>';
+ } else {
+  h+='<p class="lnote" style="margin:0">'+(medText.trim()?'No renal-risk drug among his recorded drugs — check the drug chart.':'No drug recorded for this patient — check the drug chart.')+'</p>';
+ }
  h+='<p class="lnote" style="margin:6px 0 0">A prompt to check, not a prescription — confirm against the renal dosing reference before changing a dose.</p></div>';
  return h;
 }
