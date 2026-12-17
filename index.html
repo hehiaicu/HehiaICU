@@ -749,6 +749,7 @@ function normP(p){
  (p.fluids||[]).forEach(function(d){ (d.items||[]).forEach(function(it){ if(!it.mode) it.mode=(parseFloat(it.rate)||0)>0?'rate':(parseFloat(it.dose)||0)>0?'q':'rate'; }); });
  rollFluids(p);
  p.today=p.today||{changed:'',p1:'',p2:'',p3:''};
+ p.consults=p.consults||[];
  p.events=p.events||[]; p.rad=p.rad||[]; p.plans=p.plans||[]; p.labs=p.labs||[]; p.fluids=p.fluids||[];
  p.labcustom=(p.labcustom||[]).map(function(c){ return {key:c.key||('c'+uid('x')),label:c.label||''}; });
  p.meds=(p.meds||[]).map(function(m){ return {id:m.id||uid('m'),name:m.name||'',dose:m.dose||'',start:m.start||'',end:m.end||'',status:(m.status==='stopped'||(m.end&&m.end!==''))?'stopped':'active'}; });
@@ -1238,7 +1239,7 @@ function patientView(bedId){
  if(!p.safety.isolation) h+='<button class="chip ghost" data-act="editisolation">+ عزل \\ Isolation</button>';
  h+='</div>';
  h+='<div class="psub" style="margin:2px 0 8px">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
- const secs=[['today','اليوم','Today'],['history','التاريخ','History'],['presentation','الشكوى','Present.'],['labs','التحاليل','Labs'],['fluids','العلاج والسوائل','Meds & Fluids'],['radiology','الأشعة','Radiology'],['events','الأحداث','Events'],['plan','الخطة','Plan']];
+ const secs=[['today','اليوم','Today'],['history','التاريخ','History'],['presentation','الشكوى','Present.'],['labs','التحاليل','Labs'],['fluids','العلاج والسوائل','Meds & Fluids'],['radiology','الأشعة','Radiology'],['events','الأحداث','Events'],['consult','الاستشارات','Consults'],['plan','الخطة','Plan']];
  h+='<div class="pwrap"><nav class="rail">'+secs.map(function(s){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+(s[1].length>10?' long':'')+'" data-act="sec" data-s="'+s[0]+'"><span class="r-ar" dir="rtl">'+s[1]+'</span><span class="r-en">'+s[2]+'</span></button>'; }).join('')+'</nav><div class="pbody">';
  h+=sectionBody(p,sec,bed);
@@ -1419,6 +1420,23 @@ function sectionBody(p,sec,bed){
    '<textarea class="ta evtext" rows="2" data-f="evtext" data-eid="'+x.id+'" placeholder="Intubation · arrest · dialysis · transfer · surgery">'+esc(x.text)+'</textarea></div>';
   }).join('')||'<div class="empty">No events</div>';
   h+='<button class="addbtn" data-act="addev">+ Add event</button></div>';
+  return h;
+ }
+ if(sec==='consult'){
+  const cs=(p.consults||[]).slice().sort(function(a,b){return ((b.date||'')+' '+(b.time||'')).localeCompare((a.date||'')+' '+(a.time||''));});
+  let h='<div class="scard"><div class="scard-h"><b>الاستشارات \\ Consults</b><span>newest first</span>'+(cs.length?'<span class="num">'+cs.length+'</span>':'')+'</div>';
+  h+=cs.map(function(x){
+   return '<div class="rad"><div class="rh">'+
+    '<input type="date" class="rd" data-f="consult.date" data-kid="'+x.id+'" value="'+esc(x.date||'')+'">'+
+    '<input type="time" class="rd" style="width:calc(74px * var(--sc))" data-f="consult.time" data-kid="'+x.id+'" value="'+esc(x.time||'')+'">'+
+    '<select class="in sm2" style="width:auto;flex:none;font-size:calc(11px * var(--sc))" data-f="consult.status" data-kid="'+x.id+'">'+
+    ['requested','pending','answered'].map(function(o){return '<option value="'+o+'"'+((x.status||'requested')===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select>'+
+    '<button class="mini" data-act="delconsult" data-kid="'+x.id+'">✕</button></div>'+
+    '<div class="row2" style="margin-top:calc(5px * var(--sc))"><input class="in sm2" style="flex:1" data-f="consult.spec" data-kid="'+x.id+'" value="'+esc(x.spec||'')+'" placeholder="التخصص \\ Specialty"><input class="in sm2" style="flex:1" data-f="consult.from" data-kid="'+x.id+'" value="'+esc(x.from||'')+'" placeholder="من \\ Requested from"></div>'+
+    '<span class="lbl">سبب الطلب \\ Reason for referral</span><textarea class="ta" rows="2" data-f="consult.reason" data-kid="'+x.id+'" placeholder="Reason for referral">'+esc(x.reason||'')+'</textarea>'+
+    '<span class="lbl">رد الاستشاري \\ Consultant reply</span><textarea class="ta" rows="2" data-f="consult.reply" data-kid="'+x.id+'" placeholder="Consultant\'s reply">'+esc(x.reply||'')+'</textarea></div>';
+  }).join('')||'<div class="empty">No consultations</div>';
+  h+='<button class="addbtn" data-act="addconsult">+ استشارة جديدة \\ New consult</button></div>';
   return h;
  }
  if(sec==='plan'){
@@ -2309,6 +2327,8 @@ document.addEventListener('click', function(e){
     persist(); render(); } }
   return;
  }
+ if(act==='addconsult'&&p){ p.consults=p.consults||[]; p.consults.push({id:uid('cs'),spec:'',from:'',reason:'',date:todayISO(),time:nowTime(),status:'requested',reply:''}); persist(); render(); return; }
+ if(act==='delconsult'&&p){ p.consults=(p.consults||[]).filter(function(x){return x.id!==ds.kid;}); persist(); render(); return; }
  if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
  if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
  if(act==='editallergy'&&p){ const v=prompt('الحساسية / Allergies:',p.safety.allergy||''); if(v===null) return; p.safety.allergy=v.trim(); persist(); render(); return; }
@@ -2343,7 +2363,15 @@ document.addEventListener('click', function(e){
  if(act==='delrad'&&p){ p.rad=p.rad.filter(function(r){return r.id!==ds.rid;}); persist(); render(); return; }
  if(act==='addev'&&p){ p.events.push({id:uid('e'),date:todayISO(),time:nowTime(),text:''}); persist(); render(); return; }
  if(act==='delev'&&p){ p.events=p.events.filter(function(x){return x.id!==ds.eid;}); persist(); render(); return; }
- if(act==='newplan'&&p){ const d=todayISO(); if(!p.plans.some(function(x){return x.date===d;})) p.plans.push({id:uid('p'),date:d,text:''}); persist(); render(); return; }
+ if(act==='newplan'&&p){ openModal('<h3>الخطة \\ Plan</h3>'+
+  '<span class="lbl">تاريخ الخطة \\ Plan date</span>'+
+  '<input type="date" class="rd" id="newplandate" style="width:100%;margin-bottom:calc(9px * var(--sc))" value="'+todayISO()+'">'+
+  '<button class="btn green" data-act="makenewplan">إنشاء \\ Create</button>'+
+  '<button class="btn ghost" data-act="closemodal" style="margin-top:calc(7px * var(--sc))">إلغاء \\ Cancel</button>');
+  return; }
+ if(act==='makenewplan'&&p){ const el=$('#newplandate'); const d=(el&&el.value)?el.value:todayISO();
+  if(!p.plans.some(function(x){return x.date===d;})) p.plans.push({id:uid('p'),date:d,text:''});
+  closeModal(); persist(); render(); return; }
  if(act==='delplan'&&p){ if(confirm('Delete this plan?')){ p.plans=p.plans.filter(function(x){return x.id!==ds.plid;}); persist(); render(); } return; }
  if(act==='deltask'&&p){ p.tasks=p.tasks.filter(function(q){return q.id!==ds.qid;}); persist(); render(); return; }
  if(act==='move'&&p){ openMove(p); return; }
@@ -2409,6 +2437,11 @@ document.addEventListener('input', function(e){
    if(volEl) volEl.value=itemVol(it);
    saveSoon();
   }
+  return;
+ }
+ if(f.indexOf('consult.')===0){
+  const c=(p.consults||[]).find(function(x){return x.id===el.getAttribute('data-kid');});
+  if(c){ c[f.split('.')[1]]=v; saveSoon(); }
   return;
  }
  if(f==='fluid.uval'){
@@ -2524,6 +2557,7 @@ document.addEventListener('change', function(e){
  }
  if(f==='fluid.rate'||f==='fluid.hours'||f==='fluid.vol'){ persist(); render(); return; }
  if(f==='med.start'||f==='med.end'){ persist(); render(); return; }
+ if(f.indexOf('consult.')===0){ persist(); render(); return; }
  if(f==='safety.code'){ p.safety.code=el.value; saveSoon(); return; }
  if(f==='nor.trend'){ p.nor.trend=el.value; p.updatedAt=fmtDate(todayISO())+' '+nowTime(); saveSoon(); return; }
  if(f==='labdate'||f==='labtime'){
