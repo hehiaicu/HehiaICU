@@ -1861,7 +1861,7 @@ function plansView(){
  if(!occ.length) h+='<div class="empty">No occupied beds'+(F.grp?(' in group '+esc(F.grp)):'')+'</div>';
  occ.forEach(function(b){
   const p=DB.patients[b.pid], lp=latestPlan(p), nt=openTasks(p);
-  const ot=(p.tasks||[]).filter(taskOpen).sort(function(a,b){
+  const ot=(p.tasks||[]).filter(function(q){ return q.status==='open'||q.status==='postponed'; }).sort(function(a,b){
    const pa=(a.status==='postponed')?1:0, pb=(b.status==='postponed')?1:0;
    if(pa!==pb) return pa-pb;
    return String(b.ts||'').localeCompare(String(a.ts||''));
@@ -1878,7 +1878,7 @@ function plansView(){
   if(dn||cn){
    tb+='<div class="bpc">'+(dn?'✓ '+dn+' تم \\ done':'')+(dn&&cn?' · ':'')+(cn?'⊘ '+cn+' لاغي \\ cancelled':'')+'</div>';
   }
-  h+='<div class="bal" data-act="open" data-bed="'+b.id+'"><div class="bh"><div class="bn">Bed '+esc(b.no)+' — '+esc(p.name)+'</div>'+(nt?'<span class="badge">'+nt+' task'+(nt>1?'s':'')+'</span>':'')+'</div>'+
+  h+='<div class="bal" data-act="open" data-bed="'+b.id+'"><div class="bh"><div class="bn">Bed '+esc(b.no)+' — '+esc(p.name)+'</div>'+(ot.length?'<span class="badge">'+ot.length+' task'+(ot.length>1?'s':'')+'</span>':'')+'</div>'+
    (lp&&lp.text?'<div class="bp">'+esc(lp.text)+'</div>':'<div class="bp muted">مفيش خطة \\ No plan</div>')+tb+'</div>';
  });
  return h;
