@@ -350,6 +350,7 @@ const CSS=`
 .abx-calc b{color:#9fd8ff}
 .abx-calc.mut{color:#f6b17a;border-color:#7d5a2a;background:#1d2410}
 .abx-calc .cf{display:block;color:#7e93a8;font-size:11px;margin-top:3px}
+.abx-calc .cf-eda{color:#c8a86a;border-top:1px dashed #3a4a5c;padding-top:4px;margin-top:5px}
 .abx-egy-h{font-size:11.5px;color:#7e93a8;letter-spacing:.4px;text-transform:uppercase;margin:2px 0 8px}
 .abx-row.avoid .v{color:#f3a19b}
 
@@ -480,7 +481,7 @@ function abxCalc(x){
   else if(dz0.mg!==null) ln+='<b>'+dz0.mg+' mg</b>';
   else ln+='<b>'+esc(x.n)+'</b>';
   if(dz0.iv) ln+=' · <b>'+esc(dz0.iv)+'</b>';
-  return '<div class="abx-calc">'+ln+'<span class="cf">'+esc(x.n)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة.</span></div>';
+  return '<div class="abx-calc">'+ln+'<span class="cf">'+esc(x.n)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة.</span><span class="cf cf-eda">الجرعة مبنية على بروتوكول التاب الحالي — هتتحدث لجدول هيئة الدواء المصرية لما ينزل.</span></div>';
  }
  const dz=abxDose(b.text,c.weight);
  let line='CrCl <b>'+c.crcl+'</b> · band '+(b.lo+'-'+b.hi)+' → ';
@@ -492,7 +493,7 @@ function abxCalc(x){
   line+='<b>'+esc(b.text)+'</b>';
  }
  if(dz.iv && !new RegExp(dz.iv.replace(/[^0-9h]/g,''),'i').test(String(b.text).replace(/\s+/g,''))) line+=' · <b>'+esc(dz.iv)+'</b>';
- return '<div class="abx-calc">'+line+'<span class="cf">'+esc(b.text)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة قبل ما تكتبها.</span></div>';
+ return '<div class="abx-calc">'+line+'<span class="cf">'+esc(b.text)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة قبل ما تكتبها.</span><span class="cf cf-eda">الجرعة مبنية على بروتوكول التاب الحالي — هتتحدث لجدول هيئة الدواء المصرية لما ينزل.</span></div>';
 }
 /* ---------- Egyptian policy (content comes from egypt.js only) ---------- */
 function egyData(){ const e=window.EGY_POLICY||{}; return {e:e, list:(e.infections||[])}; }
