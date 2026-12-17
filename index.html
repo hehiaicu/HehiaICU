@@ -2603,7 +2603,7 @@ f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"wt",l:"Weight (actual)",u:"kg"
 {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]},
 {k:"ht",l:"Height (for IBW)",u:"cm",min:120,max:220,optional:true},
 {k:"basis",l:"Weight to use",type:"choice",opts:[["Actual",0],["IBW",1],["AdjBW",2]]},
-{k:"ibw",l:"IBW (auto)",type:"ro"},{k:"adjbw",l:"AdjBW (auto)",type:"ro"},{k:"usedw",l:"الوزن المستخدم \\ Weight used",type:"ro"}],
+{k:"ibw",l:"IBW (auto · Devine)",type:"ro"},{k:"adjbw",l:"AdjBW (auto · 0.4 rule)",type:"ro"},{k:"usedw",l:"الوزن المستخدم \\ Weight used",type:"ro"}],
 run:v=>{ const base=(v.sex===1)?45.5:50; const ibw=base+0.91*(v.ht-152.4);
 const hOK=(v.ht>=120); const ibwR=hOK?Math.round(ibw*10)/10:null; const adjR=hOK?Math.round((ibw+0.4*(v.wt-ibw))*10)/10:null;
 let wt=v.wt, used="Actual", note2="مش eGFR";
@@ -2611,7 +2611,7 @@ if(v.basis===1){ if(v.ht>=120){ wt=Math.round(ibw*10)/10; used="IBW"; } else { n
 if(v.basis===2){ if(v.ht>=120){ wt=Math.round((ibw+0.4*(v.wt-ibw))*10)/10; used="AdjBW"; } else { note2="محتاج الطول لحساب AdjBW — استخدمت الوزن الفعلي"; } }
 let c=((140-v.age)*wt)/(72*v.cr); if(v.sex===1) c*=0.85;
 return {val:Math.round(c),unit:"mL/min",label:(c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure")+" · "+used+" "+wt+" kg",cls:c>=60?"g":c>=30?"a":"r",
-note:"الوزن المستخدم: "+used+" "+wt+" kg — للجنتاميسين/الأميكاسين استخدم AdjBW لو الوزن أعلى من IBW؛ للكوليستين استخدم IBW",note2:note2,
+note:"الوزن المستخدم: "+used+" "+wt+" kg — IBW بحساب Devine من الطول والنوع (50 للرجل / 45.5 للست + 2.3 لكل بوصة فوق 5 قدم)، وAdjBW = IBW + 0.4 × (الوزن الفعلي − IBW). القاعدتين دول للوزن اللي الجرعة بتتحسب عليه — مش معناها إن كل الأدوية بتتجرع على نفس الوزن: للجنتاميسين/الأميكاسين استخدم AdjBW لو الوزن أعلى من IBW؛ للكوليستين استخدم IBW",note2:note2,
 ro:{ibw:(ibwR===null?'—':ibwR+' kg'),adjbw:(adjR===null?'—':adjR+' kg'),usedw:wt+' kg ('+used+')'}};}},
 {g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول وتصنيف KDIGO",src:"KDIGO 2012 · Table 2",
 f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:8000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},
