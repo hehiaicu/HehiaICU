@@ -85,11 +85,11 @@ h1,h2,h3,b{font-weight:600}
 .lset-sub input{flex:1;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:6px;color:var(--text);font:inherit;font-size:12px;color-scheme:dark}
 /* side rail */
 .pwrap{display:flex;gap:6px;align-items:flex-start}
-.rail{order:1;flex:none;width:76px;display:flex;flex-direction:column;gap:4px;position:sticky;top:6px}
-.railbtn{font-size:9.5px;padding:4px 2px;line-height:1.2;border-radius:8px;background:var(--card);border:1px solid var(--line);color:#b9c9d8;text-align:center;line-height:1.2;font-family:inherit;cursor:pointer}
+.rail{order:1;flex:none;width:58px;display:flex;flex-direction:column;gap:3px;position:sticky;top:6px}
+.railbtn{font-size:8.5px;padding:6px 2px;line-height:1.2;border-radius:8px;min-height:44px;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);color:#b9c9d8;text-align:center;line-height:1.2;font-family:inherit;cursor:pointer}
 .railbtn.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
-.railbtn .r-ar{display:block;font-family:"Noto Sans Arabic","Segoe UI",sans-serif;font-size:9.5px;line-height:1.2}
-.railbtn .r-en{display:block;font-size:7px;opacity:.7;letter-spacing:.1px;line-height:1.15}
+.railbtn .r-ar{display:block;font-family:"Noto Sans Arabic","Segoe UI",sans-serif;font-size:8.5px;line-height:1.2}
+.railbtn .r-en{display:block;font-size:6.5px;opacity:.7;letter-spacing:.1px;line-height:1.15}
 .pbody{order:2;flex:1;min-width:0}
 /* meds + fluids */
 .mrow{border-bottom:1px solid #1d3850;padding:6px 0}
@@ -117,24 +117,29 @@ h1,h2,h3,b{font-weight:600}
 /* labs grid */
 .labscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -3px 4px}
 .labgrid{border-collapse:separate;border-spacing:0;font-size:11.5px;table-layout:fixed}
-.labgrid th,.labgrid td{padding:1px;border-bottom:1px solid #1d3850;text-align:center;white-space:nowrap;font-weight:400}
+.labgrid th,.labgrid td{padding:2px 1px;border-bottom:1px solid #1d3850;text-align:center;white-space:nowrap;font-weight:400}
 .labgrid thead th{font-size:9.5px;color:var(--dim);font-weight:600;padding:2px 0 4px;line-height:1.25;overflow:hidden}
 .labgrid thead .lgn{font-size:8.5px;padding-left:2px}
 .labgrid thead .lgh{font-size:7.5px;color:#7e93a8;display:block}
-.labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;width:40px;white-space:normal;color:#dbe7f1;font-size:10.5px;line-height:1.15;padding:3px 4px 3px 2px}
+.labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;width:38px;white-space:normal;color:#dbe7f1;font-size:10.5px;line-height:1.15;padding:3px 4px 3px 2px}
 .labgrid thead .lgn{z-index:3;color:var(--dim)}
 .labgrid .lgu{display:block;font-size:6.5px;color:var(--dim);line-height:1.05}
-.labgrid .lgt{width:42px;font-size:10px;color:var(--muted);position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-6px 0 6px -6px rgba(0,0,0,.6)}
+.labgrid .lgt{width:44px;font-size:10px;color:var(--muted);position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-6px 0 6px -6px rgba(0,0,0,.6)}
 .labgrid thead .lgt{z-index:3}
 .labgrid .lgrprow .lgt{background:var(--card2)}
 .labgrid .lgrprow .lgn,.labgrid .lgrprow td{background:var(--card2);color:#5fe0bd;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:5px 4px}
 .labgrid .lgrprow{cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 2px}
+.chip{font:inherit;font-size:11px;padding:4px 10px;border-radius:20px;background:var(--card2);border:1px solid var(--line);color:#dbe7f1;cursor:pointer;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.alert{background:rgba(224,85,85,.15);border-color:#e05555;color:#ffb3b3;font-weight:700}
+.chip.warn{background:rgba(179,84,30,.16);border-color:var(--orange);color:#f6b17a}
+.chip.ghost{opacity:.55;border-style:dashed;font-size:10px;padding:3px 8px}
 .setrow td{padding:3px 2px}
 .setbtn{width:100%;background:rgba(18,160,127,.10);border:1px dashed #2f5170;color:var(--green);font:inherit;font-size:10px;font-weight:700;border-radius:7px;padding:3px;cursor:pointer}
 .lgarrow{display:inline-block;width:11px;font-size:9px;opacity:.85}
 .lgcount{background:rgba(18,160,127,.18);border-radius:5px;padding:0 4px;font-size:8.5px;margin-left:4px}
 .labgrid .lgrprow .lgrpl{position:sticky;left:0;text-align:left;white-space:nowrap;background:var(--card2);color:#5fe0bd;font-size:9px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:4px 5px}
-.lcell{width:46px;background:#0f2437;border:1px solid var(--line);border-radius:5px;color:var(--text);font:inherit;font-size:10.5px;text-align:center;padding:1px;outline:none;color-scheme:dark}
+.lcell{width:56px;background:#0f2437;border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:13px;text-align:center;padding:4px 1px;outline:none;color-scheme:dark}
 .lcell.crit{border-color:var(--red);color:#ff9d9d;background:rgba(224,85,85,.12)}
 .trend-up{color:#f6b17a;font-weight:700}
 .trend-down{color:#5fe0bd;font-weight:700}
@@ -288,9 +293,9 @@ details.old>summary::-webkit-details-marker{display:none}
 .rrow .v{text-align:right;flex:1}
 @media (max-width:400px){
  .app{padding:10px}
- .rail{width:72px}
- .railbtn{padding:3px 2px;font-size:9px}
- .railbtn .r-ar{font-size:9px}
+ .rail{width:54px}
+ .railbtn{padding:5px 2px;font-size:8px;min-height:42px}
+ .railbtn .r-ar{font-size:8px}
 }
 </style>
 </head>
@@ -507,7 +512,7 @@ function sparkHtml(sets,k){
  const nums=[];
  sets.forEach(function(s){ const v=s.vals?s.vals[k]:undefined; if(v!==undefined&&v!==null&&String(v).trim()!==''){ const n=parseFloat(v); if(isFinite(n)) nums.push(n); } });
  if(nums.length<2) return '<span class="trend-eq">—</span>';
- const W=36,H=15,pad=2;
+ const W=38,H=18,pad=2;
  const mn=Math.min.apply(null,nums), mx=Math.max.apply(null,nums), span=(mx-mn)||1;
  const pts=nums.map(function(v,i){ const x=pad+(W-2*pad)*(i/(nums.length-1)); const y=H-pad-(H-2*pad)*((v-mn)/span); return [Math.round(x*10)/10, Math.round(y*10)/10]; });
  const d=pts.map(function(p,i){ return (i?'L':'M')+p[0]+' '+p[1]; }).join(' ');
@@ -651,13 +656,15 @@ function patientView(bedId){
  let h='<a class="backlink" href="#/">← Patients</a>';
  h+='<div class="hd"><div class="t"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:64px;flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:88px;flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
- h+='<div class="safety">'+
-  '<div class="scell full'+(p.safety.allergy?' alert':'')+'"><span>الحساسية \\ Allergies</span><input data-f="safety.allergy" value="'+esc(p.safety.allergy)+'" placeholder="None known"></div>'+
-  '<div class="scell"><span>الطول \\ Height (cm)</span><input data-f="safety.height" value="'+esc(p.safety.height)+'" placeholder="cm → PBW"></div>'+
-  '<div class="scell"><span>الحالة \\ Code status</span><select data-f="safety.code">'+['Full','DNR','DNI','Ceiling: ward'].map(function(o){return '<option'+(p.safety.code===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
-  '<div class="scell full'+(p.safety.isolation?' alert':'')+'"><span>العزل \\ Isolation</span><input data-f="safety.isolation" value="'+esc(p.safety.isolation)+'" placeholder="None"></div>'+
- '</div>';
- h+='<div class="psub" style="margin:-6px 0 10px">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
+ h+='<div class="chips">';
+ if(p.safety.allergy) h+='<button class="chip alert" data-act="editallergy">⚠ '+esc(p.safety.allergy)+'</button>';
+ if(p.safety.isolation) h+='<button class="chip warn" data-act="editisolation">عزل · '+esc(p.safety.isolation)+'</button>';
+ h+='<button class="chip" data-act="editheight">'+(p.safety.height?esc(p.safety.height)+' cm':'الطول \\ Height')+'</button>';
+ h+='<button class="chip" data-act="editcode">'+esc(p.safety.code||'Full')+'</button>';
+ if(!p.safety.allergy) h+='<button class="chip ghost" data-act="editallergy">+ حساسية \\ Allergy</button>';
+ if(!p.safety.isolation) h+='<button class="chip ghost" data-act="editisolation">+ عزل \\ Isolation</button>';
+ h+='</div>';
+ h+='<div class="psub" style="margin:2px 0 8px">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
  const secs=[['today','اليوم','Today'],['history','التاريخ','History'],['presentation','الشكوى','Presentation'],['labs','التحاليل','Labs'],['fluids','العلاج والسوائل','Treatment & Fluids'],['radiology','الأشعة','Radiology'],['events','الأحداث','Events'],['plan','الخطة','Plan']];
  h+='<div class="pwrap"><nav class="rail">'+secs.map(function(s){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+(s[1].length>10?' long':'')+'" data-act="sec" data-s="'+s[0]+'"><span class="r-ar" dir="rtl">'+s[1]+'</span><span class="r-en">'+s[2]+'</span></button>'; }).join('')+'</nav><div class="pbody">';
@@ -688,7 +695,7 @@ function sectionBody(p,sec,bed){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
   if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ New lab set</button></div>'; }
-  const gridW=40+sets.length*50+42;
+  const gridW=38+sets.length*60+44;
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
   const dcount={}; sets.forEach(function(s){ dcount[s.date]=(dcount[s.date]||0)+1; });
   sets.forEach(function(s,i){
@@ -1592,6 +1599,10 @@ document.addEventListener('click', function(e){
  if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:'',rate:'',hours:'24'}); persist(); render(); } return; }
  if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
  if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
+ if(act==='editallergy'&&p){ const v=prompt('الحساسية / Allergies:',p.safety.allergy||''); if(v===null) return; p.safety.allergy=v.trim(); persist(); render(); return; }
+ if(act==='editisolation'&&p){ const v=prompt('العزل / Isolation:',p.safety.isolation||''); if(v===null) return; p.safety.isolation=v.trim(); persist(); render(); return; }
+ if(act==='editheight'&&p){ const v=prompt('الطول / Height (cm):',p.safety.height||''); if(v===null) return; p.safety.height=v.trim(); persist(); render(); return; }
+ if(act==='editcode'&&p){ const v=prompt('Code status: Full / DNR / DNI / Ceiling: ward',p.safety.code||'Full'); if(v===null) return; p.safety.code=v.trim()||'Full'; persist(); render(); return; }
  if(act==='labgrp'){ const gi=ds.g; UI.labclosed[gi]=UI.labclosed[gi]?0:1; render(); return; }
  if(act==='addlabparam'&&p){
   const nm=prompt('اسم التحليل / Lab name:','');
