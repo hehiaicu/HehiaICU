@@ -309,7 +309,7 @@ details.old>summary::-webkit-details-marker{display:none}
 
 /* ===== scale pass: bigger type + tap targets, tight padding ===== */
 html,body{font-size:calc(17px * var(--sc))}
-.app{padding:0 calc(8px * var(--sc)) calc(116px * var(--sc))}
+.app{padding:calc(44px * var(--sc)) calc(8px * var(--sc)) calc(116px * var(--sc))}
 .hd{padding:calc(12px * var(--sc)) 0 calc(6px * var(--sc))}
 .hd .t b{font-size:calc(26px * var(--sc))}
 .hd .t span{font-size:calc(14px * var(--sc))}
@@ -438,6 +438,9 @@ html,body{font-size:calc(17px * var(--sc))}
 .scalectl{display:flex;align-items:center;gap:calc(7px * var(--sc))}
 .scalectl b{font-size:calc(15px * var(--sc));min-width:calc(46px * var(--sc));text-align:center}
 .sbtn{width:calc(48px * var(--sc));height:calc(44px * var(--sc));border-radius:calc(11px * var(--sc));border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:calc(16px * var(--sc));font-weight:700;cursor:pointer}
+.scalefix{position:fixed;top:calc(6px * var(--sc));right:calc(6px * var(--sc));z-index:40;display:flex;align-items:center;gap:calc(4px * var(--sc));background:rgba(11,24,38,.94);border:1px solid var(--line);border-radius:999px;padding:calc(3px * var(--sc)) calc(5px * var(--sc));box-shadow:0 calc(2px * var(--sc)) calc(9px * var(--sc)) rgba(0,0,0,.45)}
+.scalefix button{width:calc(34px * var(--sc));height:calc(30px * var(--sc));border-radius:999px;border:0;background:var(--card2);color:var(--text);font:inherit;font-size:calc(13px * var(--sc));font-weight:700;cursor:pointer;line-height:1;padding:0}
+.scalefix b{font-size:calc(11px * var(--sc));color:var(--muted);min-width:calc(32px * var(--sc));text-align:center;font-weight:600}
 .labgrid thead .tagd{font-size:calc(8.5px * var(--sc));border:calc(1px * var(--sc)) solid var(--green);color:#5fe0bd;border-radius:calc(5px * var(--sc));padding:0 calc(3px * var(--sc));display:inline-block;line-height:1.35;letter-spacing:0}
 </style>
 </head>
@@ -1712,13 +1715,19 @@ var SCALES=[0.9,1,1.1,1.25,1.4,1.6];
 function curScale(){ const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sc')); return (isFinite(v)&&v>0)?v:1; }
 function scaleIdx(){ const v=parseFloat(localStorage.getItem('icu-scale')||'1'); const i=SCALES.indexOf(isFinite(v)?v:1); return i<0?1:i; }
 function applyScale(){ document.documentElement.style.setProperty('--sc', String(SCALES[scaleIdx()])); }
+function mountScaleCtl(){
+ let el=document.getElementById('scalefix');
+ if(!el){ el=document.createElement('div'); el.id='scalefix'; el.className='scalefix'; document.body.appendChild(el); }
+ el.innerHTML='<button data-act="scale-">A−</button><b>'+Math.round(SCALES[scaleIdx()]*100)+'%</b><button data-act="scale+">A+</button>';
+}
 function setScale(d){
  const i=Math.min(SCALES.length-1,Math.max(0,scaleIdx()+d));
  localStorage.setItem('icu-scale',String(SCALES[i]));
- applyScale(); render();
+ applyScale(); render(); mountScaleCtl();
  if($('#modal').innerHTML) openSettings();
 }
 applyScale();
+mountScaleCtl();
 /* ================= interactions ================= */
 function curBed(){ const r=currentRoute(); return r.indexOf('/bed/')===0?bedById(r.slice(5)):(r.indexOf('/report/')===0?bedById(r.slice(8)):null); }
 function curP(){ return pOfBed(curBed()); }
@@ -2037,7 +2046,6 @@ function drawCal(){
 }
 function openSettings(){
  let h='<h3>Settings</h3><p class="demo">'+DB.beds.length+' beds · data stored on this device</p>';
- h+='<div class="scalerow"><span>حجم الخط \\ Text size</span><div class="scalectl"><button class="sbtn" data-act="scale-">A−</button><b>'+Math.round(SCALES[scaleIdx()]*100)+'%</b><button class="sbtn" data-act="scale+">A+</button></div></div>';
  h+='<button class="btn sm3" data-act="addbed" style="margin-bottom:7px">+ Add bed</button>';
  h+='<button class="btn sm3" data-act="delbed" style="margin-bottom:7px">- Remove last empty bed</button>';
  h+='<button class="btn sm3" data-act="exportjson" style="margin-bottom:7px">Backup (JSON)</button>';
