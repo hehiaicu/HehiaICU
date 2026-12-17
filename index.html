@@ -2300,6 +2300,9 @@ function calcView(){
   if(f.type==='choice'){
    return '<div class="krow"><span>'+esc(f.l)+'</span><select data-k="'+f.k+'" onchange="calcRun(calcById(\''+c.id+'\'))"><option value="">—</option>'+f.opts.map(function(o){return '<option value="'+o[1]+'">'+esc(o[0])+'</option>';}).join('')+'</select></div>';
   }
+  if(f.type==='ro'){
+   return '<div class="krow"><span>'+esc(f.l)+'</span><b class="roval" data-ro="'+f.k+'" style="color:var(--dim);font-weight:600">—</b></div>';
+  }
   return '<div class="krow"><span>'+esc(f.l)+(f.u?' <span style="font-size:10.5px;color:var(--dim)">'+esc(f.u)+'</span>':'')+'</span><input data-k="'+f.k+'" type="number" inputmode="decimal" step="'+(f.step||1)+'" placeholder="—" oninput="calcRun(calcById(\''+c.id+'\'))"></div>';
  }).join('')+'</div>';
  h+='<p id="calcsrc"></p>';
@@ -2599,14 +2602,17 @@ note:"الـ diuretics بترفع الـ FeNa، فاستخدم FeUrea في ال�
 f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"wt",l:"Weight (actual)",u:"kg",min:20,max:250},{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},
 {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]},
 {k:"ht",l:"Height (for IBW)",u:"cm",min:120,max:220,optional:true},
-{k:"basis",l:"Weight to use",type:"choice",opts:[["Actual",0],["IBW",1],["AdjBW",2]]}],
+{k:"basis",l:"Weight to use",type:"choice",opts:[["Actual",0],["IBW",1],["AdjBW",2]]},
+{k:"ibw",l:"IBW (auto)",type:"ro"},{k:"adjbw",l:"AdjBW (auto)",type:"ro"},{k:"usedw",l:"الوزن المستخدم \\ Weight used",type:"ro"}],
 run:v=>{ const base=(v.sex===1)?45.5:50; const ibw=base+0.91*(v.ht-152.4);
+const hOK=(v.ht>=120); const ibwR=hOK?Math.round(ibw*10)/10:null; const adjR=hOK?Math.round((ibw+0.4*(v.wt-ibw))*10)/10:null;
 let wt=v.wt, used="Actual", note2="مش eGFR";
 if(v.basis===1){ if(v.ht>=120){ wt=Math.round(ibw*10)/10; used="IBW"; } else { note2="محتاج الطول لحساب IBW — استخدمت الوزن الفعلي"; } }
 if(v.basis===2){ if(v.ht>=120){ wt=Math.round((ibw+0.4*(v.wt-ibw))*10)/10; used="AdjBW"; } else { note2="محتاج الطول لحساب AdjBW — استخدمت الوزن الفعلي"; } }
 let c=((140-v.age)*wt)/(72*v.cr); if(v.sex===1) c*=0.85;
 return {val:Math.round(c),unit:"mL/min",label:(c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure")+" · "+used+" "+wt+" kg",cls:c>=60?"g":c>=30?"a":"r",
-note:"الوزن المستخدم: "+used+" "+wt+" kg — للجنتاميسين/الأميكاسين استخدم AdjBW لو الوزن أعلى من IBW؛ للكوليستين استخدم IBW",note2:note2};}},
+note:"الوزن المستخدم: "+used+" "+wt+" kg — للجنتاميسين/الأميكاسين استخدم AdjBW لو الوزن أعلى من IBW؛ للكوليستين استخدم IBW",note2:note2,
+ro:{ibw:(ibwR===null?'—':ibwR+' kg'),adjbw:(adjR===null?'—':adjR+' kg'),usedw:wt+' kg ('+used+')'}};}},
 {g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول وتصنيف KDIGO",src:"KDIGO 2012 · Table 2",
 f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:8000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},
 {k:"hrs",l:"Over hours",u:"ساعات · المدة اللي اتجمع فيها البول",min:1,max:48}],
@@ -4159,11 +4165,13 @@ function calcRun(c){
    v[k]=n;
  });
  const badMsg=function(msg){ box.innerHTML='<p class="ref" style="margin:0">'+msg+'</p>'; };
- if(bad.length){ badMsg('Check the inputs — outside the allowed range: '+esc(bad.join(' · '))); return; }
+ const setRo=function(ro){ document.querySelectorAll('#app [data-ro]').forEach(function(el){ const k=el.getAttribute('data-ro'); el.textContent=(ro&&ro[k]!==undefined&&ro[k]!==null)?String(ro[k]):'—'; }); };
+ if(bad.length){ setRo(null); badMsg('Check the inputs — outside the allowed range: '+esc(bad.join(' · '))); return; }
  let r=null;
  try{ r=c.run(v); }catch(e){ r=null; }
  if(!r){ badMsg('Check the inputs — one value is outside the allowed range.'); return; }
- if(typeof r.val==='number'&&!isFinite(r.val)){ badMsg('Check the inputs — the result is not a number (division by zero or out of range).'); return; }
+ if(typeof r.val==='number'&&!isFinite(r.val)){ setRo(null); badMsg('Check the inputs — the result is not a number (division by zero or out of range).'); return; }
+ setRo(r.ro||null);
  let h='<div class="cres"><span class="pill '+(r.cls||'')+'">'+esc(String(r.val))+(r.unit?' <small>'+esc(r.unit)+'</small>':'')+'</span>'+(r.label?'<b class="clab">'+esc(r.label)+'</b>':'')+'</div>';
  if(r.lines&&r.lines.length){ h+='<div class="clines">'+r.lines.map(function(l){ return '<div class="krow"><span>'+esc(l.k)+'</span><b class="cl-'+esc(l.cls||'')+'">'+esc(l.v)+'</b></div>'; }).join('')+'</div>'; }
  if(r.note){ h+='<p class="ref">'+esc(r.note)+'</p>'; }
