@@ -663,6 +663,11 @@ html,body{font-size:calc(17px * var(--sc))}
 .rpt-num li{counter-increment:rptn;position:relative;padding-inline-start:calc(20px * var(--sc));font-size:calc(12.5px * var(--sc));line-height:1.45;margin-bottom:calc(4px * var(--sc));color:var(--text)}
 .rpt-num li:before{content:counter(rptn) '.';position:absolute;inset-inline-start:0;color:#12a07f;font-weight:700}
 .rpt-empty{font-size:calc(12px * var(--sc));color:var(--dim)}
+.cchip{display:inline-block;border-radius:calc(5px * var(--sc));padding:0 calc(6px * var(--sc));font-size:calc(10.5px * var(--sc));font-weight:700;color:#fff;white-space:nowrap;vertical-align:middle;margin-inline-start:calc(4px * var(--sc))}
+.cchip.improving{background:#12a07f}
+.cchip.worsening{background:#e05555}
+.cchip.steady{background:#7e93a8}
+.cchip.bad{background:#8e2b23}
 </style>
 </head>
 <body>
@@ -729,7 +734,7 @@ const P=(o)=>Object.assign({
  safety:{allergy:'',code:'Full',isolation:'',height:''},floor:'',grp:'',
  history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
  labs:[],rad:[],events:[],plans:[],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
- slots:{x1:'',x2:''},status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:'',
+ slots:{x1:'',x2:''},course:'',status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:'',
  source:'',devices:[],cultures:[],abx:{name:'',start:''},nutrition:{type:'',amount:''},proph:{dvt:'',ulcer:'',sedation:''}
 },o);
 const bed=(no,pid,pl)=>Object.assign({id:'bed-'+no,no:String(no),pid:pid||null},pl||{});
@@ -739,7 +744,7 @@ add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Pos
  tags:['vent','nor'],updatedAt:'17/12 13:40',
  vitals:V(105,62,96,96,37.8,14,0.8,'13:40'),nor:{dose:'0.04',trend:'down',ts:'13:40',amp:'4',dil:'50',rate:'2.3'},dob:{dose:'5',ts:'13:40',amp:'250',dil:'50',rate:'4.7'},vent:{fio2:'40',peep:'6',mode:'MV',rate:'16'},bal:{in:'1850',out:'1450',cum:'1200'},
  safety:{allergy:'Penicillin (rash)',code:'Full',isolation:'',height:'172'},
- pres:{complaint:'Progressive dyspnea over 3 days with central chest pain; transferred after deterioration at another hospital.',dx:'Post-op CABG · cardiogenic shock improving'},
+ pres:{complaint:'Progressive dyspnea over 3 days with central chest pain; transferred after deterioration at another hospital.',dx:'Post-op CABG · cardiogenic shock'},course:'improving',
  history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2015',tx:'Amlodipine 5 mg OD'},{id:uid('c'),name:'Type 2 diabetes',since:'2010',tx:'Metformin 1 g BD (held)'},{id:uid('c'),name:'Ischemic heart disease',since:'2018',tx:'Aspirin 81 mg OD · Atorvastatin 40 mg ON'}],meds:'Aspirin 81 mg OD · Atorvastatin 40 mg ON · Amlodipine 5 mg OD'},
  labs:[
   {id:uid('l'),date:'2026-12-15',time:'06:30',vals:{wbc:'14.2',hb:'8.0',plt:'310',urea:'96',creat:'1.9',na:'134',k:'4.6',crp:'120',ph:'7.31',pco2:'46',hco3:'22',o2sat:'92',trop:'0.8',po2:'68',lac:'3.2'},prev:{}},
@@ -799,7 +804,7 @@ add(P({enc:'ENC-2W6D',name:'Karima F.',age:'58',sex:'Female',weight:'90',basic:'
  tags:['nor','flu'],updatedAt:'17/12 10:05',
  vitals:V(100,58,92,97,37.4,15,0.9,'10:05'),nor:{dose:'0.03',trend:'flat',ts:'10:05'},vent:{fio2:'',peep:'',mode:'O2'},bal:{in:'2600',out:'2200',cum:'-300'},
  safety:{allergy:'',code:'Full',isolation:'',height:'158'},
- pres:{complaint:'Generalised abdominal pain with rigidity for 2 days; presented in shock and taken for emergency surgery.',dx:'Intra-abdominal sepsis after Hartmann procedure · improving'},
+ pres:{complaint:'Generalised abdominal pain with rigidity for 2 days; presented in shock and taken for emergency surgery.',dx:'Intra-abdominal sepsis after Hartmann procedure'},course:'improving',
  history:{chronic:[{id:uid('c'),name:'Obesity',since:'—',tx:'—'},{id:uid('c'),name:'Type 2 diabetes',since:'2016',tx:'Insulin Mixtard 30/70'}],meds:'Insulin Mixtard 30/70 · Enoxaparin 40 mg OD'},
  labs:[{id:uid('l'),date:'2026-12-15',time:'23:00',vals:{wbc:'22.6',hb:'9.4',plt:'410',urea:'112',creat:'2.1',na:'130',k:'5.4',crp:'280',ph:'7.24',pco2:'34',hco3:'15',o2sat:'95'},prev:{}},
        {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'16.2',hb:'9.9',plt:'360',urea:'58',creat:'1.3',na:'136',k:'4.2',crp:'150',ph:'7.36',pco2:'38',hco3:'22',o2sat:'97'},prev:{}}],
@@ -871,6 +876,12 @@ add(P({enc:'ENC-5J8E',name:'Mahmoud O.',age:'45',sex:'Male',weight:'76',basic:'I
 };
 }
 
+const COURSE={improving:'Improving',worsening:'Worsening',steady:'Steady',bad:'Bad prognosis'};
+function courseInfo(p){
+ const k=(p&&p.course)||'';
+ if(!COURSE[k]) return null;
+ return {key:k,label:COURSE[k]};
+}
 function splitMeds(txt){
  return String(txt||'').split(/[·,;\n]+/).map(function(x){ return x.trim(); }).filter(function(x){ return x.length>0; })
   .map(function(x){ return {id:uid('cd'), name:x}; });
@@ -895,6 +906,7 @@ function normP(p){
  p.labcustom=(p.labcustom||[]).map(function(c){ return {key:c.key||('c'+uid('x')),label:c.label||''}; });
  p.meds=(p.meds||[]).map(function(m){ return {id:m.id||uid('m'),name:m.name||'',dose:m.dose||'',start:m.start||'',end:m.end||'',status:(m.status==='stopped'||(m.end&&m.end!==''))?'stopped':'active'}; });
  p.source=p.source||'';
+ p.course=p.course||'';
  p.devices=(p.devices||[]).map(function(d){ return {id:d.id||uid('dv'),name:d.name||'',date:d.date||''}; });
  p.cultures=(p.cultures||[]).map(function(c){ return {id:c.id||uid('cu'),specimen:c.specimen||'',date:c.date||'',result:c.result||''}; });
  p.abx=p.abx||{name:'',start:''}; p.abx.name=p.abx.name||''; p.abx.start=p.abx.start||'';
@@ -1360,7 +1372,7 @@ function bedCard(bed){
  return '<div class="bed" data-act="open" data-bed="'+bed.id+'">'+
  '<div class="btop"><div class="bname">'+esc(p.name||'Unnamed')+'</div>'+(bg?'<span class="gchip" title="group">'+esc(bg)+'</span>':'')+'<button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div>'+
  '<div class="bmeta">'+esc(p.age||'—')+' y · ICU day '+icuDay(p)+' · adm '+fmtDate(p.adm)+'</div>'+
- (p.pres.dx?'<div class="bdx">'+esc(p.pres.dx)+'</div>':'')+
+ (p.pres.dx?'<div class="bdx">'+esc(p.pres.dx)+((function(){var c=courseInfo(p);return c?' <span class="cchip '+c.key+'">'+esc(c.label)+'</span>':'';})())+'</div>':'')+
  '<div class="ksum">'+
   '<div class="krow"><span>GCS</span><b>'+esc(v.gcs||'—')+'</b></div>'+
   '<div class="krow"><span>Resp</span><b>'+esc(respLine(p))+'</b></div>'+
@@ -1519,7 +1531,11 @@ function sectionBody(p,sec,bed){
   return '<div class="scard"><div class="scard-h"><b>الشكوى والتشخيص \\ Presentation</b><span>complaint + provisional diagnosis</span></div>'+
    '<span class="lbl">Complaint</span><textarea class="ta" data-f="complaint" placeholder="Presenting complaint…">'+esc(p.pres.complaint)+'</textarea>'+
    '<span class="lbl">Provisional diagnosis</span><input class="in" data-f="dx" value="'+esc(p.pres.dx)+'" placeholder="Provisional diagnosis">'+
-   '<span class="lbl">مصدر الدخول \\ Came from</span><input class="in" data-f="source" value="'+esc(p.source||'')+'" placeholder="ER · post-op · transferred from…"></div>';
+   '<span class="lbl">مصدر الدخول \\ Came from</span><input class="in" data-f="source" value="'+esc(p.source||'')+'" placeholder="ER · post-op · transferred from…">'+
+   '<span class="lbl">حالة العيان \\ Patient status</span><select class="in" data-f="course">'+
+    '<option value=""'+((p.course||'')===''?' selected':'')+'>— not set —</option>'+
+    Object.keys(COURSE).map(function(k){return '<option value="'+k+'"'+((p.course||'')===k?' selected':'')+'>'+COURSE[k]+'</option>';}).join('')+
+   '</select></div>';
  }
  if(sec==='labs'){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
@@ -2027,7 +2043,7 @@ function reportModel(p,bedNo){
  ];
  const lp=latestPlan(p);
  const plan=lp?String(lp.text||'').split('\n').map(function(s){return s.trim();}).filter(Boolean):[];
- return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', vit:vit, vent:vent, inf:inf, devices:devices,
+ return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), vit:vit, vent:vent, inf:inf, devices:devices,
   labs:{rows:labRows, trends:trends, adm:first?fmtDate(first.date):'', latest:last?fmtDate(last.date):'', two:two},
   cultures:cultures, pending:pending, abx:abx, img:img, timeline:evs,
   fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:fd0?fmtDate(fd0.date):''},
@@ -2053,7 +2069,7 @@ function reportView(bedId){
  h+=hdr('التقرير النهائي \\ Final report',esc(p.name||'')+' · Bed '+bed.no,'<button class="pillbtn" data-act="exportrep">Export</button>');
  h+=rptSec('Patient',rptTiles(M.id));
  h+=rptSec('Admission','<div class="rpt-k">Reason</div><div class="rpt-p">'+(M.reason?esc(M.reason):'—')+'</div>'+
-  '<div class="rpt-k" style="margin-top:calc(6px * var(--sc))">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+'</div>');
+  '<div class="rpt-k" style="margin-top:calc(6px * var(--sc))">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+(M.course?' <span class="cchip '+M.course.key+'">'+esc(M.course.label)+'</span>':'')+'</div>');
  h+=rptSec('Timeline',M.timeline.length?'<div class="rpt-tl">'+M.timeline.map(function(e){
    return '<div class="rpt-ev"><div class="t">'+esc(e.when)+'</div><div class="x">'+esc(e.text)+'</div></div>';}).join('')+'</div>':'<div class="rpt-empty">—</div>');
  let cs='<div class="rpt-sub">Vitals</div>'+rptTiles(M.vit);
@@ -3525,6 +3541,7 @@ function finalBlocks(p,bedNo){
  B.push({t:'h',text:'Admission'});
  B.push({t:'lab',text:'Reason'}); B.push({t:'p',text:M.reason||'—'});
  B.push({t:'lab',text:'Diagnosis'}); B.push({t:'p',text:M.dx||'—'});
+ if(M.course) B.push({t:'status',label:M.course.label,tone:M.course.key});
  B.push({t:'h',text:'Timeline'});
  if(M.timeline.length) B.push({t:'tl',items:M.timeline}); else B.push({t:'p',text:'—'});
  B.push({t:'h',text:'Current status'});
@@ -3582,6 +3599,7 @@ function drawCard(blocks){
   if(b.t==='sub'){ ops.push({t:'sub',b:b,h:34}); H+=34; return; }
   if(b.t==='lab'){ ops.push({t:'lab',b:b,h:26}); H+=26; return; }
   if(b.t==='labhead'){ ops.push({t:'labhead',b:b,h:26}); H+=26; return; }
+  if(b.t==='status'){ ops.push({t:'status',b:b,h:40}); H+=40; return; }
   if(b.t==='chips'){
    const gap=10, pad=14, fh=FF(18,600);
    const rows=[]; let cur=[], cw=0;
@@ -3655,6 +3673,14 @@ function drawCard(blocks){
   }
   if(op.t==='lab'){ x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(14,700); x.fillText(String(op.b.text||'').toUpperCase(),PAD,y+16); y+=op.h; return; }
   if(op.t==='labhead'){ x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(16,600); x.fillText(op.b.text,PAD,y+16); y+=op.h; return; }
+  if(op.t==='status'){
+   const COL={improving:'#12a07f',worsening:'#e05555',steady:'#7e93a8',bad:'#8e2b23'};
+   const bg=COL[op.b.tone]||'#7e93a8';
+   x.font=FF(17,700); const tw=x.measureText(op.b.label).width+30;
+   x.fillStyle=bg; x.fillRect(PAD,y+8,tw,30);
+   x.textAlign='left'; x.fillStyle='#ffffff'; x.font=FF(17,700); x.fillText(op.b.label,PAD+15,y+29);
+   y+=op.h; return;
+  }
   if(op.t==='chips'){
    op.rows.forEach(function(row,ri){
     let cx=PAD; const cy=y+6+ri*44;
