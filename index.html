@@ -88,6 +88,10 @@ h1,h2,h3,b{font-weight:600}
 .ftrend{display:flex;gap:calc(6px * var(--sc));flex-wrap:wrap;font-size:calc(11px * var(--sc));color:var(--muted);margin-bottom:calc(4px * var(--sc))}
 .ftrend span{background:var(--card2);border-radius:calc(7px * var(--sc));padding:calc(3px * var(--sc)) calc(8px * var(--sc))}
 .frow{display:flex;gap:calc(6px * var(--sc));align-items:center;margin-bottom:calc(6px * var(--sc))}
+.frow.fval{flex-wrap:wrap;align-items:flex-end;gap:calc(6px * var(--sc)) calc(8px * var(--sc))}
+.frow.fval .dlab{flex:0 0 auto}
+.frow.fval .lin.big{width:calc(88px * var(--sc));margin-left:0}
+.fkind.tgl{cursor:pointer}
 .fkind{flex:none;font-size:calc(10px * var(--sc));border-radius:calc(6px * var(--sc));padding:calc(2px * var(--sc)) calc(6px * var(--sc));text-transform:uppercase;letter-spacing:calc(.3px * var(--sc))}
 .fkind.fkin{background:rgba(18,160,127,.15);color:#5fe0bd;border:calc(1px * var(--sc)) solid var(--green)}
 .fkind.fkout{background:rgba(179,84,30,.16);color:#f6b17a;border:calc(1px * var(--sc)) solid var(--orange)}
@@ -114,7 +118,7 @@ h1,h2,h3,b{font-weight:600}
 .srow-dates{display:flex;gap:calc(8px * var(--sc));font-size:calc(10.5px * var(--sc));color:var(--dim);width:100%;flex-wrap:wrap}
 .fitem{border-bottom:calc(1px * var(--sc)) solid #1d3850;padding:calc(5px * var(--sc)) 0}
 .fitem .frow{margin-bottom:0}
-.fitem .in{min-width:calc(72px * var(--sc))}
+.fitem .in{min-width:0}
 .fitem .frow+.frow{margin-top:calc(6px * var(--sc))}
 .fitem .dlab{font-size:calc(9px * var(--sc));gap:calc(3px * var(--sc))}
 .cname{display:block}
@@ -327,7 +331,7 @@ details.old>summary::-webkit-details-marker{display:none}
 
 /* ===== scale pass: bigger type + tap targets, tight padding ===== */
 html,body{font-size:calc(17px * var(--sc))}
-.app{padding:calc(44px * var(--sc)) calc(8px * var(--sc)) calc(116px * var(--sc))}
+.app{padding:calc(48px * var(--sc)) calc(8px * var(--sc)) calc(116px * var(--sc))}
 .hd{padding:calc(12px * var(--sc)) 0 calc(6px * var(--sc))}
 .hd .t b{font-size:calc(26px * var(--sc))}
 .hd .t span{font-size:calc(14px * var(--sc))}
@@ -460,7 +464,7 @@ html,body{font-size:calc(17px * var(--sc))}
 .scalectl{display:flex;align-items:center;gap:calc(7px * var(--sc))}
 .scalectl b{font-size:calc(15px * var(--sc));min-width:calc(46px * var(--sc));text-align:center}
 .sbtn{width:calc(48px * var(--sc));height:calc(44px * var(--sc));border-radius:calc(11px * var(--sc));border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:calc(16px * var(--sc));font-weight:700;cursor:pointer}
-.scalefix{position:fixed;top:calc(6px * var(--sc));right:calc(6px * var(--sc));z-index:40;display:flex;align-items:center;gap:calc(4px * var(--sc));background:rgba(11,24,38,.94);border:1px solid var(--line);border-radius:999px;padding:calc(3px * var(--sc)) calc(5px * var(--sc));box-shadow:0 calc(2px * var(--sc)) calc(9px * var(--sc)) rgba(0,0,0,.45)}
+.scalefix{position:fixed;top:0;left:0;right:0;max-width:calc(440px * var(--sc));margin:0 auto;z-index:15;display:flex;align-items:center;justify-content:flex-end;gap:calc(4px * var(--sc));background:#0b1826;border-bottom:calc(1px * var(--sc)) solid var(--line);padding:0 calc(10px * var(--sc));height:calc(38px * var(--sc))}
 .scalefix button{width:calc(34px * var(--sc));height:calc(30px * var(--sc));border-radius:999px;border:0;background:var(--card2);color:var(--text);font:inherit;font-size:calc(13px * var(--sc));font-weight:700;cursor:pointer;line-height:1;padding:0}
 .scalefix b{font-size:calc(11px * var(--sc));color:var(--muted);min-width:calc(32px * var(--sc));text-align:center;font-weight:600}
 .chip.on{background:rgba(18,160,127,.18);border-color:var(--green);color:#5fe0bd;font-weight:600}
@@ -1236,21 +1240,21 @@ function sectionBody(p,sec,bed){
     const mode=it.mode||'rate';
     const auto=mode==='q' ? ((parseFloat(it.dose)||0)>0 && (parseFloat(it.every)||0)>0) : ((parseFloat(it.rate)||0)>0);
     return '<div class="fitem"><div class="frow">'+
-     '<input class="in sm2" style="flex:1" data-f="fluid.label" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.label)+'" placeholder="Item">'+
-     '<span class="fkind '+(it.kind==='in'?'fkin':'fkout')+'">'+(it.kind==='in'?'in':'out')+'</span>'+
+     '<input class="in sm2" style="flex:1;min-width:0" data-f="fluid.label" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.label)+'" placeholder="Item">'+
+     '<button class="fkind tgl '+(it.kind==='in'?'fkin':'fkout')+'" data-act="flipkind" data-fid="'+d.id+'" data-iid="'+it.id+'" title="tap to switch in / out">'+(it.kind==='in'?'in':'out')+'</button>'+
      '<button class="mini" data-act="delfitem" data-fid="'+d.id+'" data-iid="'+it.id+'">✕</button></div>'+
      '<div class="frow"><div class="seg">'+
      '<button class="segbtn'+(mode==='rate'?' on':'')+'" data-act="fimode" data-mode="rate" data-fid="'+d.id+'" data-iid="'+it.id+'">معدل \\ Rate</button>'+
      '<button class="segbtn'+(mode==='q'?' on':'')+'" data-act="fimode" data-mode="q" data-fid="'+d.id+'" data-iid="'+it.id+'">كل كام ساعة \\ Every X h</button>'+
      '</div></div>'+
-     '<div class="frow">'+
+     '<div class="frow fval">'+
      (mode==='q'
-      ? '<label class="dlab">كمية \\ Dose<input class="lin" style="width:46px;font-size:12px" inputmode="decimal" data-f="fluid.dose" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.dose||'')+'" placeholder="mL"></label>'+
-        '<label class="dlab">كل \\ Every<input class="lin" style="width:36px;font-size:12px" inputmode="numeric" data-f="fluid.every" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.every||'8')+'" placeholder="h"></label>'
-      : '<label class="dlab">معدل \\ Rate<input class="lin" style="width:40px;font-size:12px" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'" placeholder="mL/h"></label>'+
-        '<label class="dlab">ساعات \\ Hours<input class="lin" style="width:36px;font-size:12px" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"></label>')+
+      ? '<label class="dlab">كمية \\ Dose<input class="lin" style="width:calc(58px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="decimal" data-f="fluid.dose" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.dose||'')+'" placeholder="mL"></label>'+
+        '<label class="dlab">كل \\ Every<input class="lin" style="width:calc(50px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="numeric" data-f="fluid.every" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.every||'8')+'" placeholder="h"></label>'
+      : '<label class="dlab">معدل \\ Rate<input class="lin" style="width:calc(58px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'" placeholder="mL/h"></label>'+
+        '<label class="dlab">ساعات \\ Hours<input class="lin" style="width:calc(50px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"></label>')+
+     '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' crit':'')+'" style="'+(auto?';border-color:var(--green)':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'" placeholder="0"'+(auto?' readonly':'')+'></label>'+
      (auto?'<span class="fauto">auto</span>':'')+
-     '<input class="lin big" style="width:62px;margin-left:auto;font-size:15px'+(auto?';border-color:var(--green)':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'" placeholder="0"'+(auto?' readonly':'')+'>'+
      '</div></div>';
    }).join('');
    h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="in">+ In</button>';
@@ -2108,6 +2112,11 @@ document.addEventListener('click', function(e){
   DB.beds.forEach(function(b){ if(b.pid===old) b.pid=nv; });
   persist(); render(); toast('Code: '+nv); return; }
  if(act==='editcode'&&p){ openCode(p); return; }
+ if(act==='flipkind'&&p){
+  const d0=(p.fluids||[]).filter(function(x){return x.id===ds.fid;})[0]; if(!d0) return;
+  const it=(d0.items||[]).filter(function(x){return x.id===ds.iid;})[0]; if(!it) return;
+  it.kind=(it.kind==='in')?'out':'in'; persist(); render(); return;
+ }
  if(act==='addcdrug'&&p){ openDrugPick('chronic'); return; }
  if(act==='pickmed'&&p){ openDrugPick('med',ds.mid); return; }
  if(act==='delcdrug'&&p){ p.history.drugs=(p.history.drugs||[]).filter(function(d){return d.id!==ds.did;}); persist(); render(); return; }
