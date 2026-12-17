@@ -117,11 +117,11 @@ h1,h2,h3,b{font-weight:600}
 /* labs grid */
 .labscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -3px 4px}
 .labgrid{border-collapse:separate;border-spacing:0;font-size:11.5px;table-layout:fixed}
-.labgrid th,.labgrid td{padding:2px;border-bottom:1px solid #1d3850;text-align:center;white-space:nowrap;font-weight:400}
+.labgrid th,.labgrid td{padding:1px 2px;border-bottom:1px solid #1d3850;text-align:center;white-space:nowrap;font-weight:400}
 .labgrid thead th{font-size:10px;color:var(--dim);font-weight:600;padding-bottom:6px;line-height:1.3}
-.labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;width:62px;white-space:normal;color:#dbe7f1;font-size:10.5px;line-height:1.15;padding:3px 4px 3px 2px}
+.labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;width:52px;white-space:normal;color:#dbe7f1;font-size:10.5px;line-height:1.15;padding:3px 4px 3px 2px}
 .labgrid thead .lgn{z-index:3;color:var(--dim)}
-.labgrid .lgu{display:block;font-size:7.5px;color:var(--dim);line-height:1.1}
+.labgrid .lgu{display:block;font-size:7px;color:var(--dim);line-height:1.05}
 .labgrid .lgt{width:56px;font-size:10px;color:var(--muted);position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-6px 0 6px -6px rgba(0,0,0,.6)}
 .labgrid thead .lgt{z-index:3}
 .labgrid .lgrprow .lgt{background:var(--card2)}
@@ -130,7 +130,7 @@ h1,h2,h3,b{font-weight:600}
 .lgarrow{display:inline-block;width:11px;font-size:9px;opacity:.85}
 .lgcount{background:rgba(18,160,127,.18);border-radius:5px;padding:0 4px;font-size:8.5px;margin-left:4px}
 .labgrid .lgrprow .lgrpl{position:sticky;left:0;text-align:left;white-space:nowrap;background:var(--card2);color:#5fe0bd;font-size:9px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:4px 5px}
-.lcell{width:50px;background:#0f2437;border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:11.5px;text-align:center;padding:3px 2px;outline:none;color-scheme:dark}
+.lcell{width:52px;background:#0f2437;border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:11px;text-align:center;padding:2px 1px;outline:none;color-scheme:dark}
 .lcell.crit{border-color:var(--red);color:#ff9d9d;background:rgba(224,85,85,.12)}
 .trend-up{color:#f6b17a;font-weight:700}
 .trend-down{color:#5fe0bd;font-weight:700}
@@ -678,7 +678,7 @@ function sectionBody(p,sec,bed){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+' · swipe →</span></div>';
   if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ New lab set</button></div>'; }
-  const gridW=62+sets.length*56+56;
+  const gridW=52+sets.length*58+54;
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Parameter</th>';
   sets.forEach(function(s,i){ h+='<th>'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+'</th>'; });
   h+='<th class="lgt">Trend</th></tr></thead><tbody>';
@@ -2062,7 +2062,22 @@ function exportReport(p,bedNo,kind){
 loadDB();
 if(!location.hash) location.hash='#/';
 render();
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').then(function(reg){
+  reg.addEventListener('updatefound',function(){
+   const w=reg.installing;
+   if(!w) return;
+   w.addEventListener('statechange',function(){
+    if(w.state==='installed'&&navigator.serviceWorker.controller&&!sessionStorage.getItem('sw-reloaded')){
+     sessionStorage.setItem('sw-reloaded','1'); location.reload();
+    }
+   });
+  });
+ }).catch(function(){});
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(!sessionStorage.getItem('sw-reloaded')){ sessionStorage.setItem('sw-reloaded','1'); location.reload(); }
+ });
+}
 
 </script>
 </body>
