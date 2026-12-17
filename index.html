@@ -965,7 +965,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='9a644ec';
+const APP_BUILD='3415bcb';
 let __fromStorage=false;
 function persist(){
  try{
@@ -2254,6 +2254,33 @@ function rptChips(items){
  }).join('')+'</div>';
 }
 function rptSec(title,body){ return '<div class="rpt-sec"><div class="rpt-h">'+esc(title)+'</div>'+body+'</div>'; }
+function rptPrune(html){
+ const box=document.createElement('div'); box.innerHTML=html;
+ const emptyTxt=function(t){ return !String(t||'').replace(/[—\-\s]/g,'')||/^not recorded$/i.test(String(t||'').trim()); };
+ box.querySelectorAll('.rpt-empty,.rpt-p,.rpt-line,.rpt-item,.rpt-tile').forEach(function(el){ if(emptyTxt(el.textContent)) el.remove(); });
+ box.querySelectorAll('table.rpt-table').forEach(function(tb){
+  tb.querySelectorAll('tbody tr').forEach(function(tr){
+   const cells=[].slice.call(tr.querySelectorAll('td'),1);
+   const any=cells.some(function(td){ const t=String(td.textContent||'').replace(/[—\s↑↓→]/g,''); return t.length>0; });
+   if(!any) tr.remove();
+  });
+  if(!tb.querySelector('tbody tr')) tb.remove();
+ });
+ box.querySelectorAll('.rpt-sub').forEach(function(hd){
+  let n=hd.nextElementSibling, any=false;
+  while(n&&!n.classList.contains('rpt-sub')&&!n.classList.contains('rpt-sec')){
+   if(!emptyTxt(n.textContent)){ any=true; break; }
+   n=n.nextElementSibling;
+  }
+  if(!any) hd.remove();
+ });
+ box.querySelectorAll('.rpt-sec').forEach(function(sec){
+  const kids=[].filter.call(sec.children,function(c){ return !c.classList.contains('rpt-h'); });
+  const any=kids.some(function(c){ return !emptyTxt(c.textContent); });
+  if(!any) sec.remove();
+ });
+ return box.innerHTML;
+}
 function reportView(bedId){
  const bed=bedById(bedId), p=pOfBed(bed);
  if(!p) return '<a class="backlink" href="#/">← Patients</a>'+hdr('Final report','No patient on this bed','');
@@ -2325,7 +2352,7 @@ function reportView(bedId){
  }
  const sMed=rptSec('Latest medicine patient on',ms.join(''));
  const sPlan=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
- h+=sPatient+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan;
+ h+=rptPrune(sPatient+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan);
  h+='<div class="pactions"><button class="act" data-act="reppdf">Download PDF</button><button class="act" data-act="repimg">Download image</button></div>';
  return h;
 }
