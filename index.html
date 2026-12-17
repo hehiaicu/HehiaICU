@@ -745,7 +745,7 @@ add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Pos
  vitals:V(105,62,96,96,37.8,14,0.8,'13:40'),nor:{dose:'0.04',trend:'down',ts:'13:40',amp:'4',dil:'50',rate:'2.3'},dob:{dose:'5',ts:'13:40',amp:'250',dil:'50',rate:'4.7'},vent:{fio2:'40',peep:'6',mode:'MV',rate:'16'},bal:{in:'1850',out:'1450',cum:'1200'},
  safety:{allergy:'Penicillin (rash)',code:'Full',isolation:'',height:'172'},
  pres:{complaint:'Progressive dyspnea over 3 days with central chest pain; transferred after deterioration at another hospital.',dx:'Post-op CABG · cardiogenic shock'},course:'improving',
- history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2015',tx:'Amlodipine 5 mg OD'},{id:uid('c'),name:'Type 2 diabetes',since:'2010',tx:'Metformin 1 g BD (held)'},{id:uid('c'),name:'Ischemic heart disease',since:'2018',tx:'Aspirin 81 mg OD · Atorvastatin 40 mg ON'}],meds:'Aspirin 81 mg OD · Atorvastatin 40 mg ON · Amlodipine 5 mg OD'},
+ history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2015',tx:'Amlodipine 5 mg OD',ctl:'controlled'},{id:uid('c'),name:'Type 2 diabetes',since:'2010',tx:'Metformin 1 g BD (held)',ctl:'uncontrolled'},{id:uid('c'),name:'Ischemic heart disease',since:'2018',tx:'Aspirin 81 mg OD · Atorvastatin 40 mg ON',ctl:'controlled'}],meds:'Aspirin 81 mg OD · Atorvastatin 40 mg ON · Amlodipine 5 mg OD'},
  labs:[
   {id:uid('l'),date:'2026-12-15',time:'06:30',vals:{wbc:'14.2',hb:'8.0',plt:'310',urea:'96',creat:'1.9',na:'134',k:'4.6',crp:'120',ph:'7.31',pco2:'46',hco3:'22',o2sat:'92',trop:'0.8',po2:'68',lac:'3.2'},prev:{}},
   {id:uid('l'),date:'2026-12-16',time:'07:00',vals:{wbc:'12.8',hb:'9.1',plt:'292',urea:'68',creat:'1.5',na:'136',k:'4.4',crp:'96',ph:'7.34',pco2:'43',hco3:'23',o2sat:'94',po2:'76',lac:'2.1'},prev:{}},
@@ -789,7 +789,7 @@ add(P({enc:'ENC-8T3C',name:'Sameh H.',age:'71',sex:'Male',weight:'85',basic:'Sev
  vitals:V(118,68,104,94,38.2,11,0.5,'11:25'),nor:{dose:'',trend:'',ts:''},vent:{fio2:'45',peep:'8',mode:'MV',rate:'18'},bal:{in:'2100',out:'1900',cum:'900'},
  safety:{allergy:'',code:'Full',isolation:'Contact (MRSA screen pending)',height:'170'},
  pres:{complaint:'Cough with yellow sputum and fever for 4 days; worsening breathlessness today, cannot speak in full sentences.',dx:'Severe community-acquired pneumonia · right lower lobe'},
- history:{chronic:[{id:uid('c'),name:'COPD',since:'2012',tx:'Tiotropium inhaler'},{id:uid('c'),name:'Hypertension',since:'2009',tx:'Perindopril 5 mg OD'}],meds:'Tiotropium 18 mcg OD · Perindopril 5 mg OD'},
+ history:{chronic:[{id:uid('c'),name:'COPD',since:'2012',tx:'Tiotropium inhaler',ctl:'uncontrolled'},{id:uid('c'),name:'Hypertension',since:'2009',tx:'Perindopril 5 mg OD'}],meds:'Tiotropium 18 mcg OD · Perindopril 5 mg OD'},
  labs:[{id:uid('l'),date:'2026-12-14',time:'20:00',vals:{wbc:'19.4',hb:'11.8',plt:'290',urea:'88',creat:'1.4',na:'131',crp:'210',ph:'7.28',pco2:'52',hco3:'24',o2sat:'88'},prev:{}},
        {id:uid('l'),date:'2026-12-16',time:'07:00',vals:{wbc:'17.6',hb:'11.5',plt:'210',urea:'79',creat:'1.5',na:'133',crp:'185',ph:'7.31',pco2:'49',hco3:'24',o2sat:'91'},prev:{}},
   {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'15.1',hb:'11.2',plt:'160',urea:'70',creat:'1.9',na:'135',crp:'160',ph:'7.35',pco2:'46',hco3:'25',o2sat:'94'},prev:{}}],
@@ -913,6 +913,7 @@ function normP(p){
  p.nutrition=p.nutrition||{type:'',amount:''}; p.nutrition.type=p.nutrition.type||''; p.nutrition.amount=p.nutrition.amount||'';
  p.proph=p.proph||{dvt:'',ulcer:'',sedation:''};
  p.history=p.history||{chronic:[],meds:''};
+ (p.history.chronic||[]).forEach(function(c){ c.ctl=c.ctl||''; });
  if(!p.history.drugs) p.history.drugs=splitMeds(p.history.meds);
  p.slots=p.slots||{x1:'',x2:''};
  if(!p.tasks) p.tasks=(p.pending||[]).map(function(q){ return {id:q.id||uid('q'),text:q.text,owner:'',status:q.done?'done':'open',created:todayISO()}; });
@@ -1519,7 +1520,11 @@ function sectionBody(p,sec,bed){
   (p.history.chronic||[]).forEach(function(c){
    h+='<div class="chronic" style="background:var(--card2);border-radius:11px;padding:9px;margin-bottom:7px">'+
     '<div class="row2"><input class="in" style="flex:1" data-f="chronic.name" data-cid="'+c.id+'" value="'+esc(c.name)+'" placeholder="Condition"><button class="mini" data-act="delchronic" data-cid="'+c.id+'">✕</button></div>'+
-    '<div class="row2" style="margin-top:6px"><input class="in sm2" style="width:82px;flex:none" data-f="chronic.since" data-cid="'+c.id+'" value="'+esc(c.since)+'" placeholder="Since"><input class="in sm2" style="flex:1" data-f="chronic.tx" data-cid="'+c.id+'" value="'+esc(c.tx)+'" placeholder="Treatment"></div></div>';
+    '<div class="row2" style="margin-top:6px"><input class="in sm2" style="width:82px;flex:none" data-f="chronic.since" data-cid="'+c.id+'" value="'+esc(c.since)+'" placeholder="Since"><input class="in sm2" style="flex:1" data-f="chronic.tx" data-cid="'+c.id+'" value="'+esc(c.tx)+'" placeholder="Treatment"></div>'+
+    '<select class="in sm2" style="margin-top:6px" data-f="chronic.ctl" data-cid="'+c.id+'">'+
+     '<option value=""'+((c.ctl||'')===''?' selected':'')+'>— controlled?</option>'+
+     ['controlled','uncontrolled'].map(function(o){return '<option value="'+o+'"'+((c.ctl||'')===o?' selected':'')+'>'+o.charAt(0).toUpperCase()+o.slice(1)+'</option>';}).join('')+
+    '</select></div>';
   });
   h+='<button class="addbtn" data-act="addchronic">+ Add condition</button>';
   h+='<span class="lbl">الأدوية المزمنة \\ Chronic meds</span><div class="chips">'+((p.history.drugs||[]).map(function(d){
@@ -2022,7 +2027,7 @@ function reportModel(p,bedNo){
  const pending=(p.cultures||[]).filter(function(c){return !c.result&&c.specimen;}).map(function(c){return c.specimen;});
  const abx=(p.abx&&p.abx.name)?{name:p.abx.name,since:p.abx.start?fmtDate(p.abx.start):'',day:rptDayNo(p.abx.start)}:null;
  const hist=((p.history&&p.history.chronic)||[]).map(function(c){
-  return {name:c.name||'',tx:(c.tx&&c.tx!=='—')?c.tx:'',since:(c.since&&c.since!=='—')?c.since:''};});
+  return {name:c.name||'',tx:(c.tx&&c.tx!=='—')?c.tx:'',since:(c.since&&c.since!=='—')?c.since:'',ctl:c.ctl||''};});
  const allMeds=(p.meds||[]);
  const on=allMeds.filter(function(m){return m.status!=='stopped';}).map(function(m){
   return {name:m.name||'',dose:m.dose||'',since:m.start?fmtDate(m.start):''};});
@@ -2035,7 +2040,8 @@ function reportModel(p,bedNo){
   return {k:(r.name||'Imaging')+(r.date?(' · '+fmtDate(r.date)):''),text:r.text||'—'};});
  const evs=(p.events||[]).slice().sort(function(a,b){return ((b.date||'')+' '+(b.time||'')).localeCompare((a.date||'')+' '+(a.time||''));}).map(function(e){
   return {when:fmtDate(e.date)+(e.time?(' '+e.time):''),text:e.text};});
- if(p.adm) evs.push({when:fmtDate(p.adm),text:'Admitted to ICU'});
+ const admCovered=(p.events||[]).some(function(e){return e.date===p.adm;});
+ if(p.adm&&!admCovered) evs.push({when:fmtDate(p.adm),text:'Admitted to ICU'});
  const proph=[
   {k:'DVT prophylaxis',v:(p.proph&&p.proph.dvt)||'—'},
   {k:'Stress ulcer',v:(p.proph&&p.proph.ulcer)||'—'},
@@ -2120,7 +2126,7 @@ function reportView(bedId){
  h+=rptSec('Prophylaxis',rptChips(M.proph.map(function(x){
    return {text:x.k+': '+x.v,title:''};})));
  h+=rptSec('History',M.hist.length?M.hist.map(function(c){
-   return '<div class="rpt-line">'+esc(c.name)+(c.tx?' — '+esc(c.tx):'')+(c.since?' — since '+esc(c.since):'')+'</div>';}).join(''):'<div class="rpt-empty">—</div>');
+   return '<div class="rpt-line">'+esc(c.name)+(c.tx?' — '+esc(c.tx):'')+(c.since?' — since '+esc(c.since):'')+(c.ctl?' — '+esc(c.ctl):'')+'</div>';}).join(''):'<div class="rpt-empty">—</div>');
  let ms=[];
  M.on.forEach(function(m){ ms.push('<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+(m.since?' — since '+esc(m.since):'')+'</div>'); });
  M.extra.forEach(function(d){ ms.push('<div class="rpt-line">'+esc(d)+' <span class="rpt-tag">home</span></div>'); });
@@ -2977,6 +2983,7 @@ document.addEventListener('input', function(e){
   }
   return;
  }
+ if(f==='chronic.ctl'){ const cc=(p.history.chronic||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cc){ cc.ctl=el.value; persist(); render(); } return; }
  if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; persist(); render(); } return; }
  if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; persist(); render(); } return; }
  if(f.indexOf('consult.')===0){
@@ -3099,6 +3106,7 @@ document.addEventListener('change', function(e){
  }
  if(f==='fluid.rate'||f==='fluid.hours'||f==='fluid.vol'){ persist(); render(); return; }
  if(f==='med.start'||f==='med.end'){ persist(); render(); return; }
+ if(f==='chronic.ctl'){ const cc=(p.history.chronic||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cc){ cc.ctl=el.value; persist(); render(); } return; }
  if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; persist(); render(); } return; }
  if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; persist(); render(); } return; }
  if(f.indexOf('consult.')===0){ const c=(p.consults||[]).find(function(x){return x.id===el.getAttribute('data-kid');}); if(c) c[f.split('.')[1]]=el.value; persist(); render(); return; }
@@ -3573,7 +3581,7 @@ function finalBlocks(p,bedNo){
  B.push({t:'h',text:'Prophylaxis'});
  B.push({t:'chips',items:M.proph.map(function(x){ return x.k+': '+x.v; })});
  B.push({t:'h',text:'History'});
- if(M.hist.length) M.hist.forEach(function(c){ B.push({t:'line',text:c.name+(c.tx?' — '+c.tx:'')+(c.since?' — since '+c.since:'')}); }); else B.push({t:'p',text:'—'});
+ if(M.hist.length) M.hist.forEach(function(c){ B.push({t:'line',text:c.name+(c.tx?' — '+c.tx:'')+(c.since?' — since '+c.since:'')+(c.ctl?' — '+c.ctl:'')}); }); else B.push({t:'p',text:'—'});
  B.push({t:'h',text:'Latest medicine patient on'});
  if(M.on.length) M.on.forEach(function(m){ B.push({t:'line',text:m.name+(m.dose?' — '+m.dose:'')+(m.since?' — since '+m.since:'')}); });
  M.extra.forEach(function(d){ B.push({t:'line',text:d+' (home)'}); });
