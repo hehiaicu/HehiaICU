@@ -961,7 +961,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='35256f8';
+const APP_BUILD='c44629a';
 let __fromStorage=false;
 function persist(){
  try{
@@ -2007,17 +2007,18 @@ function guidelinesView(){
  const cats=[]; list.forEach(function(x){ if(x.category&&cats.indexOf(x.category)<0) cats.push(x.category); });
  let h=hdr('البروتوكولات \\ Protocols',list.length+' بروتوكول · '+refs.length+' مرجع','');
  h+='<div class="chips" style="margin-bottom:calc(9px * var(--sc))">'+
-  '<button class="chip'+(v==='p'?' on':'')+'" data-act="gview" data-v="p">البروتوكولات \\ Protocols · '+list.length+'</button>'+
-  '<button class="chip'+(v==='g'?' on':'')+'" data-act="gview" data-v="g">الجايدلاينز \\ Guidelines · '+refs.length+'</button></div>';
+  '<button class="chip'+(v==='p'?' on':'')+'" data-act="gview" data-v="p">Protocols · '+list.length+'</button>'+
+  '<button class="chip'+(v==='g'?' on':'')+'" data-act="gview" data-v="g">Guidelines · '+refs.length+'</button></div>';
  if(v==='g'){
   const egRefsG=refs.filter(function(g){return g.tier==='egyptian';}), intlG=refs.filter(function(g){return g.tier!=='egyptian';});
   const rowG=function(g){
-   return '<a class="citem" href="'+esc(g.url||'#')+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(g.title_en)+'</b>'+
+   return '<a class="citem gref" data-search="'+esc((g.title_en+' '+g.org+' '+(g.covers_en||'')).toLowerCase())+'" href="'+esc(g.url||'#')+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(g.title_en)+'</b>'+
     '<span class="src2">'+esc(g.org)+' · '+esc(String(g.year))+'</span>'+
     (g.covers_en?'<span class="src2">'+esc(g.covers_en)+'</span>':'')+'</div><div class="ar">↗</div></a>';
   };
-  h+='<div class="scard"><div class="scard-h"><b>Egyptian</b><span class="num">'+egRefsG.length+'</span></div>'+(egRefsG.length?egRefsG.map(rowG).join(''):'<div class="empty">—</div>')+'</div>';
-  h+='<div class="scard"><div class="scard-h"><b>International</b><span class="num">'+intlG.length+'</span></div>'+(intlG.length?intlG.map(rowG).join(''):'<div class="empty">—</div>')+'</div>';
+  h+='<div class="search" style="margin-bottom:calc(9px * var(--sc))"><input id="gq2" placeholder="Search guidelines" oninput="gRefFilter(this.value)"></div>';
+  h+='<div class="scard" id="gref-eg"><div class="scard-h"><b>Egyptian (EHC/EDA)</b><span class="num">'+egRefsG.length+'</span></div>'+(egRefsG.length?egRefsG.map(rowG).join(''):'<div class="empty">—</div>')+'</div>';
+  h+='<div class="scard" id="gref-intl"><div class="scard-h"><b>International</b><span class="num">'+intlG.length+'</span></div>'+(intlG.length?intlG.map(rowG).join(''):'<div class="empty">—</div>')+'</div>';
   h+='<p class="ref">A quick reference, not a replacement for unit policy.</p>';
   return h;
  }
@@ -2043,6 +2044,13 @@ function guidelinesView(){
  h+='<div class="scard"><div class="scard-h"><b>International</b><span class="num">'+intl.length+'</span></div>'+intl.map(refRow).join('')+'</div>';
  h+='<p class="ref">A quick reference, not a replacement for unit policy.</p>';
  return h;
+}
+function gRefFilter(q){
+ q=(q||'').trim().toLowerCase();
+ document.querySelectorAll('.gref').forEach(function(el){
+  const t=el.getAttribute('data-search')||'';
+  el.style.display=(!q||t.indexOf(q)>=0)?'':'none';
+ });
 }
 function gFilter(q){
  q=(q||'').trim().toLowerCase();
