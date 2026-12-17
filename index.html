@@ -543,6 +543,9 @@ const esc = s => String(s==null?'':s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
 const $ = s => document.querySelector(s);
 const uid = p => (p||'id')+Math.random().toString(36).slice(2,8);
 const todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const FLOORS=[['دور أول','First floor'],['دور تاني','Second floor'],['دور تالت','Third floor']];
+function floorEn(v){ const f=FLOORS.filter(function(x){return x[0]===String(v||'').trim();})[0]; return f?f[1]:''; }
+function floorLabel(v){ return String(v||'').trim(); }
 const nowTime = () => { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 const fmtDate = d => { if(!d) return '—'; const p=String(d).split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : d; };
 const R = x => Math.round(x*10)/10;
@@ -1081,7 +1084,7 @@ function patientView(bedId){
  h+='<button class="chip" data-act="editheight">'+(p.safety.height?esc(p.safety.height)+' cm':'الطول \\ Height')+'</button>';
  h+='<button class="chip" data-act="editcode">'+esc(codeLabel(p.safety.code))+'</button>';
  h+='<button class="chip ghost" data-act="editenc" title="patient code">'+esc(p.enc||'')+' ✎</button>';
- h+='<button class="chip" data-act="editpfloor">'+(p.floor?'🏢 '+esc(p.floor):'الدور \\ Floor')+'</button>';
+ h+='<button class="chip" data-act="editpfloor">'+(p.floor?'🏢 '+esc(floorLabel(p.floor))+(floorEn(p.floor)?' \\ '+esc(floorEn(p.floor)):''):'الدور \\ Floor')+'</button>';
  h+='<button class="chip" data-act="editpgrp">'+(p.grp?'مجموعة '+esc(p.grp):'المجموعة \\ Group')+'</button>';
  if(!p.safety.allergy) h+='<button class="chip ghost" data-act="editallergy">+ حساسية \\ Allergy</button>';
  if(!p.safety.isolation) h+='<button class="chip ghost" data-act="editisolation">+ عزل \\ Isolation</button>';
@@ -2073,8 +2076,10 @@ document.addEventListener('click', function(e){
   DB.beds.forEach(function(b){ if(b.pid===old) b.pid=nv; });
   persist(); render(); toast('Code: '+nv); return; }
  if(act==='editcode'&&p){ openCode(p); return; }
- if(act==='editpfloor'&&p){ const v=prompt('الدور \\ Floor (مثال: دور أول):',p.floor||''); if(v===null) return; p.floor=v.trim(); persist(); render(); return; }
- if(act==='editpgrp'&&p){ const v=prompt('المجموعة \\ Group (A / B / C ...):',p.grp||''); if(v===null) return; p.grp=v.trim().toUpperCase(); persist(); render(); return; }
+ if(act==='editpfloor'&&p){ openPickFloor(p); return; }
+ if(act==='editpgrp'&&p){ openPickGroup(p); return; }
+ if(act==='setpfloor'&&p){ p.floor=ds.v||''; persist(); closeModal(); render(); return; }
+ if(act==='setpgrp'&&p){ p.grp=(ds.v||'').toUpperCase(); persist(); closeModal(); render(); return; }
  if(act==='setcode'&&p){ p.safety.code=ds.c||'full'; persist(); closeModal(); render(); return; }
  if(act==='fimode'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(!d) return;
   const it=(d.items||[]).find(function(i){return i.id===ds.iid;}); if(!it) return;
@@ -2348,6 +2353,20 @@ function refreshFlag(p,si,k){
  box.innerHTML=flagHtml(k,val,labPrev(p,si,k));
 }
 /* ================= modals ================= */
+function openPickFloor(p){
+ const cur=String(p.floor||'').trim();
+ openModal('<h3>الدور \\ Floor</h3><div class="chips">'+
+  FLOORS.map(function(f){ return '<button class="chip'+(cur===f[0]?' on':'')+'" data-act="setpfloor" data-v="'+esc(f[0])+'">'+esc(f[0])+' \\ '+esc(f[1])+'</button>'; }).join('')+
+  '</div>'+(cur?'<button class="btn ghost" data-act="setpfloor" data-v="" style="margin-top:calc(9px * var(--sc))">مسح \\ Clear</button>':'')+
+  '<button class="btn ghost" data-act="closemodal" style="margin-top:calc(7px * var(--sc))">إلغاء \\ Cancel</button>');
+}
+function openPickGroup(p){
+ const cur=String(p.grp||'').trim().toUpperCase();
+ openModal('<h3>المجموعة \\ Group</h3><div class="chips">'+
+  ['A','B','C'].map(function(g){ return '<button class="chip'+(cur===g?' on':'')+'" data-act="setpgrp" data-v="'+g+'">'+g+'</button>'; }).join('')+
+  '</div>'+(cur?'<button class="btn ghost" data-act="setpgrp" data-v="" style="margin-top:calc(9px * var(--sc))">مسح \\ Clear</button>':'')+
+  '<button class="btn ghost" data-act="closemodal" style="margin-top:calc(7px * var(--sc))">إلغاء \\ Cancel</button>');
+}
 function openCode(p){
  openModal('<h3>حالة الإنعاش \\ Resuscitation status</h3>'+
   CODE_OPTS.map(function(o){ return '<button class="btn sm3'+(p.safety.code===o[0]?' green':'')+'" style="margin-bottom:calc(7px * var(--sc))" data-act="setcode" data-c="'+o[0]+'">'+o[1]+'</button>'; }).join('')+
