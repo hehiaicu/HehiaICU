@@ -121,6 +121,11 @@ h1,h2,h3,b{font-weight:600}
 .fitem .in{min-width:0}
 .fitem .frow+.frow{margin-top:calc(6px * var(--sc))}
 .fitem .dlab{font-size:calc(9px * var(--sc));gap:calc(3px * var(--sc))}
+.fitem .dlab.vstack{flex-direction:column;align-items:flex-start;gap:calc(3px * var(--sc));font-size:calc(11px * var(--sc));color:var(--dim)}
+.fitem .ub{display:inline-flex;align-items:center;background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(10px * var(--sc));padding-right:calc(7px * var(--sc))}
+.fitem .ub input.lin{width:calc(66px * var(--sc));height:calc(42px * var(--sc));border:0;background:transparent;font-size:calc(20px * var(--sc));font-weight:700;text-align:center;padding:0;color:var(--text)}
+.fitem .ub input.lin[data-f="fluid.hours"],.fitem .ub input.lin[data-f="fluid.every"]{width:calc(50px * var(--sc))}
+.fitem .ub i{font-style:normal;font-size:calc(10px * var(--sc));color:var(--dim);white-space:nowrap}
 .cname{display:block}
 .cnamebtn{display:block;width:100%;background:none;border:0;color:#dbe7f1;font:inherit;font-size:calc(9.5px * var(--sc));line-height:1.15;text-align:left;padding:0;white-space:normal;overflow-wrap:break-word;cursor:pointer}
 .cname .mini{display:block;margin-top:calc(1px * var(--sc));font-size:calc(10px * var(--sc));padding:0;line-height:1}
@@ -1249,11 +1254,13 @@ function sectionBody(p,sec,bed){
      '</div></div>'+
      '<div class="frow fval">'+
      (mode==='q'
-      ? '<label class="dlab">كمية \\ Dose<input class="lin" style="width:calc(58px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="decimal" data-f="fluid.dose" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.dose||'')+'" placeholder="mL"></label>'+
-        '<label class="dlab">كل \\ Every<input class="lin" style="width:calc(50px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="numeric" data-f="fluid.every" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.every||'8')+'" placeholder="h"></label>'
-      : '<label class="dlab">معدل \\ Rate<input class="lin" style="width:calc(58px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'" placeholder="mL/h"></label>'+
-        '<label class="dlab">ساعات \\ Hours<input class="lin" style="width:calc(50px * var(--sc));font-size:calc(13px * var(--sc))" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"></label>')+
-     '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' crit':'')+'" style="'+(auto?';border-color:var(--green)':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'" placeholder="0"'+(auto?' readonly':'')+'></label>'+
+      ? '<label class="dlab vstack">كمية \\ Dose<span class="ub"><input class="lin" inputmode="decimal" data-f="fluid.dose" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.dose||'')+'"><i>mL</i></span></label>'+
+        '<label class="dlab vstack">كل \\ Every<span class="ub"><input class="lin" inputmode="numeric" data-f="fluid.every" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.every||'8')+'"><i>h</i></span></label>'
+      : '<label class="dlab vstack">معدل \\ Rate<span class="ub"><input class="lin" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'"><i>mL/h</i></span></label>'+
+        '<label class="dlab vstack">ساعات \\ Hours<span class="ub"><input class="lin" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"><i>h</i></span></label>')+
+     '</div>'+
+     '<div class="frow fval">'+
+     '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' crit':'')+'" style="'+(auto?';border-color:var(--green)':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'"></label>'+
      (auto?'<span class="fauto">auto</span>':'')+
      '</div></div>';
    }).join('');
