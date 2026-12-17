@@ -693,7 +693,7 @@ function sectionBody(p,sec,bed){
     '<input class="in sm2" style="flex:1" data-f="med.dose" data-mid="'+m.id+'" value="'+esc(m.dose)+'" placeholder="Dose e.g. 1 g q8h">'+
     '</div>'+
     '<div class="mrow3">'+
-    '<label class="dlab">بدأ \\ Start<input type="date" class="rd" data-f="med.start" data-mid="'+m.id+'" value="'+esc(m.start)+'"></label>'+
+    '<label class="dlab">من \\ From<input type="date" class="rd" data-f="med.start" data-mid="'+m.id+'" value="'+esc(m.start)+'"></label>'+
     '</div></div>';
   }).join('')||'<div class="empty">No active drugs</div>';
   h+='<button class="addbtn" data-act="addmed">+ دواء \\ Drug</button>';
@@ -702,8 +702,8 @@ function sectionBody(p,sec,bed){
    h+=stopM.map(function(m){
     return '<div class="srow"><div class="srow-n"><input class="in sm2" style="width:100%" data-f="med.name" data-mid="'+m.id+'" value="'+esc(m.name)+'" placeholder="Drug"></div>'+
      '<div class="srow-n"><input class="in sm2" style="width:100%" data-f="med.dose" data-mid="'+m.id+'" value="'+esc(m.dose)+'" placeholder="Dose"></div>'+
-     '<div class="srow-dates"><label class="dlab">بدأ \\ Start<input type="date" class="rd" data-f="med.start" data-mid="'+m.id+'" value="'+esc(m.start)+'"></label>'+
-     '<label class="dlab">انتهى \\ End<input type="date" class="rd" data-f="med.end" data-mid="'+m.id+'" value="'+esc(m.end)+'"></label></div>'+
+     '<div class="srow-dates"><label class="dlab">من \\ From<input type="date" class="rd" data-f="med.start" data-mid="'+m.id+'" value="'+esc(m.start)+'"></label>'+
+     '<label class="dlab">إلى \\ To<input type="date" class="rd" data-f="med.end" data-mid="'+m.id+'" value="'+esc(m.end)+'"></label></div>'+
      '<button class="mini" data-act="resumemed" data-mid="'+m.id+'" title="Restart">↺</button>'+
      '<button class="mini" data-act="delmed" data-mid="'+m.id+'">✕</button></div>';
    }).join('')+'</div>';
