@@ -453,6 +453,13 @@ html,body{font-size:calc(17px * var(--sc))}
 .gtile .gtnm{font-size:calc(10.5px * var(--sc));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gtile.empty{border-style:dashed;background:transparent}
 .scard.renal{border-color:#7a5a22;background:#241d10}
+.vaso{padding:calc(7px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #1e3446}
+.vaso:first-of-type{border-top:0;padding-top:0}
+.vaso .vname{font-size:calc(11px * var(--sc));color:#9fd8ff;font-weight:600;margin-bottom:calc(4px * var(--sc))}
+.vaso .vrow{display:flex;align-items:center;gap:calc(6px * var(--sc));margin-bottom:calc(4px * var(--sc))}
+.vaso .vrow select,.vaso .vrow .in.vs{flex:0 0 auto;width:calc(72px * var(--sc));padding:calc(5px * var(--sc)) calc(6px * var(--sc));font-size:calc(11.5px * var(--sc))}
+.vaso .vunit{font-size:calc(9.5px * var(--sc));color:var(--muted)}
+.vaso .vwork{font-size:calc(9.5px * var(--sc));color:#8fb2c9;line-height:1.35}
 .rhead{display:flex;flex-direction:column;gap:calc(2px * var(--sc));margin-bottom:calc(6px * var(--sc))}
 .rhead b{font-size:calc(12.5px * var(--sc));color:#f0c07a}
 .rhead span{font-size:calc(10.5px * var(--sc));color:#d9b98a;white-space:normal;overflow-wrap:anywhere}
@@ -562,7 +569,7 @@ const T=(text,owner,status)=>({id:uid('q'),text:text,owner:owner||'',status:stat
 const P=(o)=>Object.assign({
  enc:o.enc,name:'',age:'',sex:'Male',weight:'',basic:'',tags:[],customTags:[],adm:todayISO(),
  vitals:{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''},
- nor:{dose:'',trend:'',ts:''},dob:{dose:'',ts:''},vent:{fio2:'',peep:'',mode:'',rate:''},bal:{in:'',out:'',cum:''},
+ nor:{dose:'',trend:'',ts:'',amp:'4',dil:'50',rate:''},dob:{dose:'',ts:'',amp:'250',dil:'50',rate:''},vent:{fio2:'',peep:'',mode:'',rate:''},bal:{in:'',out:'',cum:''},
  safety:{allergy:'',code:'Full',isolation:'',height:''},floor:'',grp:'',
  history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
  labs:[],rad:[],events:[],plans:[],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
@@ -573,7 +580,7 @@ const pts={}; const add=p=>{pts[p.enc]=p;};
 
 add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Post CABG day 2',adm:'2026-12-15',
  tags:['vent','nor'],updatedAt:'17/12 13:40',
- vitals:V(105,62,96,96,37.8,14,0.8,'13:40'),nor:{dose:'0.04',trend:'down',ts:'13:40'},dob:{dose:'5',ts:'13:40'},vent:{fio2:'40',peep:'6',mode:'MV',rate:'16'},bal:{in:'1850',out:'1450',cum:'1200'},
+ vitals:V(105,62,96,96,37.8,14,0.8,'13:40'),nor:{dose:'0.04',trend:'down',ts:'13:40',amp:'4',dil:'50',rate:'2.3'},dob:{dose:'5',ts:'13:40',amp:'250',dil:'50',rate:'4.7'},vent:{fio2:'40',peep:'6',mode:'MV',rate:'16'},bal:{in:'1850',out:'1450',cum:'1200'},
  safety:{allergy:'Penicillin (rash)',code:'Full',isolation:'',height:'172'},
  pres:{complaint:'Progressive dyspnea over 3 days with central chest pain; transferred after deterioration at another hospital.',dx:'Post-op CABG · cardiogenic shock improving'},
  history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2015',tx:'Amlodipine 5 mg OD'},{id:uid('c'),name:'Type 2 diabetes',since:'2010',tx:'Metformin 1 g BD (held)'},{id:uid('c'),name:'Ischemic heart disease',since:'2018',tx:'Aspirin 81 mg OD · Atorvastatin 40 mg ON'}],meds:'Aspirin 81 mg OD · Atorvastatin 40 mg ON · Amlodipine 5 mg OD'},
@@ -670,8 +677,8 @@ return {
 function normP(p){
  if(!p) return p;
  p.vitals=p.vitals||{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''};
- p.nor=p.nor||{dose:'',trend:'',ts:''};
- p.dob=p.dob||{dose:'',ts:''};
+ p.nor=p.nor||{dose:'',trend:'',ts:'',amp:'4',dil:'50',rate:''};
+ p.dob=p.dob||{dose:'',ts:'',amp:'250',dil:'50',rate:''};
  p.vent=p.vent||{fio2:'',peep:'',mode:'',rate:''};
  p.bal=p.bal||{in:'',out:'',cum:''};
  p.safety=p.safety||{allergy:'',code:'full',isolation:'',height:''};
@@ -864,8 +871,8 @@ function respLine(p){
 }
 function drugLine(p){
  const b=[];
- if(p.nor&&p.nor.dose) b.push('Nor '+p.nor.dose+' mcg/kg/min'+(p.nor.trend==='up'?' ↑':p.nor.trend==='down'?' ↓':''));
- if(p.dob&&p.dob.dose) b.push('Dob '+p.dob.dose+' mcg/kg/min');
+ if(p.nor&&p.nor.dose) b.push('Nor '+p.nor.dose+' mcg/kg/min'+(p.nor.trend==='up'?' ↑':p.nor.trend==='down'?' ↓':'')+(p.nor.rate?' ('+p.nor.rate+' ml/hr)':''));
+ if(p.dob&&p.dob.dose) b.push('Dob '+p.dob.dose+' mcg/kg/min'+(p.dob.rate?' ('+p.dob.rate+' ml/hr)':''));
  return b.length? b.join(' · '):'None';
 }
 const RENAL=[
@@ -926,6 +933,32 @@ function ventDerived(p){
  const t=vtInfo(p); if(!t) return '';
  let h='<div class="cline" style="margin-top:7px"><span class="ci">PBW '+t.pbw+' kg</span><span class="ci">VT 6 ml/kg = '+t.vt6+' ml</span><span class="ci">8 ml/kg = '+t.vt8+' ml</span>'+(t.mv?('<span class="ci">MV = '+t.mv+' L/min</span>'):'<span class="ci">MV — add RR</span>')+'</div>';
  return h;
+}
+function vasoConc(kind,o){
+ const def=(kind==='nor')?4:250;
+ const mg=parseFloat(o&&o.amp)||def, dil=parseFloat(o&&o.dil)||50;
+ return {mg:mg,dil:dil,conc:Math.round(mg*1000/dil*10)/10};
+}
+function vasoBlock(p){
+ const W=parseFloat(p.weight)||0;
+ function one(kind,label){
+   const o=(kind==='nor'?p.nor:p.dob)||{};
+   const c=vasoConc(kind,o);
+   const rate=parseFloat(o.rate)||0, dose=parseFloat(o.dose)||0;
+   const mcghr=rate*c.conc, mcgmin=mcghr/60;
+   const doseCalc=W?Math.round(mcgmin/W*1000)/1000:0;
+   const work=W
+     ?(c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+(o.dose||doseCalc)+' mcg/kg/min')
+     :'Add the patient weight to convert.';
+   const amps=(kind==='nor')?[['4','4 mg'],['8','8 mg']]:[['250','250 mg'],['500','500 mg']];
+   return '<div class="vaso"><div class="vname">'+label+'</div>'+
+    '<div class="vrow"><select data-f="'+kind+'.amp">'+amps.map(function(a){return '<option value="'+a[0]+'"'+(String(o.amp||amps[0][0])===a[0]?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+
+    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal"><span class="vunit">ml diluent</span></div>'+
+    '<div class="vrow"><input class="in vs" data-f="'+kind+'.rate" value="'+esc(o.rate||'')+'" inputmode="decimal"><span class="vunit">ml/hr</span>'+
+    '<input class="in vs" data-f="'+kind+'.dose" value="'+esc(o.dose||'')+'" inputmode="decimal"><span class="vunit">mcg/kg/min</span></div>'+
+    '<div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></div>';
+ }
+ return '<div class="scard"><div class="scard-h"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · ml/hr ⇄ mcg/kg/min</span></div>'+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>';
 }
 function bedCard(bed){
  const p=pOfBed(bed);
@@ -1234,6 +1267,7 @@ function sectionBody(p,sec,bed){
   '</div>';
  if(!onNor||!onVent) h+='<p class="lnote" style="margin:7px 0 0">'+(!onNor?'Nor / Nor trend: شغّل تاج «Noradrenaline». ':'')+(!onVent?'FiO2 / PEEP: شغّل تاج «Ventilated».':'')+'</p>';
  h+=tagsHtml(p,true)+'</div>';
+ h+=vasoBlock(p);
  h+=renalAlert(p);
  h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
   '<span class="lbl">Top 3 priorities</span><input class="in sm2 prio" data-f="today.p1" value="'+esc(p.today.p1)+'" placeholder="1.">'+
@@ -2166,6 +2200,26 @@ document.addEventListener('input', function(e){
   s.prev=s.prev||{}; if(v==='') delete s.prev[k]; else s.prev[k]=v;
   saveSoon(); refreshFlag(p,si,k); return;
  }
+ if(f.indexOf('nor.')===0||f.indexOf('dob.')===0){
+  const kind=f.split('.')[0], key=f.split('.')[1];
+  const o=(kind==='nor')?p.nor:p.dob;
+  o[key]=v;
+  const W=parseFloat(p.weight)||0;
+  const c=vasoConc(kind,o);
+  if(W&&c.conc&&(key==='rate'||key==='dose')){
+    let other, val;
+    if(key==='rate'){ val=String(Math.round((parseFloat(o.rate)||0)*c.conc/(60*W)*1000)/1000); other='dose'; o.dose=val; }
+    else { val=String(Math.round((parseFloat(o.dose)||0)*W*60/c.conc*100)/100); other='rate'; o.rate=val; }
+    const box=document.querySelector('[data-f="'+kind+'.'+other+'"]'); if(box) box.value=val;
+  }
+  const wl=document.querySelector('[data-vw="'+kind+'"]');
+  if(wl){
+    const rate=parseFloat(o.rate)||0, mcghr=rate*c.conc, mcgmin=mcghr/60;
+    wl.textContent = W ? (c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+(o.dose||0)+' mcg/kg/min') : 'Add the patient weight to convert.';
+  }
+  p.updatedAt=fmtDate(todayISO())+' '+nowTime();
+  saveSoon(); return;
+ }
  if(f.indexOf('.')>0){
   setPath(p,f,v);
   if(f==='vitals.sbp'||f==='vitals.dbp'){ p.vitals.map=''; const m=$('[data-f="vitals.map"]'); if(m) m.value=mapOf(p); }
@@ -2220,6 +2274,16 @@ document.addEventListener('change', function(e){
  if(f==='plandate'){
   const pl=p.plans.find(function(y){return y.id===el.getAttribute('data-plid');});
   if(pl){ pl.date=el.value; persist(); render(); } return;
+ }
+ if(f==='nor.amp'||f==='nor.dil'||f==='dob.amp'||f==='dob.dil'){
+  const kind=f.split('.')[0], o=(kind==='nor')?p.nor:p.dob;
+  o[f.split('.')[1]]=el.value;
+  const W=parseFloat(p.weight)||0, c=vasoConc(kind,o);
+  if(W&&c.conc&&(parseFloat(o.dose)||0)>0){
+    o.rate=String(Math.round((parseFloat(o.dose)||0)*W*60/c.conc*100)/100);
+    const box=document.querySelector('[data-f="'+kind+'.rate"]'); if(box) box.value=o.rate;
+  }
+  p.updatedAt=fmtDate(todayISO())+' '+nowTime(); saveSoon(); render(); return;
  }
  if(f.indexOf('.')>0){ setPath(p,f,el.value); if(f.indexOf('vent.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); } saveSoon(); return; }
 });
