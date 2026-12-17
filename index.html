@@ -70,6 +70,17 @@ h1,h2,h3,b{font-weight:600}
 .scell input::placeholder{color:#5f7488}
 .scell.full{grid-column:1/-1}
 .lset-sub{display:flex;gap:6px;margin:0 0 6px}
+.fsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.fc{background:var(--card2);border-radius:9px;padding:6px 4px;text-align:center}
+.fc span{display:block;font-size:9px;letter-spacing:.4px;text-transform:uppercase;color:var(--dim)}
+.fc b{display:block;font-size:14px;font-weight:700}
+.pos{color:#5fe0bd}.neg{color:#f6b17a}
+.ftrend{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:4px}
+.ftrend span{background:var(--card2);border-radius:7px;padding:3px 8px}
+.frow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.fkind{flex:none;font-size:10px;border-radius:6px;padding:2px 6px;text-transform:uppercase;letter-spacing:.3px}
+.fkind.in{background:rgba(18,160,127,.15);color:#5fe0bd;border:1px solid var(--green)}
+.fkind.out{background:rgba(179,84,30,.16);color:#f6b17a;border:1px solid var(--orange)}
 .lset-sub input{flex:1;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:6px;color:var(--text);font:inherit;font-size:12px;color-scheme:dark}
 /* side rail */
 .pwrap{display:flex;gap:10px;align-items:flex-start}
@@ -378,7 +389,7 @@ function normP(p){
  p.bal=p.bal||{in:'',out:'',cum:''};
  p.safety=p.safety||{allergy:'',code:'Full',isolation:'',height:''};
  p.today=p.today||{changed:'',p1:'',p2:'',p3:''};
- p.events=p.events||[]; p.rad=p.rad||[]; p.plans=p.plans||[]; p.labs=p.labs||[];
+ p.events=p.events||[]; p.rad=p.rad||[]; p.plans=p.plans||[]; p.labs=p.labs||[]; p.fluids=p.fluids||[];
  p.slots=p.slots||{x1:'',x2:''};
  if(!p.tasks) p.tasks=(p.pending||[]).map(function(q){ return {id:q.id||uid('q'),text:q.text,owner:'',status:q.done?'done':'open',created:todayISO()}; });
  delete p.pending;
@@ -400,6 +411,10 @@ const pOfBed = bed => (bed&&bed.pid) ? DB.patients[bed.pid] : null;
 const latestPlan = p => { const l=(p.plans||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}); return l[0]||null; };
 const openTasks = p => (p.tasks||[]).filter(function(q){return q.status!=='done'&&q.status!=='cancelled';}).length;
 const TASK_STATUS={open:'Open',inprogress:'In progress',waiting:'Waiting',done:'Done',cancelled:'Cancelled'};
+const FLUID_DEFAULTS=[['IV fluids','in'],['Drugs / dilutions','in'],['Enteral feed','in'],['Blood products','in'],['Urine','out'],['Drains','out'],['Stool','out'],['Insensible loss','out']];
+function fluidTotals(day){ let i=0,o=0; (day.items||[]).forEach(function(x){ const v=parseFloat(x.vol)||0; if(x.kind==='in') i+=v; else o+=v; }); return {in:i,out:o,net:i-o}; }
+function fluidCum(p){ let c=0; (p.fluids||[]).forEach(function(d){ c+=fluidTotals(d).net; }); return c; }
+function fluidDay(p,date){ return (p.fluids||[]).find(function(d){return d.date===date;}); }
 function icuDay(p){ if(!p.adm) return 1; const d=new Date(p.adm+'T00:00:00'), n=new Date(todayISO()+'T00:00:00'); return Math.max(1,Math.round((n-d)/86400000)+1); }
 function pbwOf(p){ const h=parseFloat(p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
 function mapOf(p){ const v=p.vitals||{}; if(v.map) return v.map; if(v.sbp&&v.dbp) return String(Math.round((+v.sbp+2*+v.dbp)/3)); return ''; }
@@ -537,7 +552,7 @@ function patientView(bedId){
   '<div class="scell full'+(p.safety.isolation?' alert':'')+'"><span>Isolation</span><input data-f="safety.isolation" value="'+esc(p.safety.isolation)+'" placeholder="None"></div>'+
  '</div>';
  h+='<div class="psub" style="margin:-6px 0 10px">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
- const secs=[['today','Today'],['history','History'],['presentation','Presentation'],['labs','Labs'],['radiology','Radiology'],['events','Events'],['plan','Plan']];
+ const secs=[['today','Today'],['history','History'],['presentation','Presentation'],['labs','Labs'],['fluids','Fluids'],['radiology','Radiology'],['events','Events'],['plan','Plan']];
  h+='<div class="pwrap"><nav class="rail">'+secs.map(function(s){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+'" data-act="sec" data-s="'+s[0]+'">'+s[1]+'</button>'; }).join('')+'</nav><div class="pbody">';
  h+=sectionBody(p,sec,bed);
@@ -568,6 +583,33 @@ function sectionBody(p,sec,bed){
   h+='<button class="addbtn" data-act="newlab" style="margin:0 0 10px">+ New lab set</button>';
   h+=p.labs.map(function(s,si){return labSet(p,si);}).join('')||'<div class="empty">No labs yet</div>';
   h+='<p class="lnote">Amber = big change since the previous value (urea/creatinine down &gt; 50%, Hb up &gt;= 2 g/dL, platelets down &gt;= 30%) — means "check", not "wrong".<br>Red = critical value (K &gt;= 6 or &lt;= 2.5 · Na &gt;= 155 or &lt;= 120 · Hb &lt;= 7 · Plt &lt;= 20 · pH &lt;= 7.2).</p></div>';
+  return h;
+ }
+ if(sec==='fluids'){
+  const days=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  const cum=fluidCum(p);
+  let h='<div class="scard"><div class="scard-h"><b>Fluids</b><span>in / out / cumulative</span></div>';
+  if(days.length){
+   const d0=days[0], t0=fluidTotals(d0);
+   h+='<div class="fsum"><div class="fc"><span>In</span><b>'+t0.in+'</b></div><div class="fc"><span>Out</span><b>'+t0.out+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(t0.net<0?'neg':'pos')+'">'+(t0.net>0?'+':'')+t0.net+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(cum<0?'neg':'pos')+'">'+(cum>0?'+':'')+cum+'</b></div></div>';
+   h+='<div class="ftrend">'+days.slice(0,6).map(function(d){ const tt=fluidTotals(d); return '<span>'+fmtDate(d.date)+' <b class="'+(tt.net<0?'neg':'pos')+'">'+(tt.net>0?'+':'')+tt.net+'</b></span>'; }).join('')+'</div>';
+  } else {
+   h+='<div class="empty">No fluid chart yet</div>';
+  }
+  h+='<button class="addbtn" data-act="addfday">+ Add day</button></div>';
+  days.forEach(function(d){
+   const tt=fluidTotals(d);
+   h+='<div class="scard"><div class="scard-h"><b>'+fmtDate(d.date)+'</b><span>net '+(tt.net>0?'+':'')+tt.net+' mL</span><button class="mini" data-act="delfday" data-fid="'+d.id+'">✕</button></div>';
+   h+=(d.items||[]).map(function(it){
+    return '<div class="frow"><input class="in sm2" style="flex:1" data-f="fluid.label" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.label)+'" placeholder="Item">'+
+    '<input class="lin big" style="width:84px" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.vol||'')+'" placeholder="0">'+
+    '<span class="fkind '+(it.kind==='in'?'in':'out')+'">'+(it.kind==='in'?'in':'out')+'</span>'+
+    '<button class="mini" data-act="delfitem" data-fid="'+d.id+'" data-iid="'+it.id+'">✕</button></div>';
+   }).join('');
+   h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="in">+ In</button>';
+   h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="out">+ Out</button>';
+   h+='</div>';
+  });
   return h;
  }
  if(sec==='radiology'){
@@ -1361,6 +1403,10 @@ document.addEventListener('click', function(e){
  if(act==='newlab'&&p){ p.labs.push({id:uid('l'),date:todayISO(),time:nowTime(),vals:{},prev:{}}); p.labs.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}); persist(); render(); return; }
  if(act==='dellab'&&p){ if(confirm('Delete this lab set?')){ p.labs.splice(+ds.si,1); persist(); render(); } return; }
  if(act==='lgrp'){ const k=ds.k; UI.lgrp[k]=UI.lgrp[k]?0:1; const g=el.closest('.lgrp'); if(g) g.classList.toggle('closed',!UI.lgrp[k]); return; }
+ if(act==='addfday'&&p){ p.fluids=p.fluids||[]; const d=todayISO(); if(!fluidDay(p,d)) p.fluids.push({id:uid('f'),date:d,items:FLUID_DEFAULTS.map(function(x){return {id:uid('fi'),label:x[0],kind:x[1],vol:''};})}); persist(); render(); return; }
+ if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:''}); persist(); render(); } return; }
+ if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
+ if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
  if(act==='addrad'&&p){ p.rad.push({id:uid('r'),name:'',date:todayISO(),text:''}); persist(); render(); return; }
  if(act==='delrad'&&p){ p.rad=p.rad.filter(function(r){return r.id!==ds.rid;}); persist(); render(); return; }
  if(act==='addev'&&p){ p.events.push({id:uid('e'),date:todayISO(),time:nowTime(),text:''}); persist(); render(); return; }
@@ -1412,6 +1458,13 @@ document.addEventListener('input', function(e){
   if(pl){ pl.text=v; saveSoon(); } return;
  }
  if(f==='slot'){ p.slots[el.getAttribute('data-k')]=v; saveSoon(); return; }
+ if(f==='fluid.label'||f==='fluid.vol'){
+  const d=(p.fluids||[]).find(function(x){return x.id===el.getAttribute('data-fid');});
+  if(!d) return;
+  const it=(d.items||[]).find(function(i){return i.id===el.getAttribute('data-iid');});
+  if(it){ if(f==='fluid.label') it.label=v; else it.vol=v; saveSoon(); }
+  return;
+ }
  if(f==='lab'){
   const si=+el.getAttribute('data-si'), k=el.getAttribute('data-k'), s=p.labs[si]; if(!s) return;
   if(v==='') delete s.vals[k]; else s.vals[k]=v;
