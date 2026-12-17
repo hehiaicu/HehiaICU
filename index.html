@@ -322,6 +322,16 @@ details.old>summary::-webkit-details-marker{display:none}
 .warn{display:flex;gap:calc(8px * var(--sc));align-items:flex-start;border:calc(1px * var(--sc)) solid var(--orange);background:rgba(179,84,30,.14);border-radius:calc(12px * var(--sc));padding:calc(11px * var(--sc)) calc(12px * var(--sc));margin:0 0 calc(10px * var(--sc));font-size:calc(12.5px * var(--sc));line-height:1.6;color:#f6d4bb}
 .warn b{color:var(--gold);flex:none}
 .ref{font-size:calc(10.5px * var(--sc));color:var(--dim);line-height:1.6;margin:calc(7px * var(--sc)) 0 0}
+.cres{display:flex;align-items:center;gap:calc(9px * var(--sc));flex-wrap:wrap;margin-bottom:calc(8px * var(--sc))}
+.cres .pill{font-size:calc(19px * var(--sc));font-weight:800;letter-spacing:0;text-transform:none;height:auto;padding:calc(6px * var(--sc)) calc(13px * var(--sc));white-space:normal}
+.cres .pill small{font-size:calc(11.5px * var(--sc));font-weight:600;opacity:.85}
+.cres .clab{font-size:calc(13px * var(--sc));line-height:1.4}
+.clines .krow{padding:calc(5px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid var(--line);font-size:calc(12px * var(--sc));align-items:flex-start;gap:calc(10px * var(--sc))}
+.clines .krow b{text-align:right;font-weight:600}
+.clines .krow .cl-g{color:var(--green)}
+.clines .krow .cl-a{color:#f6b17a}
+.clines .krow .cl-r{color:#f3a19b}
+#calcsrc{font-size:calc(11px * var(--sc));color:var(--muted);line-height:1.5;margin:calc(7px * var(--sc)) 0 0}
 #calcres .pill{white-space:normal;max-width:100%;height:auto;line-height:1.6;padding:calc(6px * var(--sc)) calc(11px * var(--sc));text-align:center;font-size:calc(12px * var(--sc))}
 .empty{text-align:center;color:var(--dim);font-size:calc(12.5px * var(--sc));padding:calc(10px * var(--sc)) 0}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:calc(14px * var(--sc)) 0 calc(8px * var(--sc))}
@@ -955,7 +965,7 @@ function render(){
  try{ growTAs($('#app')); }catch(e){}
  document.querySelectorAll('#nav a').forEach(function(a){ a.classList.toggle('on',a.getAttribute('data-tab')===tab); });
  if(path==='/abx'){ const el=$('#view-abx'); if(el&&window.ABXTab){ try{ ABXTab.mount(el); }catch(e){} } }
- if(path==='/calc'){ const id=params.get('id'); if(id){ const c=calcById(id); if(c){ const box=$('#calcres'); if(box){ try{ calcRun(c); }catch(e){} } } } }
+ if(path==='/calc'){ const id=params.get('id'); if(id){ const c=calcById(id); if(c){ const box=$('#calcres'); if(box){ try{ calcPrefill(c); calcRun(c); }catch(e){} } } } }
  window.scrollTo(0,0);
  growTAs();
 }
@@ -1641,6 +1651,7 @@ function calcView(){
   }
   return '<div class="krow"><span>'+esc(f.l)+(f.u?' <span style="font-size:10.5px;color:var(--dim)">'+esc(f.u)+'</span>':'')+'</span><input data-k="'+f.k+'" type="number" inputmode="decimal" step="'+(f.step||1)+'" placeholder="—" oninput="calcRun(calcById(\''+c.id+'\'))"></div>';
  }).join('')+'</div>';
+ h+='<p id="calcsrc"></p>';
  h+='<div class="sheet" id="calcres"><p class="ref" style="margin:0">Fill the fields to see the result.</p></div>';
  return h;
 }
@@ -2244,7 +2255,7 @@ document.addEventListener('click', function(e){
  const el=e.target.closest('[data-act]');
  if(!el){ if(bg) closeModal(); return; }
  const act=el.getAttribute('data-act'), ds=el.dataset, bed=curBed(), p=curP();
- if(act==='open'){ go('#/bed/'+ds.bed); return; }
+ if(act==='open'){ const bb=(DB.beds||[]).filter(function(x){return x.id===ds.bed;})[0]; if(bb&&bb.pid){ UI.lastPid=bb.pid; try{ localStorage.setItem('icu-last-pid',bb.pid); }catch(e){} } go('#/bed/'+ds.bed); return; }
  if(act==='sec'){ go('#/bed/'+(bed?bed.id:'')+'?s='+ds.s); return; }
  if(act==='settings'){ openSettings(); return; }
  if(act==='fillprev'){ const p=curP(); if(!p||!p.vitalsPrev) return; const pv=p.vitalsPrev; ['sbp','dbp','hr','spo2','temp','gcs','urine'].forEach(function(k){ if(!String(p.vitals[k]||'').trim()&&String(pv[k]||'').trim()) p.vitals[k]=pv[k]; }); p.vitals.ts=nowTime(); p.updatedAt=fmtDate(todayISO())+' '+nowTime(); persist(); render(); toast('Filled from the last round'); return; }
@@ -3030,6 +3041,67 @@ if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',function(){
   if(!sessionStorage.getItem('sw-reloaded')){ sessionStorage.setItem('sw-reloaded','1'); location.reload(); }
  });
+}
+
+/* ---- calculators: run + auto-fill from the patient file ---- */
+function calcPatient(){
+ try{
+  const id=UI.lastPid||localStorage.getItem('icu-last-pid');
+  if(id&&DB.patients&&DB.patients[id]) return DB.patients[id];
+ }catch(e){}
+ return null;
+}
+function calcBedNo(p){
+ const b=(DB.beds||[]).filter(function(x){return x.pid===p.id;})[0];
+ return b?b.no:'';
+}
+function calcPrefill(c){
+ const p=calcPatient();
+ const note=document.getElementById('calcsrc');
+ if(!p){ if(note) note.textContent='No patient open — fill the fields by hand, or open a bed first to fill them from the file.'; return; }
+ const v=p.vitals||{};
+ const L={};
+ labsSorted(p).forEach(function(l){ const vv=l.vals||{}; Object.keys(vv).forEach(function(k){ if(String(vv[k]).trim()!=='') L[k]=vv[k]; }); });
+ const n=function(x){ return (x===undefined||x===null||String(x).trim()==='')?undefined:x; };
+ const vals={};
+ vals.age=n(p.age); vals.Age=n(p.age);
+ vals.wt=n(p.weight); vals.w=n(p.weight); vals.weight=n(p.weight);
+ vals.cr=n(L.creat); vals.creat=n(L.creat); vals.Creatinine=n(L.creat);
+ vals.urea=n(L.urea); vals.Urea=n(L.urea); vals.bun=n(L.urea);
+ ['na','k','cl','hco3','hb','plt','wbc','hct','bili','ast','alb','inr','ph','paco2','pao2','lac','glu','ca'].forEach(function(k){ vals[k]=n(L[k]); });
+ vals.Lactate=n(L.lac); vals.lactate=n(L.lac);
+ vals.sbp=n(v.sbp); vals.dbp=n(v.dbp); vals.map=n(mapOf(p)); vals.hr=n(v.hr);
+ vals.rr=n(p.vent&&p.vent.rr); vals.temp=n(v.temp); vals.spo2=n(v.spo2); vals.gcs=n(v.gcs);
+ vals.fio2=n(p.vent&&p.vent.fio2); vals.peep=n(p.vent&&p.vent.peep);
+ vals.sex = p.sex==='Female'?1:(p.sex==='Male'?0:undefined);
+ let filled=0;
+ document.querySelectorAll('#app [data-k]').forEach(function(el){
+   if(String(el.value).trim()!=='') return;
+   const k=el.getAttribute('data-k'); const x=vals[k];
+   if(x===undefined) return;
+   el.value=x; filled++;
+ });
+ if(note){
+  const bn=calcBedNo(p);
+  note.textContent=filled? ('Auto-filled from '+(bn?('bed '+bn+' · '):'')+(p.name||'the patient file')+'. Edit any value and it recalculates.') : ('Nothing in '+(p.name||'this patient')+' file has nothing that matches these fields — fill them by hand.');
+ }
+}
+function calcRun(c){
+ if(!c) return;
+ const box=document.getElementById('calcres'); if(!box) return;
+ const v={};
+ document.querySelectorAll('#app [data-k]').forEach(function(el){
+   const k=el.getAttribute('data-k');
+   if(el.tagName==='SELECT'){ v[k]= el.value===''?undefined:Number(el.value); }
+   else { const s=String(el.value).trim(); v[k]= s===''?undefined:Number(s); }
+ });
+ let r=null;
+ try{ r=c.run(v); }catch(e){ r=null; }
+ if(!r){ box.innerHTML='<p class="ref" style="margin:0">Check the inputs — one value is outside the allowed range.</p>'; return; }
+ let h='<div class="cres"><span class="pill '+(r.cls||'')+'">'+esc(String(r.val))+(r.unit?' <small>'+esc(r.unit)+'</small>':'')+'</span>'+(r.label?'<b class="clab">'+esc(r.label)+'</b>':'')+'</div>';
+ if(r.lines&&r.lines.length){ h+='<div class="clines">'+r.lines.map(function(l){ return '<div class="krow"><span>'+esc(l.k)+'</span><b class="cl-'+esc(l.cls||'')+'">'+esc(l.v)+'</b></div>'; }).join('')+'</div>'; }
+ if(r.note){ h+='<p class="ref">'+esc(r.note)+'</p>'; }
+ box.innerHTML=h;
 }
 
 </script>
