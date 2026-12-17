@@ -967,6 +967,8 @@ function render(){
  else if(path==='/guidelines'){ html=guidelinesView(); tab='guidelines'; }
  else if(path==='/guide'){ html=guideView(params.get('id')); tab='guidelines'; }
  else if(path==='/abx'){ html='<div id="view-abx"></div>'; tab='abx'; }
+ else if(path==='/archive'){ html=archiveView(); }
+ else if(path.indexOf('/arch/')===0){ html=archivedView(path.slice(6)); }
  else { html=careView(); }
  $('#app').innerHTML=html;
  try{ growTAs($('#app')); }catch(e){}
@@ -1212,6 +1214,7 @@ function careView(){
  const occ=activeBeds();
  const grid=!!UI.bedGrid;
  let h=hdr('تسليم العناية','ICU Handover · '+occ.length+' of '+beds.length+' beds in use',
+  '<a class="pillbtn" href="#/archive" style="text-decoration:none">الأرشيف'+((DB.archive||[]).length?' ('+(DB.archive||[]).length+')':'')+'</a>'+
   '<button class="pillbtn" data-act="addbed2">+ Bed</button>'+
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
   '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
@@ -1268,7 +1271,7 @@ function patientView(bedId){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+(s[1].length>10?' long':'')+'" data-act="sec" data-s="'+s[0]+'"><span class="r-ar" dir="rtl">'+s[1]+'</span><span class="r-en">'+s[2]+'</span></button>'; }).join('')+'</nav><div class="pbody">';
  h+=sectionBody(p,sec,bed);
  h+='</div></div>';
- h+='<div class="pactions"><button class="act" data-act="move">Move bed</button><button class="act" data-act="exportimg">Sheet image</button><button class="act danger" data-act="discharge">Discharge</button></div>';
+ h+='<div class="pactions"><button class="act" data-act="move">Move bed</button><button class="act" data-act="exportimg">Sheet image</button><button class="act danger" data-act="discharge">أرشفة \ Archive</button></div>';
  h+='<div style="height:16px"></div>';
  return h;
 }
@@ -1594,49 +1597,92 @@ const GUIDELINES=[
  {t:'Sedation & analgesia',s:'PADIS 2018',steps:['Treat pain first (analgesia before sedation).','Light sedation target unless a specific indication.','Daily interruption or protocolised weaning.','Avoid benzodiazepines where possible.','Delirium screen (CAM-ICU) every shift.']},
  {t:'VTE prophylaxis',s:'CHEST 2018',steps:['Assess bleeding risk on admission and daily.','LMWH or UFH unless contraindicated.','Mechanical prophylaxis if pharmacologic is contraindicated.','Renal impairment: dose-adjust or use UFH.','Reassess after procedures and bleeding events.']}
 ];
-function protos(){
- try{
-  const P=window.PROTOCOLS;
-  if(P&&P.items&&P.items.length) return P.items;
- }catch(e){}
- return GUIDELINES.map(function(g,i){ return {id:'g'+i,title:g.t,title_ar:'',cat:'',steps:g.steps,drugs:[],targets:[],pitfalls:[],src:{name:g.s,url:''}}; });
-}
+function protoData(){ return window.PROTOCOLS||{}; }
+function protos(){ return (protoData().protocols||[]); }
+function gRefs(){ return (protoData().guidelines||[]); }
+function gNeeds(id){ return ((protoData().needs_confirmation||[]).filter(function(n){return n.protocol_id===id;})); }
+function gIsEg(x){ const n=String((x&&x.source&&x.source.name)||''); return /^(EHC|EDA|Egyptian)/i.test(n)||/مصري/.test(n); }
+const GCAT={sepsis:'الإنتان',respiratory:'التنفس',endocrine:'الغدد والهرمونات',electrolytes:'الكهارل',airway:'المجرى الهوائي',gi:'الجهاز الهضمي',neuro:'الأعصاب',sedation:'التهدئة والتسكين',weaning:'الفطام من المنفسة',prophylaxis:'الوقاية',hematology:'الدم',renal:'الكلى','post-arrest':'بعد الإنعاش'};
+function gCatLabel(k){ return GCAT[k]?GCAT[k]+' \\ '+k:k; }
 function guidelinesView(){
- const list=protos();
- let h=hdr('البروتوكولات \\ Protocols & guidelines',list.length+' protocols · بحث وفتح في الملف','');
- h+='<div class="search"><input id="gq" placeholder="ابحث بالاسم أو التصنيف \\ Search protocol" oninput="gFilter(this.value)"></div>';
- h+=list.map(function(x){
-  return '<a class="citem gitem" href="#/guide?id='+esc(x.id)+'" data-search="'+esc(((x.title||'')+' '+(x.title_ar||'')+' '+(x.cat||'')).toLowerCase())+'">'+
-   '<div class="t"><b>'+esc(x.title)+'</b>'+(x.title_ar?'<span dir="rtl">'+esc(x.title_ar)+'</span>':'')+
-   '<span class="src2">'+esc(x.cat||'')+(x.src&&x.src.name?(x.cat?' · ':'')+esc(x.src.name):'')+'</span></div><div class="ar">→</div></a>';
- }).join('')||'<div class="empty">مفيش بروتوكولات لسه \\ No protocols yet</div>';
+ const list=protos(), refs=gRefs();
+ const cats=[]; list.forEach(function(x){ if(x.category&&cats.indexOf(x.category)<0) cats.push(x.category); });
+ let h=hdr('البروتوكولات \\ Protocols & guidelines',list.length+' بروتوكول · '+refs.length+' مرجع','');
+ h+='<div class="search"><input id="gq" placeholder="ابحث باسم البروتوكول أو التصنيف أو الدواء \\ Search" oninput="gFilter(this.value)"></div>';
+ h+='<div class="chips" id="gcats" style="margin-bottom:9px"><button class="chip on" data-gcat="all" onclick="gSetCat(\'all\')">الكل \\ All</button>'+
+   cats.map(function(c){ return '<button class="chip" data-gcat="'+esc(c)+'" onclick="gSetCat(\''+esc(c)+'\')">'+esc(gCatLabel(c))+'</button>'; }).join('')+'</div>';
+ h+='<div id="glist">'+list.map(function(x){
+  const eg=gIsEg(x);
+  const nc=gNeeds(x.id).length;
+  return '<a class="citem gitem" href="#/guide?id='+esc(x.id)+'" data-cat="'+esc(x.category||'')+'" data-search="'+esc((x.title_en+' '+x.title_ar+' '+x.category+' '+(x.drugs||[]).map(function(d){return d.name;}).join(' ')+' '+(x.purpose_ar||'')).toLowerCase())+'">'+
+   '<div class="t"><b>'+esc(x.title_en)+'</b><span dir="rtl">'+esc(x.title_ar)+'</span>'+
+   '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?' · <b style="color:#12a07f">مصري</b>':'')+(nc?' · <b style="color:#f6b17a">محتاج تأكيد</b>':'')+'</span></div><div class="ar">→</div></a>';
+ }).join('')+'</div>';
+ h+='<div class="sec" style="margin-top:14px"><h2>المراجع \\ Reference guidelines</h2><span>'+refs.length+'</span></div>';
+ const egRefs=refs.filter(function(g){return g.tier==='egyptian';}), intl=refs.filter(function(g){return g.tier!=='egyptian';});
+ const refRow=function(g){
+  return '<a class="citem" href="'+esc(g.url||'#')+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(g.title_en)+'</b>'+
+   '<span dir="rtl">'+esc(g.title_ar)+'</span><span class="src2">'+esc(g.org)+' · '+esc(String(g.year))+(g.tier==='egyptian'?' · <b style="color:#12a07f">مصري</b>':'')+'</span></div><div class="ar">↗</div></a>';
+ };
+ h+='<div class="scard"><div class="scard-h"><b>مصري \\ Egyptian</b><span class="num">'+egRefs.length+'</span></div>'+egRefs.map(refRow).join('')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>دولي \\ International</b><span class="num">'+intl.length+'</span></div>'+intl.map(refRow).join('')+'</div>';
+ h+='<p class="ref">مراجعة سريعة، مش بديل عن سياسة الوحدة \\ A quick reference, not a replacement for unit policy.</p>';
  return h;
 }
 function gFilter(q){
  q=(q||'').trim().toLowerCase();
+ const cat=(UI.gcat||'all');
  document.querySelectorAll('.gitem').forEach(function(el){
   const s=el.getAttribute('data-search')||'';
-  el.style.display=(!q||s.indexOf(q)>=0)?'':'none';
+  const c=el.getAttribute('data-cat')||'';
+  const okQ=!q||s.indexOf(q)>=0;
+  const okC=(cat==='all'||c===cat);
+  el.style.display=(okQ&&okC)?'':'none';
  });
 }
+function gSetCat(c){
+ UI.gcat=c;
+ document.querySelectorAll('#gcats .chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-gcat')===c); });
+ const q=(document.getElementById('gq')||{}).value||'';
+ gFilter(q);
+}
 function guideView(id){
- const list=protos();
- const x=list.filter(function(y){return y.id===id;})[0];
+ const x=protos().filter(function(y){return y.id===id;})[0];
  let h='<a class="backlink" href="#/guidelines">← البروتوكولات \\ Protocols</a>';
  if(!x) return h+hdr('Not found','','');
- h+=hdr(x.title,x.title_ar||(x.cat||''),'');
- h+='<div class="scard"><div class="scard-h"><b>الخطوات \\ Steps</b>'+(x.cat?'<span>'+esc(x.cat)+'</span>':'')+'</div>'+
-  ((x.steps&&x.steps.length)?'<ol class="gsteps">'+x.steps.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="empty">—</div>')+'</div>';
- h+='<div class="scard"><div class="scard-h"><b>الأدوية \\ Drugs</b>'+(x.drugs&&x.drugs.length?'<span class="num">'+x.drugs.length+'</span>':'')+'</div>'+
+ const eg=gIsEg(x);
+ const nc=gNeeds(x.id);
+ h+=hdr(x.title_en,x.title_ar||'','');
+ h+='<div class="chips" style="margin-bottom:9px"><span class="chip">'+esc(gCatLabel(x.category||''))+'</span>'+(eg?'<span class="chip" style="border-color:#12a07f;color:#a9f0dc">مصري \\ Egyptian</span>':'<span class="chip">مرجع عالمي \\ International</span>')+(nc.length?'<span class="chip" style="border-color:#7d5a2a;color:#f6d3a3">محتاج تأكيد</span>':'')+'</div>';
+ if(x.purpose_ar) h+='<div class="scard"><div class="scard-h"><b>الغرض \\ Purpose</b></div><div class="inbox" style="margin:0" dir="rtl" style="text-align:right">'+esc(x.purpose_ar)+'</div></div>';
+ if(x.criteria_ar&&x.criteria_ar.length) h+='<div class="scard"><div class="scard-h"><b>التعريف والمعايير \\ Criteria</b></div><ul class="glist" dir="rtl">'+x.criteria_ar.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ul></div>';
+ h+='<div class="scard"><div class="scard-h"><b>الخطوات \\ Steps</b><span class="num">'+((x.steps_ar||[]).length)+'</span></div>'+
+  ((x.steps_ar&&x.steps_ar.length)?'<ol class="gsteps" dir="rtl">'+x.steps_ar.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="empty">—</div>')+'</div>';
+ if(nc.length){
+  h+='<div class="scard" style="border-color:#7d5a2a"><div class="scard-h"><b>محتاج تأكيد \\ Needs confirmation</b><span class="num">'+nc.length+'</span></div>'+
+   nc.map(function(n){ return '<div class="rrow" style="display:block"><b style="color:#f6d3a3">'+esc(n.item_ar)+'</b><div style="font-size:11.5px;color:var(--dim);margin-top:3px" dir="rtl">'+esc(n.reason_ar)+'</div></div>'; }).join('')+'</div>';
+ }
+ h+='<div class="scard"><div class="scard-h"><b>الأدوية \\ Drugs</b>'+((x.drugs&&x.drugs.length)?'<span class="num">'+x.drugs.length+'</span>':'')+'</div>'+
   ((x.drugs&&x.drugs.length)?x.drugs.map(function(d){
-    return '<div class="rrow"><span class="k">'+esc(d.d)+'</span><span class="v">'+esc([d.dose,d.route,d.freq].filter(Boolean).join(' · '))+'</span></div>';
+    const dose=String(d.dose||'');
+    const unknown=!dose||/SmPC|حسب|تأكيد/i.test(dose)||!/\d/.test(dose);
+    return '<div class="rrow"><span class="k">'+esc(d.name)+'</span><span class="v">'+
+      (unknown?'<span style="color:#f6b17a">الجرعة محتاجة تأكيد من الدكتور</span><br><span style="font-size:11px;color:var(--dim)">'+esc(dose||'—')+'</span>':esc(dose))+
+      (d.route?' · '+esc(d.route):'')+(d.freq?' · '+esc(d.freq):'')+'</span></div>';
    }).join(''):'<div class="empty">—</div>')+'</div>';
  h+='<div class="scard"><div class="scard-h"><b>الأهداف \\ Targets</b></div>'+
-  ((x.targets&&x.targets.length)?'<ul class="glist">'+x.targets.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
+  ((x.targets&&x.targets.length)?'<ul class="glist" dir="rtl">'+x.targets.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
  h+='<div class="scard"><div class="scard-h"><b>الأخطاء الشائعة \\ Common pitfalls</b></div>'+
-  ((x.pitfalls&&x.pitfalls.length)?'<ul class="glist">'+x.pitfalls.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
- h+='<div class="scard"><div class="scard-h"><b>المصدر \\ Source</b></div><div class="inbox" style="margin:0">'+
-  esc((x.src&&x.src.name)||'—')+((x.src&&x.src.url)?' · <a href="'+esc(x.src.url)+'" target="_blank" rel="noopener" style="color:#9fd8ff">'+esc(x.src.url)+'</a>':'')+'</div></div>';
+  ((x.pitfalls&&x.pitfalls.length)?'<ul class="glist" dir="rtl">'+x.pitfalls.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
+ const srcAll=[];
+ if(x.source&&x.source.name) srcAll.push(x.source);
+ (x.sources||[]).forEach(function(s){ if(s&&s.url&&!srcAll.some(function(z){return z.url===s.url;})) srcAll.push(s); });
+ const isEgSrc=function(s){ return /^(EHC|EDA|Egyptian)/i.test(String(s.name||''))||/مصري/.test(String(s.name||'')); };
+ srcAll.sort(function(a,b){ return (isEgSrc(b)?1:0)-(isEgSrc(a)?1:0); });
+ h+='<div class="scard"><div class="scard-h"><b>المصادر \\ Sources</b><span class="num">'+srcAll.length+'</span></div>'+
+  (srcAll.length?srcAll.map(function(s){
+   return '<a class="citem" href="'+esc(s.url)+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(s.name)+'</b>'+(isEgSrc(s)?'<span class="src2" style="color:#12a07f">مصري</span>':'')+'</div><div class="ar">↗</div></a>';
+  }).join(''):'<div class="empty">—</div>')+'</div>';
  h+='<p class="ref">مراجعة سريعة، مش بديل عن سياسة الوحدة \\ A quick reference, not a replacement for unit policy.</p>';
  h+='<button class="btn green" data-act="openguidefile" style="margin:calc(6px * var(--sc)) 0 calc(20px * var(--sc))">افتح في ملف العيان \\ Open in patient file</button>';
  return h;
@@ -2456,6 +2502,7 @@ document.addEventListener('click', function(e){
  if(act==='importjson'){ importJSON(); return; }
  if(act==='resetdemo'){ if(confirm('Reset to demo data? Your edits will be lost.')){ DB=seed(); persist(); closeModal(); render(); toast('Demo data restored'); } return; }
  if(act==='archive'){ openArchive(); return; }
+ if(act==='gcat'){ gSetCat(ds.c||'all'); return; }
  if(act==='restore'){ restorePatient(ds.enc); return; }
  if(act==='closemodal'){ closeModal(); return; }
 });
@@ -2787,7 +2834,7 @@ function openOutForm(p,kind){
 function doOut(p,kind){
  const d=($('#out-date')||{}).value||todayISO(), t=($('#out-time')||{}).value||nowTime(), r=($('#out-reason')||{}).value||'';
  const bed=DB.beds.find(function(b){return b.pid===p.enc;});
- if(bed) bed.pid=null;
+ if(bed){ p.outBed=bed.no; p.outBedId=bed.id; bed.pid=null; }
  p.status=(kind==='death')?'died':kind;
  p.outAt=d; p.outTime=t; p.outReason=r; p.outType=kind;
  if(DB.archive.indexOf(p.enc)<0) DB.archive.unshift(p.enc);
@@ -2846,22 +2893,96 @@ function delBed(){
  DB.beds=DB.beds.filter(function(b){return b.id!==last.id;});
  persist(); closeModal(); render(); toast('Bed removed');
 }
-function openArchive(){
- let h='<h3>Archived patients</h3>';
- if(!DB.archive.length) h+='<div class="empty">Nothing archived</div>';
- DB.archive.forEach(function(enc){
-  const p=DB.patients[enc]; if(!p) return;
-  h+='<div class="scard" style="margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>'+esc(p.name)+'</b><div style="font-size:11px;color:var(--dim)">'+esc(p.enc)+' · '+esc(p.outType||'')+' '+fmtDate(p.outAt)+(p.outTime?' '+esc(p.outTime):'')+(p.outReason?' · '+esc(p.outReason):'')+'</div></div><button class="mini" style="color:var(--gold)" data-act="restore" data-enc="'+esc(enc)+'">Restore</button></div></div>';
+function openArchive(){ closeModal(); go('#/archive'); }
+function outLabel(k){ return k==='death'?'وفاة \\ Died':(k==='transfer'?'تحويل \\ Transfer':(k==='discharge'?'خروج \\ Discharge':(k||'—'))); }
+function archList(){
+ return (DB.archive||[]).map(function(enc){ return {enc:enc,p:DB.patients[enc]}; }).filter(function(x){return x.p;})
+  .sort(function(a,b){ return String((b.p.outAt||'')+(b.p.outTime||'')).localeCompare(String((a.p.outAt||'')+(a.p.outTime||''))); });
+}
+function archDx(p){ return (p.pres&&p.pres.dx)?p.pres.dx:(p.basic||''); }
+function archiveView(){
+ const rows=archList();
+ let h='<a class="backlink" href="#/">← Patients</a>';
+ h+=hdr('الأرشيف \\ Archive',rows.length+' عيان مؤرشف · البيانات محفوظة على الجهاز','');
+ h+='<div class="search"><input id="aq" placeholder="ابحث بالاسم أو رقم السرير أو التاريخ \\ Search name, bed or date" oninput="archFilter(this.value)"></div>';
+ if(!rows.length){
+  h+='<div class="empty">مفيش عيان مؤرشف لسه \\ Nothing archived yet</div>';
+  h+='<p class="ref">العيان بيتأرشف من ملفه (زرار أرشفة) عند الخروج أو التحويل أو الوفاة، والسرير بيفضى. الأرشيف بيتمسحش لوحده.</p>';
+  return h;
+ }
+ h+='<div id="alist">'+rows.map(function(r){
+  const p=r.p, dx=archDx(p);
+  return '<a class="citem aitem" href="#/arch/'+esc(p.enc)+'" data-search="'+esc([p.name,p.enc,p.outBed,p.adm,p.outAt,p.outTime,p.outType,dx].join(' ').toLowerCase())+'">'+
+   '<div class="t"><b>'+esc(p.name||'Unnamed')+'</b>'+
+   '<span>سرير '+esc(p.outBed||'—')+' · '+esc(p.enc)+' · '+esc(outLabel(p.outType))+'</span>'+
+   '<span class="src2">دخول '+esc(fmtDate(p.adm))+' → خروج '+esc(fmtDate(p.outAt))+(p.outTime?' '+esc(p.outTime):'')+(dx?' · '+esc(dx):'')+'</span></div>'+
+   '<div class="ar">→</div></a>';
+ }).join('')+'</div>';
+ h+='<p class="ref">'+rows.length+' عيان في الأرشيف · كلهم محفوظين على الجهاز ومش بيتمسحوا. افتح أي واحد للقراءة أو رجّعه للجريد.</p>';
+ return h;
+}
+function archFilter(q){
+ q=(q||'').trim().toLowerCase();
+ document.querySelectorAll('.aitem').forEach(function(el){
+  const s=el.getAttribute('data-search')||'';
+  el.style.display=(!q||s.indexOf(q)>=0)?'':'none';
  });
- h+='<button class="btn ghost" data-act="closemodal">Close</button>';
- openModal(h);
+}
+function roRow(k,v){ return '<div class="rrow"><span class="k">'+esc(k)+'</span><span class="v">'+esc(v||'—')+'</span></div>'; }
+function archivedView(enc){
+ const p=DB.patients[enc];
+ let h='<a class="backlink" href="#/archive">← الأرشيف \\ Archive</a>';
+ if(!p) return h+hdr('Not found','','');
+ h+=hdr(p.name||'Unnamed',(p.enc||'')+' · '+outLabel(p.outType)+' · '+fmtDate(p.outAt)+(p.outTime?' '+p.outTime:''),'');
+ h+='<div class="chips" style="margin-bottom:9px">'+
+   '<span class="chip">سرير '+esc(p.outBed||'—')+'</span>'+
+   '<span class="chip">دخول '+esc(fmtDate(p.adm))+'</span>'+
+   '<span class="chip">خروج '+esc(fmtDate(p.outAt))+'</span>'+
+   '<span class="chip">'+(p.age?esc(p.age)+' y':'—')+' · '+esc(p.sex||'')+'</span>'+
+   (p.grp?'<span class="chip">مجموعة '+esc(p.grp)+'</span>':'')+
+   '<span class="chip" style="border-color:#7d5a2a;color:#f6d3a3">قراءة فقط \\ Read-only</span></div>';
+ h+='<button class="btn green" data-act="restore" data-enc="'+esc(p.enc)+'" style="margin-bottom:10px">رجّع للجريد \\ Restore to grid</button>';
+ h+='<div class="scard"><div class="scard-h"><b>التشخيص \\ Diagnosis</b></div><div class="inbox" style="margin:0">'+esc(archDx(p)||'—')+'</div>'+
+  (p.outReason?'<div class="inbox" style="margin:6px 0 0;font-size:12px;color:var(--dim)">سبب الخروج \\ Exit note: '+esc(p.outReason)+'</div>':'')+'</div>';
+ const v=p.vitals||{};
+ h+='<div class="scard"><div class="scard-h"><b>آخر علامات حيوية \\ Last vitals</b></div>'+
+  roRow('BP',(v.sbp||'—')+'/'+(v.dbp||'—')+' (MAP '+mapOf(p)+')')+roRow('HR',v.hr)+roRow('SpO2',v.spo2?(v.spo2+'%'):'')+roRow('Temp',v.temp)+roRow('GCS',v.gcs)+
+  (p.vent&&p.vent.fio2?roRow('Vent','FiO2 '+p.vent.fio2+'% · PEEP '+p.vent.peep):'')+'</div>';
+ const labs=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
+ const first=labs[0], last=labs[labs.length-1];
+ const labVals=function(s){
+  if(!s) return '—';
+  const out=[];
+  LAB_PANEL.forEach(function(g){ g.items.forEach(function(it){ const val=s.vals? s.vals[it[0]]:''; if(val===undefined||val===null||String(val).trim()==='') return; out.push(it[1]+' '+val); }); });
+  return out.join(' · ')||'—';
+ };
+ h+='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+labs.length+' sets</span></div>'+
+  roRow('دخول '+fmtDate(first?first.date:''),labVals(first))+
+  (labs.length>1?roRow('آخر '+fmtDate(last.date),labVals(last)):'')+'</div>';
+ const chron=(p.history&&p.history.chronic||[]).map(function(c){return c.name+(c.tx?' ('+c.tx+')':'');}).join(' · ');
+ h+='<div class="scard"><div class="scard-h"><b>التاريخ \\ History</b></div>'+roRow('Chronic',chron||'—')+'</div>';
+ const meds=(p.meds||[]).filter(function(m){return m.name;});
+ h+='<div class="scard"><div class="scard-h"><b>الأدوية \\ Drugs</b>'+(meds.length?'<span class="num">'+meds.length+'</span>':'')+'</div>'+
+  (meds.length?meds.map(function(m){ return roRow(m.name,[m.dose,m.status==='stopped'?'متوقف \\ stopped':'شغال \\ active'].filter(Boolean).join(' · ')); }).join(''):'<div class="empty">—</div>')+'</div>';
+ const rads=(p.rad||[]).filter(function(r){return r.text;});
+ h+='<div class="scard"><div class="scard-h"><b>الأشعة \\ Imaging</b></div>'+(rads.length?rads.map(function(r){return roRow(r.name+(r.date?' '+fmtDate(r.date):''),r.text);}).join(''):'<div class="empty">—</div>')+'</div>';
+ const evs=(p.events||[]).slice().sort(function(a,b){return ((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||''));});
+ h+='<div class="scard"><div class="scard-h"><b>الأحداث \\ Events</b>'+(evs.length?'<span class="num">'+evs.length+'</span>':'')+'</div>'+
+  (evs.length?evs.map(function(e){return roRow(fmtDate(e.date)+' '+e.time,e.text);}).join(''):'<div class="empty">—</div>')+'</div>';
+ const cons=(p.consults||[]);
+ h+='<div class="scard"><div class="scard-h"><b>الاستشارات \\ Consults</b></div>'+(cons.length?cons.map(function(c){return roRow(c.spec||c.specialty||'—',[c.from,c.status,c.reason,c.reply].filter(Boolean).join(' · '));}).join(''):'<div class="empty">—</div>')+'</div>';
+ const lp=latestPlan(p);
+ h+='<div class="scard"><div class="scard-h"><b>الخطة \\ Plan</b></div><div class="inbox" style="margin:0;white-space:pre-wrap">'+esc(lp?lp.text:'—')+'</div></div>';
+ h+='<button class="btn green" data-act="restore" data-enc="'+esc(p.enc)+'" style="margin:calc(6px * var(--sc)) 0 calc(20px * var(--sc))">رجّع للجريد \\ Restore to grid</button>';
+ return h;
 }
 function restorePatient(enc){
  const p=DB.patients[enc]; if(!p) return;
  const bed=DB.beds.filter(function(b){return !b.pid;}).sort(function(a,b){return +a.no-+b.no;})[0];
  if(!bed){ toast('No empty bed'); return; }
- bed.pid=enc; p.status='active'; p.outAt=''; p.outType='';
- DB.archive=DB.archive.filter(function(x){return x!==enc;});
+ bed.pid=enc; p.status='active'; p.outAt=''; p.outType=''; p.outTime=''; p.outReason='';
+ p.outBed=''; p.outBedId='';
+ DB.archive=(DB.archive||[]).filter(function(x){return x!==enc;});
  persist(); closeModal(); go('#/bed/'+bed.id); toast('Restored to bed '+bed.no);
 }
 function downloadBlob(name, blob){

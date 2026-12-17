@@ -351,6 +351,12 @@ const CSS=`
 .abx-calc.mut{color:#f6b17a;border-color:#7d5a2a;background:#1d2410}
 .abx-calc .cf{display:block;color:#7e93a8;font-size:11px;margin-top:3px}
 .abx-calc .cf-eda{color:#c8a86a;border-top:1px dashed #3a4a5c;padding-top:4px;margin-top:5px}
+.abx-chip.eg{background:#0f3a32;border-color:#12a07f;color:#a9f0dc}
+.abx-chip.glob{background:#1b2a3a;border-color:#33506b;color:#a9c3d8}
+.abx-chip.restrict{background:#3a1414;border-color:#7d2a2a;color:#f3a19b}
+.abx-chip.sm{font-size:10px;padding:1px 6px;margin-top:3px;display:inline-block}
+.abx-calc .cf.need,.need{color:#f6b17a}
+.abx-policywarn{margin:0 0 9px;padding:8px 11px;border-radius:9px;background:#2a1d10;border:1px solid #7d5a2a;color:#f6d3a3;font-size:11.5px;line-height:1.6;text-align:right}
 .abx-egy-h{font-size:11.5px;color:#7e93a8;letter-spacing:.4px;text-transform:uppercase;margin:2px 0 8px}
 .abx-row.avoid .v{color:#f3a19b}
 
@@ -481,7 +487,7 @@ function abxCalc(x){
   else if(dz0.mg!==null) ln+='<b>'+dz0.mg+' mg</b>';
   else ln+='<b>'+esc(x.n)+'</b>';
   if(dz0.iv) ln+=' · <b>'+esc(dz0.iv)+'</b>';
-  return '<div class="abx-calc">'+ln+'<span class="cf">'+esc(x.n)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة.</span><span class="cf cf-eda">الجرعة مبنية على بروتوكول التاب الحالي — هتتحدث لجدول هيئة الدواء المصرية لما ينزل.</span></div>';
+  return '<div class="abx-calc">'+ln+'<span class="cf">'+esc(x.n)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة.</span></div>';
  }
  const dz=abxDose(b.text,c.weight);
  let line='CrCl <b>'+c.crcl+'</b> · band '+(b.lo+'-'+b.hi)+' → ';
@@ -493,33 +499,128 @@ function abxCalc(x){
   line+='<b>'+esc(b.text)+'</b>';
  }
  if(dz.iv && !new RegExp(dz.iv.replace(/[^0-9h]/g,''),'i').test(String(b.text).replace(/\s+/g,''))) line+=' · <b>'+esc(dz.iv)+'</b>';
- return '<div class="abx-calc">'+line+'<span class="cf">'+esc(b.text)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة قبل ما تكتبها.</span><span class="cf cf-eda">الجرعة مبنية على بروتوكول التاب الحالي — هتتحدث لجدول هيئة الدواء المصرية لما ينزل.</span></div>';
+ return '<div class="abx-calc">'+line+'<span class="cf">'+esc(b.text)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة قبل ما تكتبها.</span></div>';
 }
 /* ---------- Egyptian policy (content comes from egypt.js only) ---------- */
-function egyData(){ const e=window.EGY_POLICY||{}; return {e:e, list:(e.infections||[])}; }
-function cardEgy(x){
- const e=x||{};
- const rows=(arr)=> (arr||[]).map(function(d){
-  return '<div class="abx-row"><div class="k">'+esc(d.d)+'</div><div class="v">'+esc(d.dose||'')+(d.adj?' · <b>'+esc(d.adj)+'</b>':'')+(d.note?'<br>'+esc(d.note):'')+'</div></div>';
- }).join('');
- return '<div class="abx-card" data-id="'+esc(e.id||'')+'">'+
-  '<button class="abx-hd"><span class="t">'+esc(e.infection||'')+(e.infection_ar?' · '+esc(e.infection_ar):'')+'</span><span class="chev">▾</span></button>'+
-  '<div class="abx-chips">'+(e.setting?'<span class="abx-chip grp">'+esc(e.setting)+'</span>':'')+(e.duration?'<span class="abx-chip dose">'+esc(e.duration)+'</span>':'')+'</div>'+
+function egyRaw(){ return (window.EGY_POLICY||{}); }
+function egyInfections(){ return (egyRaw().infections||[]); }
+function egyDrugs(){ return (egyRaw().drugs||[]); }
+function egySources(){ return (egyRaw().sources||[]); }
+function egySrc(id){ return egySources().filter(function(s){return s.id===id;})[0]||null; }
+function egyIsRestricted(name){
+ const list=((egyRaw().restricted_list||{}).preauthorization||[]);
+ const nm=String(name||'').toLowerCase();
+ if(list.some(function(n){ var t=(typeof n==='string')?n:(n&&(n.drug||n.name))||''; return String(t).toLowerCase()===nm; })) return true;
+ const d=egyDrugs().filter(function(x){return String(x.name||'').toLowerCase()===nm;})[0];
+ return !!(d&&d.restricted);
+}
+function egyIsEgyptian(ids){
+ const srcs=egySources();
+ return (ids||[]).some(function(id){ const s=srcs.filter(function(z){return z.id===id;})[0]; return s&&/Egyptian|EDA|EHC/i.test(String(s.org||'')); });
+}
+function bandPick(bands,crcl){
+ if(crcl===null||crcl===undefined||!bands||!bands.length) return null;
+ for(var i=0;i<bands.length;i++){
+  var raw=String(bands[i].crcl||'').replace(/[–—]/g,'-').trim();
+  var m=raw.match(/^(\d+(?:\.\d+)?)\s*-\s*<?\s*(\d+(?:\.\d+)?)$/);
+  if(m){ if(crcl>=+m[1]&&crcl<=+m[2]) return bands[i]; continue; }
+  var gt=raw.match(/^(>=|>|≥)\s*(\d+(?:\.\d+)?)$/); if(gt){ if(crcl>=+gt[2]) return bands[i]; continue; }
+  var lt=raw.match(/^(<=|<|≤)\s*(\d+(?:\.\d+)?)$/); if(lt){ if(crcl<=+lt[2]) return bands[i]; continue; }
+ }
+ return null;
+}
+function egyWeightDose(x,weight){
+ const wb=x.weight_based||null;
+ if(!wb||!weight) return null;
+ if(wb.mg_per_kg){
+  var lo=+wb.mg_per_kg[0], hi=+(wb.mg_per_kg[1]!==undefined?wb.mg_per_kg[1]:wb.mg_per_kg[0]);
+  var a=Math.round(lo*weight), b=Math.round(hi*weight), cap=wb.max_mg_per_dose||null;
+  if(cap){ a=Math.min(a,cap); b=Math.min(b,cap); }
+  return {perKg:(lo===hi?String(lo):lo+'–'+hi), mg:(a===b? a+' mg' : a+'–'+b+' mg'), cap:cap};
+ }
+ if(wb.mg_per_kg_maintenance){
+  var mm=Math.round(+wb.mg_per_kg_maintenance*weight);
+  var ld=wb.mg_per_kg_loading?Math.round(+wb.mg_per_kg_loading*weight):null;
+  return {perKg:String(wb.mg_per_kg_maintenance), mg:mm+' mg', load:ld?(ld+' mg'):'', cap:wb.max_daily_mg||null, perDay:true};
+ }
+ return null;
+}
+function egyCalcBlock(x){
+ const c=abxNums();
+ const bands=x.renal||[];
+ let h='<div class="abx-calc">';
+ if(!c.p){ h+='افتح ملف عيان عشان الجرعة تتحسب من وزنه وكليته.'; return h+'</div>'; }
+ if(c.weight===null&&c.crcl===null){ h+='أدخل الوزن والكرياتينين في ملف العيان — من غيرهم مش هحسب جرعة.'; return h+'</div>'; }
+ const band=bandPick(bands,c.crcl);
+ let ln='CrCl <b>'+(c.crcl===null?'—':c.crcl)+'</b>';
+ if(band){ ln+=' · band <b>'+esc(band.crcl)+'</b> → '+esc(band.dose); }
+ else if(c.crcl!==null){ ln+=' · مفيش شريحة مطابقة في الجدول — راجع الجدول كامل تحت'; }
+ h+=ln;
+ const wd=egyWeightDose(x,c.weight);
+ if(wd){ h+='<span class="cf">بالوزن '+esc(c.weight)+' kg: <b>'+esc(wd.perKg)+' mg/kg</b> = <b>'+esc(wd.mg)+'</b>'+(wd.load?' · تحميل '+esc(wd.load):'')+(wd.cap?' · أقصى '+esc(String(wd.cap))+' mg'+(wd.perDay?'/يوم':'/جرعة'):'')+'</span>'; }
+ if(band&&!/\d/.test(String(band.dose||''))){ h+='<span class="cf need">محتاج تأكيد — الشريحة دي مش فيها جرعة رقمية في المصدر</span>'; }
+ h+='<span class="cf">من الفورمولاري المصري (EDA) — اقتراح للمراجعة، مش وصفة. راجع بروتوكول الوحدة.</span>';
+ return h+'</div>';
+}
+function cardRenEgy(x){
+ const chips=[];
+ if(x.aware) chips.push('<span class="abx-chip grp">AWaRe: '+esc(x.aware)+'</span>');
+ if(egyIsRestricted(x.name)) chips.push('<span class="abx-chip restrict">مقيّد – موافقة مسبقة</span>');
+ const src=egySrc(x.source);
+ return '<div class="abx-card" data-id="'+esc(x.name)+'">'+
+  '<button class="abx-hd"><span class="t">'+esc(x.name)+'</span><span class="chev">▾</span></button>'+
+  (chips.length?'<div class="abx-chips">'+chips.join('')+'</div>':'')+
   '<div class="abx-body">'+
-   '<div class="abx-sec">الاختيار الأول \\ First choice</div>'+rows(e.first)+
-   '<div class="abx-sec">البديل \\ Alternative</div>'+rows(e.alt)+
-   ((e.avoid&&e.avoid.length)?'<div class="abx-sec">ممنوع / مقيّد \\ Avoid / restricted</div><ul class="abx-ul">'+e.avoid.map(function(a){return '<li>'+esc(a)+'</li>';}).join('')+'</ul>':'')+
-   '<div class="abx-src">'+esc(e.src||'')+'</div>'+
+   '<div class="abx-sec">الجرعة للبالغين \\ Adult dose</div><div class="abx-row"><div class="v">'+esc(x.adult_dose||'—')+'</div></div>'+
+   egyCalcBlock(x)+
+   '<div class="abx-sec">شرائح CrCl (mL/min) — EDA</div>'+
+   (x.renal||[]).map(function(r){ return '<div class="abx-row"><div class="k">'+esc(r.crcl)+'</div><div class="v">'+esc(r.dose)+'</div></div>'; }).join('')+
+   (x.target?'<div class="abx-sec">الهدف العلاجي \\ Target</div><div class="abx-row"><div class="v">'+esc(x.target)+'</div></div>':'')+
+   (src?'<div class="abx-src">'+esc(src.org)+' · '+esc(src.title)+' ('+esc(src.year)+')'+(src.url?' · <a href="'+esc(src.url)+'" target="_blank" rel="noopener" style="color:#9fd8ff">المصدر</a>':'')+'</div>':'')+
   '</div></div>';
 }
-const VIEWS={empiric:cardEmp,targeted:cardTgt,renal:cardRen};
-const DATA={empiric:()=>EMPIRIC,targeted:()=>TARGETED,renal:()=>RENAL};
+function cardEgy(x){
+ const eg=egyIsEgyptian(x.sources);
+ const badge=eg?'<span class="abx-chip eg">مصري</span>':'<span class="abx-chip glob">مرجع عالمي</span>';
+ const row=function(d){
+  const rest=egyIsRestricted(d.drug);
+  const num=/\d/.test(String(d.dose||''));
+  return '<div class="abx-row"><div class="k">'+esc(d.drug)+(rest?'<br><span class="abx-chip restrict sm">مقيّد – موافقة مسبقة</span>':'')+'</div><div class="v">'+
+   (num?esc(d.dose):'<span class="need">محتاج تأكيد</span>')+
+   (d.freq?' · '+esc(d.freq):'')+(d.duration?' · '+esc(d.duration):'')+
+   (d.note_ar?'<br><span style="font-size:11px;color:#7e93a8">'+esc(d.note_ar)+'</span>':'')+'</div></div>';
+ };
+ const srcLinks=(x.sources||[]).map(function(id){ const s=egySrc(id); if(!s) return ''; return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener" style="color:#9fd8ff">'+esc(s.org)+' '+esc(s.year)+'</a>'; }).filter(Boolean).join(' · ');
+ return '<div class="abx-card" data-id="'+esc(x.id)+'">'+
+  '<button class="abx-hd"><span class="t">'+esc(x.infection_en)+'</span><span class="chev">▾</span></button>'+
+  '<div class="abx-chips">'+badge+(x.setting?'<span class="abx-chip grp">'+esc(x.setting)+'</span>':'')+'</div>'+
+  '<div class="abx-body">'+
+   '<div class="abx-egy-h" dir="rtl">'+esc(x.infection_ar||'')+'</div>'+
+   '<div class="abx-sec">الخط الأول \\ First line</div>'+(x.first_line||[]).map(row).join('')+
+   '<div class="abx-sec">البديل \\ Alternative</div>'+((x.alternative&&x.alternative.length)?x.alternative.map(row).join(''):'<div class="abx-row"><div class="v">—</div></div>')+
+   ((x.restricted&&x.restricted.length)?'<div class="abx-sec">مقيّد – موافقة مسبقة \\ Restricted</div><div class="abx-chips">'+x.restricted.map(function(n){return '<span class="abx-chip restrict">'+esc(n)+'</span>';}).join('')+'</div>':'')+
+   (x.notes_ar?'<div class="abx-sec">ملاحظات \\ Notes</div><div class="abx-row"><div class="v" dir="rtl" style="text-align:right">'+esc(x.notes_ar)+'</div></div>':'')+
+   (srcLinks?'<div class="abx-src">'+srcLinks+'</div>':'')+
+  '</div></div>';
+}
+function cardEgyOpen(){
+ const items=(window.EGY_POLICY||{}).open_items||[];
+ if(!items.length) return '';
+ return '<div class="abx-card" data-id="__open"><button class="abx-hd"><span class="t">بنود مفتوحة — محتاجة تأكيد \\ Open items</span><span class="chev">▾</span></button>'+
+  '<div class="abx-body">'+items.map(function(o){
+   return '<div class="abx-row"><div class="k">'+esc(o.item)+'</div><div class="v"><span class="need">محتاج تأكيد</span><br><span style="font-size:11px;color:#7e93a8">'+esc(o.status||'')+(o.needs?' · '+esc(o.needs):'')+'</span></div></div>';
+  }).join('')+'</div></div>';
+}
+function renalList(){ return egyDrugs(); }
+const VIEWS={empiric:cardEmp,targeted:cardTgt,renal:cardRenEgy};
+const DATA={empiric:()=>EMPIRIC,targeted:()=>TARGETED,renal:()=>renalList()};
 
 window.ABXTab={mount(root,opts){
  opts=opts||{};let view=opts.initial||'empiric',q='';
  root.innerHTML=`<style>${CSS}</style>
   <div class="abx-wrap">
    <div class="abx-banner"><div><b>This app cannot know your ICU antibiogram.</b>Empiric choices below are guideline defaults, adjust them to your unit's local resistance, then de-escalate on culture.</div></div>
+   <div class="abx-policywarn" dir="rtl">مرجع للسياسة والمراجعة، مش وصفة. القرار النهائي للطبيب مع الأنتيبيوجرام.</div>
    <div class="abx-seg">
      <button data-v="empiric">Empiric</button><button data-v="targeted">Targeted</button><button data-v="renal">Renal dosing</button><button data-v="egypt">السياسات المصرية \\ Egyptian policy</button>
    </div>
@@ -533,14 +634,13 @@ window.ABXTab={mount(root,opts){
   seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   const pt=root.querySelector('#abxpt'); if(pt) pt.outerHTML=abxStrip();
   if(view==='egypt'){
-   const d=egyData();
+   const all=egyInfections();
    const needle0=q.trim().toLowerCase();
-   const all=d.list;
    const items=!needle0?all:all.filter(x=>JSON.stringify(x).toLowerCase().includes(needle0));
    if(!all.length){
-    list.innerHTML='<div class="abx-empty"><b>السياسات المصرية \\ Egyptian policy</b><br><br>المحتوى لسه بيتبني من المصادر الرسمية وهيوصل كملف بيانات واحد — مش هيتم تأليف أي جرعة هنا.<br><br>كل عدوى هتظهر بالحقول دي: الاختيار الأول · البديل · الجرعة المعدّلة للوزن والكلى · الممنوع/المقيّد · مدة العلاج · المصدر.<br><span style="opacity:.7">ملف البيانات: egypt.js · الإصدار: '+(d.e.version||'—')+'</span></div>';
+    list.innerHTML='<div class="abx-empty"><b>السياسات المصرية \\ Egyptian policy</b><br><br>ملف المحتوى مش محمّل (egypt.js).</div>';
    } else {
-    list.innerHTML=items.length?items.map(cardEgy).join(''):'<div class="abx-empty">Nothing matches that search.</div>';
+    list.innerHTML=(items.length?items.map(cardEgy).join(''):'<div class="abx-empty">Nothing matches that search.</div>')+cardEgyOpen();
     const first=list.querySelector('.abx-card');if(first)first.classList.add('open');
    }
    return;
@@ -550,16 +650,7 @@ window.ABXTab={mount(root,opts){
   const items=!needle?all:all.filter(x=>JSON.stringify(x).toLowerCase().includes(needle));
   list.innerHTML=items.length?items.map(VIEWS[view]).join(''):'<div class="abx-empty">Nothing matches that search.</div>';
   const first=list.querySelector('.abx-card');if(first)first.classList.add('open');
-  if(view==='renal'){
-   list.querySelectorAll('.abx-card').forEach(function(card){
-    const id=card.getAttribute('data-id');
-    const x=(RENAL||[]).filter(function(z){return z.d===card.querySelector('.t').textContent;})[0];
-    if(!x) return;
-    const body=card.querySelector('.abx-body'); if(!body) return;
-    const box=document.createElement('div'); box.innerHTML=abxCalc(x);
-    body.insertBefore(box.firstChild, body.children[1]||null);
-   });
-  }
+
  }
  seg.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;paint()});
  search.addEventListener('input',e=>{q=e.target.value;paint()});
