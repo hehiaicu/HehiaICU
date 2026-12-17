@@ -1003,7 +1003,7 @@ function vasoBlock(p){
 }
 function bedCard(bed){
  const p=pOfBed(bed);
- if(!p) return '<div class="bed empty" data-act="newpt" data-bed="'+bed.id+'"><div class="btop"><div class="bname">Bed '+esc(bed.no)+' — empty</div><button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div><div class="bmeta">Tap to admit a patient</div>'+placeChip(bed)+'</div>';
+ if(!p) return '<div class="bed empty" data-act="newpt" data-bed="'+bed.id+'"><div class="btop"><div class="bname">Bed '+esc(bed.no)+' — empty</div><button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div><div class="bmeta">Tap to admit a patient</div></div>';
  const v=p.vitals||{}, lp=latestPlan(p);
  return '<div class="bed" data-act="open" data-bed="'+bed.id+'">'+
  '<div class="btop"><div class="bname">'+esc(p.name||'Unnamed')+'</div><button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div>'+
@@ -1036,7 +1036,7 @@ function careView(){
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
   '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
  h+=DEMO;
- const grps=['A','B','C'];
+ const grps=[];
  beds.forEach(function(b){ const p=pOfBed(b); const g=String((p&&p.grp)||b.grp||'').trim(); if(g&&grps.indexOf(g)<0) grps.push(g); });
  const F=UI.bedFilter||{};
  if(grps.length){
