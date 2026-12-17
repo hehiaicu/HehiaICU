@@ -139,7 +139,7 @@ h1,h2,h3,b{font-weight:600}
 .lgarrow{display:inline-block;width:11px;font-size:9px;opacity:.85}
 .lgcount{background:rgba(18,160,127,.18);border-radius:5px;padding:0 4px;font-size:8.5px;margin-left:4px}
 .labgrid .lgrprow .lgrpl{position:sticky;left:0;text-align:left;white-space:nowrap;background:var(--card2);color:#5fe0bd;font-size:9px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:4px 5px}
-.lcell{width:56px;background:#0f2437;border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:13px;text-align:center;padding:4px 1px;outline:none;color-scheme:dark}
+.lcell{width:52px;background:#0f2437;border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:13px;text-align:center;padding:4px 1px;outline:none;color-scheme:dark}
 .lcell.crit{border-color:var(--red);color:#ff9d9d;background:rgba(224,85,85,.12)}
 .trend-up{color:#f6b17a;font-weight:700}
 .trend-down{color:#5fe0bd;font-weight:700}
@@ -695,7 +695,7 @@ function sectionBody(p,sec,bed){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
   if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ New lab set</button></div>'; }
-  const gridW=38+sets.length*60+44;
+  const gridW=38+sets.length*56+44;
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
   const dcount={}; sets.forEach(function(s){ dcount[s.date]=(dcount[s.date]||0)+1; });
   sets.forEach(function(s,i){
