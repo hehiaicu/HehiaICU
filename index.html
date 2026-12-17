@@ -1480,7 +1480,7 @@ function culturesCard(p){
   h+='<div class="crow" style="background:var(--card2);border-radius:11px;padding:8px;margin-bottom:7px">'+
    '<div class="row2" style="gap:6px"><input class="in" style="flex:1;min-width:0" data-f="culture.specimen" data-cid="'+c.id+'" value="'+esc(c.specimen)+'" placeholder="Specimen e.g. Sputum">'+
    '<button class="mini" data-act="delculture" data-cid="'+c.id+'">✕</button></div>'+
-   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="flex:1;min-width:0;width:auto" data-f="culture.date" data-cid="'+c.id+'" value="'+esc(c.date)+'">'+
+   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="width:110px;flex:none" data-f="culture.date" data-cid="'+c.id+'" value="'+esc(c.date)+'">'+
    '<input class="in" style="flex:1.2;min-width:0" data-f="culture.result" data-cid="'+c.id+'" value="'+esc(c.result)+'" placeholder="Result (empty = pending)"></div></div>';
  });
  h+='<button class="addbtn" data-act="addculture">+ مزرعة \\ Culture</button></div>';
@@ -1493,7 +1493,7 @@ function devicesCard(p){
   h+='<div style="background:var(--card2);border-radius:11px;padding:8px;margin-bottom:7px">'+
    '<div class="row2" style="gap:6px"><input class="in" style="flex:1;min-width:0" data-f="device.name" data-did="'+d.id+'" value="'+esc(d.name)+'" placeholder="CVC right IJ">'+
    '<button class="mini" data-act="deldevice" data-did="'+d.id+'">✕</button></div>'+
-   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="flex:1;min-width:0;width:auto" data-f="device.date" data-did="'+d.id+'" value="'+esc(d.date)+'">'+
+   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="width:110px;flex:none" data-f="device.date" data-did="'+d.id+'" value="'+esc(d.date)+'">'+
    '<span class="chip" style="flex:none">'+(dn?('d'+dn):'—')+'</span></div></div>';
  });
  h+='<button class="addbtn" data-act="adddevice">+ خط / جهاز \\ Device</button></div>';
