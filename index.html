@@ -1537,6 +1537,7 @@ function sectionBody(p,sec,bed){
    '<span class="lbl">Complaint</span><textarea class="ta" data-f="complaint" placeholder="Presenting complaint…">'+esc(p.pres.complaint)+'</textarea>'+
    '<span class="lbl">Provisional diagnosis</span><input class="in" data-f="dx" value="'+esc(p.pres.dx)+'" placeholder="Provisional diagnosis">'+
    '<span class="lbl">مصدر الدخول \\ Came from</span><input class="in" data-f="source" value="'+esc(p.source||'')+'" placeholder="ER · post-op · transferred from…">'+
+   '<span class="lbl">تاريخ الدخول \\ Admitted</span><input type="date" class="rd" style="width:100%" data-f="adm" value="'+esc(p.adm||'')+'">'+
    '<span class="lbl">حالة العيان \\ Patient status</span><select class="in" data-f="course">'+
     '<option value=""'+((p.course||'')===''?' selected':'')+'>— not set —</option>'+
     Object.keys(COURSE).map(function(k){return '<option value="'+k+'"'+((p.course||'')===k?' selected':'')+'>'+COURSE[k]+'</option>';}).join('')+
@@ -2004,6 +2005,7 @@ function reportModel(p,bedNo){
    dir=d>0?'up':'down';
    delta=(d>0?'↑ ':'↓ ')+Math.abs(d);
   } else if(av&&bv) { delta='='; dir='same'; }
+  else if(!av&&bv) { delta='new'; dir='new'; }
   labRows.push({name:nm,adm:av,latest:bv,delta:delta,dir:dir,critA:!!av&&isCrit(it[0],av),critL:!!bv&&isCrit(it[0],bv)});
  });});
  const TRK=[['creat','Cr'],['hb','Hb'],['plt','Plt'],['crp','CRP']];
@@ -2764,6 +2766,13 @@ function openModal(html){ $('#modal').innerHTML='<div class="modal"><div class="
 function closeModal(){ $('#modal').innerHTML=''; }
 function setPath(o,path,val){ const parts=path.split('.'); let t=o; for(let i=0;i<parts.length-1;i++){ t[parts[i]]=t[parts[i]]||{}; t=t[parts[i]]; } t[parts[parts.length-1]]=val; }
 
+function plainF(p,f,v){
+ if(f.indexOf('.')>=0) return false;
+ if(f==='name'||f==='age'||f==='sex'){ p[f]=v; return true; }
+ if(f==='complaint'||f==='dx'){ p.pres=p.pres||{}; p.pres[f]=v; return true; }
+ if(f==='source'||f==='course'||f==='adm'){ p[f]=v; return true; }
+ return false;
+}
 document.addEventListener('click', function(e){
  const bg=e.target.closest('.modal');
  const el=e.target.closest('[data-act]');
@@ -3062,6 +3071,7 @@ document.addEventListener('input', function(e){
   p.updatedAt=fmtDate(todayISO())+' '+nowTime();
   saveSoon(); return;
  }
+ if(plainF(p,f,v)){ saveSoon(); return; }
  if(f.indexOf('.')>0){
   setPath(p,f,v);
   if(f==='vitals.sbp'||f==='vitals.dbp'){ p.vitals.map=''; const m=mapOf(p)||'—';
@@ -3133,6 +3143,7 @@ document.addEventListener('change', function(e){
   }
   p.updatedAt=fmtDate(todayISO())+' '+nowTime(); saveSoon(); render(); return;
  }
+ if(plainF(p,f,el.value)){ if(f==='course'||f==='adm'){ persist(); render(); } else saveSoon(); return; }
  if(f.indexOf('.')>0){ setPath(p,f,el.value); if(f.indexOf('vent.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); } saveSoon(); return; }
 });
 document.addEventListener('keydown', function(e){
