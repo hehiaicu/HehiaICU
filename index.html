@@ -448,10 +448,11 @@ html,body{font-size:calc(17px * var(--sc))}
 .scalefix b{font-size:calc(11px * var(--sc));color:var(--muted);min-width:calc(32px * var(--sc));text-align:center;font-weight:600}
 .chip.on{background:rgba(18,160,127,.18);border-color:var(--green);color:#5fe0bd;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(7px * var(--sc))}
-.gtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2px * var(--sc));min-height:calc(50px * var(--sc));padding:calc(6px * var(--sc)) calc(4px * var(--sc));background:var(--card);border:calc(1px * var(--sc)) solid #24425c;border-radius:calc(10px * var(--sc));color:inherit;font:inherit;cursor:pointer}
+.gtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2px * var(--sc));min-height:calc(50px * var(--sc));padding:calc(6px * var(--sc)) calc(4px * var(--sc));background:var(--card);border:calc(1px * var(--sc)) solid #24425c;border-radius:calc(10px * var(--sc));color:inherit;font:inherit;cursor:pointer}
 .gtile .gtn{font-size:calc(16px * var(--sc));font-weight:700;color:#f0b45a;line-height:1.1}
 .gtile .gtnm{font-size:calc(10.5px * var(--sc));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gtile.empty{border-style:dashed;background:transparent}
+.gtile .gtb{position:absolute;top:calc(3px * var(--sc));right:calc(4px * var(--sc));font-size:calc(9.5px * var(--sc));font-weight:700;color:#9fd8ff;background:#17324a;border-radius:calc(5px * var(--sc));padding:0 calc(4px * var(--sc));line-height:1.45}
 .gtile.empty .gtn{color:var(--dim)}
 .fbars{margin:calc(4px * var(--sc)) 0 calc(8px * var(--sc))}
 .fbar{display:flex;flex-wrap:wrap;gap:calc(5px * var(--sc));align-items:center;margin-bottom:calc(5px * var(--sc))}
@@ -855,7 +856,9 @@ function bedCard(bed){
 }
 function bedTile(b){
  const p=pOfBed(b);
+ const g=p?String(p.grp||b.grp||'').trim():'';
  return '<button class="gtile'+(p?'':' empty')+'" data-act="open" data-bed="'+b.id+'">'+
+  (g?'<span class="gtb">'+esc(g)+'</span>':'')+
   '<span class="gtn">'+esc(b.no)+'</span>'+
   '<span class="gtnm">'+(p?esc(p.name||''):'فاضي \\ Empty')+'</span></button>';
 }
