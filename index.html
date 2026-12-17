@@ -453,6 +453,9 @@ html,body{font-size:calc(17px * var(--sc))}
 .gtile .gtnm{font-size:calc(10.5px * var(--sc));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gtile.empty{border-style:dashed;background:transparent}
 .scard.renal{border-color:#7a5a22;background:#241d10}
+.rhead{display:flex;flex-direction:column;gap:calc(2px * var(--sc));margin-bottom:calc(6px * var(--sc))}
+.rhead b{font-size:calc(12.5px * var(--sc));color:#f0c07a}
+.rhead span{font-size:calc(10.5px * var(--sc));color:#d9b98a;white-space:normal;overflow-wrap:anywhere}
 .rlist{display:flex;flex-direction:column;gap:calc(5px * var(--sc))}
 .rlist .ritem{display:flex;flex-direction:column;gap:calc(1px * var(--sc));padding:calc(5px * var(--sc)) calc(7px * var(--sc));background:#2c2415;border-radius:calc(7px * var(--sc))}
 .rlist .ritem b{font-size:calc(11.5px * var(--sc));color:#f0c07a;font-weight:600}
@@ -902,10 +905,11 @@ function crclOf(p){
 function renalAlert(p){
  const r=creatRise(p); if(!r) return '';
  const crcl=crclOf(p);
- const medText=[(p.meds||[]).map(function(m){return m.name||'';}).join(' '),((p.history&&p.history.meds)||''),((p.pres&&p.pres.dx)||'')].join(' ');
+ const lp0=latestPlan(p);
+ const medText=[(p.meds||[]).map(function(m){return m.name||'';}).join(' '),((p.history&&p.history.meds)||''),(lp0&&lp0.text)||''].join(' ');
  const hits=RENAL.filter(function(d){ return d[0].test(medText); });
  const list=hits.length?hits:RENAL.slice(0,6);
- let h='<div class="scard renal"><div class="scard-h"><b>Creatinine ↑ \\ Creatinine rising</b><span>'+esc(r.prev+' → '+r.cur)+' mg/dL (+'+r.pct+'%) since '+esc(r.when)+'</span></div>';
+ let h='<div class="scard renal"><div class="rhead"><b>Creatinine ↑ \\ Creatinine rising</b><span>'+esc(r.prev+' → '+r.cur)+' mg/dL (+'+r.pct+'%) since '+esc(r.when)+'</span></div>';
  h+='<p class="lnote" style="margin:0 0 6px">'+(crcl?('CrCl ≈ '+crcl+' mL/min (Cockcroft-Gault) · '):'')+'drugs that can raise creatinine or need a renal dose change — check each one:</p>';
  h+='<div class="rlist">'+list.map(function(d){ return '<div class="ritem"><b>'+esc(d[1])+'</b><span>'+esc(d[2])+'</span></div>'; }).join('')+'</div>';
  h+='<p class="lnote" style="margin:6px 0 0">A prompt to check, not a prescription — confirm against the renal dosing reference before changing a dose.</p></div>';
