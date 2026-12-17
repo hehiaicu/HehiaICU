@@ -848,10 +848,10 @@ function careView(){
  const beds=DB.beds.slice().sort(function(a,b){return +a.no-+b.no;});
  const occ=activeBeds();
  const grid=!!UI.bedGrid;
- let h='<div class="hd hdwrap"><div class="t"><b>تسليم العناية \\ ICU Handover</b><span>'+occ.length+' of '+beds.length+' beds in use</span></div>'+
-  '<div class="hbtns"><button class="pillbtn" data-act="addbed2">+ Bed</button>'+
+ let h=hdr('تسليم العناية','ICU Handover · '+occ.length+' of '+beds.length+' beds in use',
+  '<button class="pillbtn" data-act="addbed2">+ Bed</button>'+
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
-  '<button class="iconbtn" data-act="settings">'+GEAR+'</button></div></div>';
+  '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
  h+=DEMO;
  const mode=DB.groupMode||'none';
  h+='<div class="chips">'+[['none','بدون تجميع \\ None'],['floor','الدور \\ Floor'],['section','المقطع \\ Section'],['grp','مجموعة \\ A/B']].map(function(x){
