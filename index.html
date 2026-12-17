@@ -1184,21 +1184,39 @@ function vasoBlock(p){
  function one(kind,label){
    const o=(kind==='nor'?p.nor:p.dob)||{};
    const c=vasoConc(kind,o);
-   const rate=parseFloat(o.rate)||0, dose=parseFloat(o.dose)||0;
+   const rate=parseFloat(o.rate)||0;
    const mcghr=rate*c.conc, mcgmin=mcghr/60;
-   const doseCalc=W?Math.round(mcgmin/W*1000)/1000:0;
+   const doseCalc=W?Math.round(mcgmin/W*1000)/1000:null;
    const work=W
-     ?(c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+(o.dose||doseCalc)+' mcg/kg/min')
+     ?(c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+doseCalc+' mcg/kg/min')
      :'Add the patient weight to convert.';
    const amps=(kind==='nor')?[['4','4 mg'],['8','8 mg']]:[['250','250 mg'],['500','500 mg']];
    return '<div class="vaso"><div class="vname">'+label+'</div>'+
-    '<div class="vrow"><select data-f="'+kind+'.amp">'+amps.map(function(a){return '<option value="'+a[0]+'"'+(String(o.amp||amps[0][0])===a[0]?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+
-    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal"><span class="vunit">ml diluent</span></div>'+
-    '<div class="vrow"><input class="in vs" data-f="'+kind+'.rate" value="'+esc(o.rate||'')+'" inputmode="decimal"><span class="vunit">ml/hr</span>'+
-    '<input class="in vs" data-f="'+kind+'.dose" value="'+esc(o.dose||'')+'" inputmode="decimal"><span class="vunit">mcg/kg/min</span></div>'+
+    '<div class="vrow"><select data-f="'+kind+'.amp" onchange="vasoLive(\''+kind+'\')">'+amps.map(function(a){return '<option value="'+a[0]+'"'+(String(o.amp||amps[0][0])===a[0]?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+
+    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml diluent</span></div>'+
+    '<div class="vrow"><input class="in vs" data-f="'+kind+'.rate" value="'+esc(o.rate||'')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml/hr</span>'+
+    '<div class="in ro" data-vdose="'+kind+'" style="width:calc(74px * var(--sc));flex:none;text-align:center">'+(doseCalc===null?'—':doseCalc)+'</div><span class="vunit">mcg/kg/min (auto)</span></div>'+
     '<div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></div>';
  }
  return '<div class="scard"><div class="rhead"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · diluent · ml/hr ⇄ mcg/kg/min</span></div>'+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>';
+function vasoLive(kind){
+ const p=curP(); if(!p) return;
+ const o=(kind==='nor'?p.nor:p.dob)||{};
+ const W=parseFloat(p.weight)||0;
+ const ampEl=document.querySelector('[data-f="'+kind+'.amp"]'), dilEl=document.querySelector('[data-f="'+kind+'.dil"]'), rateEl=document.querySelector('[data-f="'+kind+'.rate"]');
+ if(ampEl) o.amp=ampEl.value;
+ if(dilEl) o.dil=dilEl.value;
+ if(rateEl) o.rate=rateEl.value;
+ const c=vasoConc(kind,o);
+ const rate=parseFloat(o.rate)||0;
+ const mcghr=rate*c.conc, mcgmin=mcghr/60;
+ const d=W?Math.round(mcgmin/W*1000)/1000:null;
+ o.dose=(d===null?'':String(d));
+ const box=document.querySelector('[data-vdose="'+kind+'"]'); if(box) box.textContent=(d===null?'—':d);
+ const w=document.querySelector('[data-vw="'+kind+'"]');
+ if(w) w.textContent= W? (c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+d+' mcg/kg/min') : 'Add the patient weight to convert.';
+ saveSoon();
+}
 }
 function bedCard(bed){
  const p=pOfBed(bed);
