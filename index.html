@@ -68,6 +68,9 @@ h1,h2,h3,b{font-weight:600}
 .scell span{display:block;font-size:9.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
 .scell input,.scell select{width:100%;background:transparent;border:0;color:var(--text);font:inherit;font-size:12.5px;padding:0;outline:none}
 .scell input::placeholder{color:#5f7488}
+.scell.full{grid-column:1/-1}
+.lset-sub{display:flex;gap:6px;margin:0 0 6px}
+.lset-sub input{flex:1;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:6px;color:var(--text);font:inherit;font-size:12px;color-scheme:dark}
 /* side rail */
 .pwrap{display:flex;gap:10px;align-items:flex-start}
 .rail{order:2;flex:none;width:84px;display:flex;flex-direction:column;gap:5px;position:sticky;top:6px}
@@ -528,10 +531,10 @@ function patientView(bedId){
  h+='<div class="hd"><div class="t"><b class="pname">'+esc(p.name||'Unnamed')+'</b><span class="psub">'+esc(p.age||'—')+' y · '+esc(p.sex)+' · Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
  h+='<div class="safety">'+
-  '<div class="scell'+(p.safety.allergy?' alert':'')+'"><span>Allergies</span><input data-f="safety.allergy" value="'+esc(p.safety.allergy)+'" placeholder="None known"></div>'+
-  '<div class="scell"><span>Height (cm)</span><input data-f="safety.height" value="'+esc(p.safety.height)+'" placeholder="Height cm → PBW"></div>'+
+  '<div class="scell full'+(p.safety.allergy?' alert':'')+'"><span>Allergies</span><input data-f="safety.allergy" value="'+esc(p.safety.allergy)+'" placeholder="None known"></div>'+
+  '<div class="scell"><span>Height (cm)</span><input data-f="safety.height" value="'+esc(p.safety.height)+'" placeholder="cm → PBW"></div>'+
   '<div class="scell"><span>Code status</span><select data-f="safety.code">'+['Full','DNR','DNI','Ceiling: ward'].map(function(o){return '<option'+(p.safety.code===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
-  '<div class="scell'+(p.safety.isolation?' alert':'')+'"><span>Isolation</span><input data-f="safety.isolation" value="'+esc(p.safety.isolation)+'" placeholder="None"></div>'+
+  '<div class="scell full'+(p.safety.isolation?' alert':'')+'"><span>Isolation</span><input data-f="safety.isolation" value="'+esc(p.safety.isolation)+'" placeholder="None"></div>'+
  '</div>';
  h+='<div class="psub" style="margin:-6px 0 10px">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
  const secs=[['today','Today'],['history','History'],['presentation','Presentation'],['labs','Labs'],['radiology','Radiology'],['events','Events'],['plan','Plan']];
@@ -649,8 +652,8 @@ function fld(label,path,val){
 function labSet(p,si){
  const s=p.labs[si];
  let h='<div class="lset"><div class="lset-h"><span class="dt">'+fmtDate(s.date)+(s.time?' '+esc(s.time):'')+'</span>'+(si===0?'<span class="tagd">Admission</span>':'')+
- '<span class="sp"></span><input type="date" data-f="labdate" data-si="'+si+'" value="'+esc(s.date)+'"><input type="time" data-f="labtime" data-si="'+si+'" value="'+esc(s.time||'')+'">'+
- '<button class="mini" data-act="dellab" data-si="'+si+'">✕</button></div>';
+ '<span class="sp"></span><button class="mini" data-act="dellab" data-si="'+si+'">✕</button></div>'+
+ '<div class="lset-sub"><input type="date" data-f="labdate" data-si="'+si+'" value="'+esc(s.date)+'"><input type="time" data-f="labtime" data-si="'+si+'" value="'+esc(s.time||'')+'"></div>';
  h+=LAB_PANEL.map(function(g){
   const key=si+'-'+g.g;
   const has=g.items.some(function(it){const v=s.vals[it[0]];return v!==undefined&&v!==null&&String(v).trim()!=='';});
