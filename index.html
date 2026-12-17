@@ -119,7 +119,7 @@ h1,h2,h3,b{font-weight:600}
 .labgrid{border-collapse:separate;border-spacing:0;font-size:11.5px;table-layout:fixed}
 .labgrid th,.labgrid td{padding:4px 3px;border-bottom:1px solid #1d3850;text-align:center;white-space:nowrap;font-weight:400}
 .labgrid thead th{font-size:10px;color:var(--dim);font-weight:600;padding-bottom:6px;line-height:1.3}
-.labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;width:70px;white-space:normal;color:#dbe7f1;font-size:10.5px;line-height:1.15;padding:3px 4px 3px 2px}
+.labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;width:62px;white-space:normal;color:#dbe7f1;font-size:10.5px;line-height:1.15;padding:3px 4px 3px 2px}
 .labgrid thead .lgn{z-index:3;color:var(--dim)}
 .labgrid .lgu{display:block;font-size:7.5px;color:var(--dim);line-height:1.1}
 .labgrid .lgt{width:56px;font-size:10px;color:var(--muted);position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-6px 0 6px -6px rgba(0,0,0,.6)}
@@ -130,7 +130,7 @@ h1,h2,h3,b{font-weight:600}
 .lgarrow{display:inline-block;width:11px;font-size:9px;opacity:.85}
 .lgcount{background:rgba(18,160,127,.18);border-radius:5px;padding:0 4px;font-size:8.5px;margin-left:4px}
 .labgrid .lgrprow .lgrpl{position:sticky;left:0;text-align:left;white-space:nowrap;background:var(--card2);color:#5fe0bd;font-size:9px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:5px 6px}
-.lcell{width:48px;background:#0f2437;border:1px solid var(--line);border-radius:7px;color:var(--text);font:inherit;font-size:12px;text-align:center;padding:5px 2px;outline:none;color-scheme:dark}
+.lcell{width:50px;background:#0f2437;border:1px solid var(--line);border-radius:7px;color:var(--text);font:inherit;font-size:12px;text-align:center;padding:5px 2px;outline:none;color-scheme:dark}
 .lcell.crit{border-color:var(--red);color:#ff9d9d;background:rgba(224,85,85,.12)}
 .trend-up{color:#f6b17a;font-weight:700}
 .trend-down{color:#5fe0bd;font-weight:700}
@@ -309,13 +309,13 @@ function toast(msg){ const t=$('#toast'); t.innerHTML='<span>'+esc(msg)+'</span>
 
 /* ================= lab panel (matches the unit flow sheet) ================= */
 const LAB_PANEL=[
- {g:'CBC', items:[['wbc','WBCs','×10³/µL'],['rbc','RBCs','×10⁶/µL'],['hb','Hb','g/dL'],['mcv','MCV','fL'],['hct','Hct','%'],['plt','Platelets','×10³/µL']]},
- {g:'وظائف الكلى \\ KFT', items:[['urea','Urea','mg/dL'],['creat','Creatinine','mg/dL'],['uric','Uric acid','mg/dL'],['na','Na+','mEq/L'],['k','K+','mEq/L']]},
- {g:'غازات الدم \\ ABG', items:[['ph','pH',''],['po2','PaO2','mmHg'],['pco2','PaCO2','mmHg'],['hco3','HCO3','mmol/L'],['be','Base excess','mmol/L'],['lac','Lactate','mmol/L'],['o2sat','SaO2','%']]},
- {g:'وظائف الكبد \\ LFT', items:[['tp','Total Protein','g/dL'],['alb','Albumin','g/dL'],['tbil','T.Bilirubin','mg/dL'],['dbil','D.Bilirubin','mg/dL'],['alt','ALT (SGPT)','U/L'],['ast','AST (SGOT)','U/L'],['alp','ALP','U/L']]},
- {g:'التجلط \\ Coagulation', items:[['pt','PT','sec'],['pc','PC','%'],['inr','INR',''],['ptt','PTT','sec']]},
- {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L'],['cpkmb','CPK-MB','U/L'],['ldh','LDH','U/L'],['trop','Troponin','ng/mL']]},
- {g:'الباقي \\ Others', items:[['ca','Ca++','mg/dL'],['mg','Mg++','mg/dL'],['po4','PO4','mg/dL'],['crp','CRP','mg/L']]}
+ {g:'CBC', items:[['wbc','WBC','×10³/µL','WBCs'],['rbc','RBC','×10⁶/µL','RBCs'],['hb','Hb','g/dL','Haemoglobin'],['mcv','MCV','fL','Mean corpuscular volume'],['hct','Hct','%','Haematocrit'],['plt','Plt','×10³/µL','Platelets']]},
+ {g:'وظائف الكلى \\ KFT', items:[['urea','Urea','mg/dL','Urea'],['creat','Cr','mg/dL','Creatinine'],['uric','UA','mg/dL','Uric acid'],['na','Na','mEq/L','Sodium'],['k','K','mEq/L','Potassium']]},
+ {g:'غازات الدم \\ ABG', items:[['ph','pH','','pH'],['po2','PaO2','mmHg','Partial pressure of oxygen'],['pco2','PaCO2','mmHg','Partial pressure of CO2'],['hco3','HCO3','mmol/L','Bicarbonate'],['be','BE','mmol/L','Base excess'],['lac','Lac','mmol/L','Lactate'],['o2sat','SaO2','%','Arterial oxygen saturation']]},
+ {g:'وظائف الكبد \\ LFT', items:[['tp','TP','g/dL','Total protein'],['alb','Alb','g/dL','Albumin'],['tbil','TBil','mg/dL','Total bilirubin'],['dbil','DBil','mg/dL','Direct bilirubin'],['alt','ALT','U/L','Alanine aminotransferase (SGPT)'],['ast','AST','U/L','Aspartate aminotransferase (SGOT)'],['alp','ALP','U/L','Alkaline phosphatase']]},
+ {g:'التجلط \\ Coagulation', items:[['pt','PT','sec','Prothrombin time'],['pc','PC','%','Prothrombin concentration'],['inr','INR','','International normalised ratio'],['ptt','PTT','sec','Partial thromboplastin time']]},
+ {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L','Creatine phosphokinase'],['cpkmb','CK-MB','U/L','CK-MB fraction'],['ldh','LDH','U/L','Lactate dehydrogenase'],['trop','Trop','ng/mL','Troponin']]},
+ {g:'الباقي \\ Others', items:[['ca','Ca','mg/dL','Calcium'],['mg','Mg','mg/dL','Magnesium'],['po4','PO4','mg/dL','Phosphate'],['crp','CRP','mg/L','C-reactive protein']]}
 ];
 const CRIT={k:[6,2.5],na:[155,120],hb:[null,7],plt:[null,20],ph:[null,7.2]};
 function isCrit(key,val){
@@ -678,12 +678,12 @@ function sectionBody(p,sec,bed){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+' · swipe →</span></div>';
   if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ New lab set</button></div>'; }
-  const gridW=70+sets.length*54+56;
+  const gridW=62+sets.length*56+56;
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Parameter</th>';
   sets.forEach(function(s,i){ h+='<th>'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+'</th>'; });
   h+='<th class="lgt">Trend</th></tr></thead><tbody>';
-  const cellRow=function(k,nameCell,unit){
-   let r='<tr><td class="lgn">'+nameCell+(unit?'<span class="lgu">'+esc(unit)+'</span>':'')+'</td>';
+  const cellRow=function(k,nameCell,unit,full){
+   let r='<tr><td class="lgn"'+(full?' title="'+esc(full)+'"':'')+'>'+nameCell+(unit?'<span class="lgu">'+esc(unit)+'</span>':'')+'</td>';
    sets.forEach(function(s){
     const v=(s.vals&&s.vals[k]!==undefined&&s.vals[k]!==null)?s.vals[k]:'';
     r+='<td><input class="lcell'+(isCrit(k,v)?' crit':'')+'" inputmode="decimal" data-f="labg" data-lid="'+s.id+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="—"></td>';
@@ -694,7 +694,7 @@ function sectionBody(p,sec,bed){
    const closed=!!UI.labclosed[gi];
    h+='<tr class="lgrprow" data-act="labgrp" data-g="'+gi+'"><td class="lgrpl" colspan="'+(sets.length+2)+'"><span class="lgarrow">'+(closed?'▸':'▾')+'</span>'+g.g+(closed?' <span class="lgcount">'+g.items.length+'</span>':'')+'</td></tr>';
    if(closed) return;
-   g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2]); });
+   g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2],it[3]); });
    if(gi===LAB_PANEL.length-1){
     (p.labcustom||[]).forEach(function(cp){
      h+=cellRow(cp.key,'<span class="cname"><button class="cnamebtn" data-act="renamelabparam" data-k="'+cp.key+'" title="'+esc(cp.label)+'">'+esc(cp.label||'—')+'</button><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
