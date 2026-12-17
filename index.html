@@ -890,8 +890,9 @@ function careView(){
   }
   let fh=frow('المجموعة \\ Group','grp',grps);
   if(fh) h+='<div class="fbars">'+fh+'</div>';
-  const vis=beds.filter(function(b){ const pl=placeOf(b);
-   return (!F.grp||pl.grp===F.grp); });
+  const vis=beds.filter(function(b){ const p2=pOfBed(b);
+   if(!F.grp) return true;
+   return !!p2 && String(p2.grp||'').trim()===F.grp; });
   h+='<div class="tiles">'+vis.map(bedTile).join('')+'</div>';
   if(!vis.length) h+='<div class="empty" style="margin-top:10px">مفيش أسرّة في الاختيار ده \\ No beds in this filter</div>';
   h+='<div class="empty" style="margin-top:12px">Tap an empty bed to admit a patient</div>';
