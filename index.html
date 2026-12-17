@@ -1992,7 +1992,7 @@ f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"wt",l:"Weight",u:"kg",min:20,m
 {k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]}],
 run:v=>{ let c=((140-v.age)*v.wt)/(72*v.cr); if(v.sex===1) c*=0.85;
 return {val:Math.round(c),unit:"mL/min",label:c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure",cls:c>=60?"g":c>=30?"a":"r",
-note:"ده اللي بيستخدم في تعديل جرعات الأدوية، مش الـ eGFR."};}},
+note:"يُستخدم لتعديل جرعات الأدوية",note2:"مش eGFR"};}},
 {g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول وتصنيف KDIGO",src:"KDIGO 2012 · Table 2",
 f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:8000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},
 {k:"hrs",l:"Over hours",u:"ساعات · المدة اللي اتجمع فيها البول",min:1,max:48}],
@@ -3146,6 +3146,7 @@ function calcRun(c){
  let h='<div class="cres"><span class="pill '+(r.cls||'')+'">'+esc(String(r.val))+(r.unit?' <small>'+esc(r.unit)+'</small>':'')+'</span>'+(r.label?'<b class="clab">'+esc(r.label)+'</b>':'')+'</div>';
  if(r.lines&&r.lines.length){ h+='<div class="clines">'+r.lines.map(function(l){ return '<div class="krow"><span>'+esc(l.k)+'</span><b class="cl-'+esc(l.cls||'')+'">'+esc(l.v)+'</b></div>'; }).join('')+'</div>'; }
  if(r.note){ h+='<p class="ref">'+esc(r.note)+'</p>'; }
+ if(r.note2){ h+='<p class="ref" style="margin-top:calc(2px * var(--sc))">'+esc(r.note2)+'</p>'; }
  box.innerHTML=h;
 }
 
