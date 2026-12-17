@@ -804,6 +804,7 @@ function normP(p){
  p.slots=p.slots||{x1:'',x2:''};
  if(!p.tasks) p.tasks=(p.pending||[]).map(function(q){ return {id:q.id||uid('q'),text:q.text,owner:'',status:q.done?'done':'open',created:todayISO()}; });
  p.tasks=(p.tasks||[]).map(function(q){ q.planId=q.planId||''; q.ts=q.ts||''; q.owner=q.owner||''; return q; });
+ if((p.tasks||[]).some(function(q){return !q.planId;}) && (p.plans||[]).length){ const newest=plansSorted(p)[0]; p.tasks.forEach(function(q){ if(!q.planId&&newest) q.planId=newest.id; }); }
  delete p.pending;
  p.updatedAt=p.updatedAt||'';
  p.adm=p.adm||((p.labs&&p.labs[0]&&p.labs[0].date)||todayISO());
@@ -1313,6 +1314,20 @@ function careView(){
 }
 
 /* ---------- patient ---------- */
+function taskRowHtml(q){
+ const st=q.status||'open';
+ const done=(st==='done'), canc=(st==='cancelled'), post=(st==='postponed');
+ const when=(q.ts?q.ts:(q.created?fmtDate(q.created):''));
+ const meta=[when,q.owner].filter(Boolean).join(' · ');
+ return '<div class="task'+(done?' tdone':'')+(canc?' tcanc':'')+(post?' tpost':'')+'">'+
+  '<div class="tt">'+esc(q.text)+
+   ((meta||post||done)?'<div class="tmeta">'+esc(meta)+(post?'<span class="tsn">مؤجل لـ '+esc(snoozeLabel(q))+'</span>':(done&&q.doneAt?'<span class="tsn">تم '+esc(q.doneAt)+'</span>':''))+'</div>':'')+'</div>'+
+  '<div class="tacts">'+
+   '<button class="tact'+(done?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="done" title="تم \\ Done">✓</button>'+
+   '<button class="tact'+(canc?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="cancelled" title="لاغي \\ Cancel">⊘</button>'+
+   '<button class="tact'+(post?' on':'')+'" data-act="openpostpone" data-qid="'+q.id+'" title="يؤجل \\ Postpone">⏱</button>'+
+  '</div></div>';
+}
 function patientView(bedId){
  const bed=bedById(bedId);
  if(!bed) return hdr('Bed not found','','')+'<a class="backlink" href="#/">← Back</a>';
@@ -1543,30 +1558,13 @@ function sectionBody(p,sec,bed){
   const isDone=function(q){ return q.status==='done'||q.status==='cancelled'; };
   const tasksOf=function(pid){ return allTasks.filter(function(q){ return String(q.planId||'')===pid; }).sort(function(a,b){ return (isDone(a)?1:0)-(isDone(b)?1:0); }); };
   const openCount=function(list){ return list.filter(function(q){ return !isDone(q); }).length; };
-  const taskRow=function(q){
-    const st=q.status||'open';
-    const done=(st==='done'), canc=(st==='cancelled'), post=(st==='postponed');
-    const when=(q.ts?q.ts:(q.created?fmtDate(q.created):''));
-    const meta=[when,q.owner].filter(Boolean).join(' · ');
-    return '<div class="task'+(done?' tdone':'')+(canc?' tcanc':'')+(post?' tpost':'')+'">'+
-      '<div class="tt">'+esc(q.text)+
-        ((meta||post)?'<div class="tmeta">'+esc(meta)+(post?'<span class="tsn">مؤجل لـ '+esc(snoozeLabel(q))+'</span>':(done&&q.doneAt?'<span class="tsn">تم '+esc(q.doneAt)+'</span>':''))+'</div>':'')+'</div>'+
-      '<div class="tacts">'+
-        '<button class="tact'+(done?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="done" title="تم \ Done">✓</button>'+
-        '<button class="tact'+(canc?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="cancelled" title="لاغي \ Cancel">⊘</button>'+
-        '<button class="tact'+(post?' on':'')+'" data-act="openpostpone" data-qid="'+q.id+'" title="يؤجل \ Postpone">⏱</button>'+
-      '</div></div>';
-  };
+  const taskRow=taskRowHtml;
   const addRow=function(pid){
     const id='ntask-'+(pid||'general');
     return '<div class="row2" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="'+id+'" placeholder="مهمة جديدة — اكتب واضغط Enter \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTask(\''+pid+'\');}">'+
      '<button class="addbtn" style="flex:none;margin:0;width:calc(38px * var(--sc));justify-content:center" data-act="addtask" data-plid="'+pid+'">+</button></div>';
   };
   let h='';
-  const general=tasksOf('');
-  h+='<div class="scard"><div class="scard-h"><b>مهام عامة \\ General tasks</b>'+(openCount(general)?'<span class="num">'+openCount(general)+'</span>':'')+'</div>';
-  h+=general.length?general.map(taskRow).join(''):'<div class="empty">مفيش مهام عامة \\ none</div>';
-  h+=addRow('')+'</div>';
   const block=function(cur,latest){
     let b='<div class="plan"><div class="ph"><span class="pd">'+fmtDate(cur.date)+'</span>'+(latest?'<span class="now">Latest</span>':'')+'<span style="flex:1"></span>'+
      (latest?'<input type="date" class="rd" style="width:104px;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:4px 6px;color:var(--text);font:inherit;font-size:11.5px;color-scheme:dark" data-f="plandate" data-plid="'+cur.id+'" value="'+esc(cur.date)+'">':'')+
@@ -1618,6 +1616,15 @@ function sectionBody(p,sec,bed){
  h+=urineAlert(p);
  h+=vasoBlock(p);
  h+=renalAlert(p);
+ h+='<div class="scard"><div class="scard-h"><b>المهام \\ Tasks</b><span>كل الخطط \\ all plans</span>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
+ const allT=(p.tasks||[]).filter(function(q){ return q.status==='open'||q.status==='postponed'; }).sort(function(a,b){
+  const pa=(a.status==='postponed')?1:0, pb=(b.status==='postponed')?1:0;
+  if(pa!==pb) return pa-pb;
+  return String(b.ts||'').localeCompare(String(a.ts||''));
+ });
+ h+= allT.length? allT.map(taskRowHtml).join('') : '<div class="empty">مفيش مهام مفتوحة \\ No open tasks</div>';
+ h+='<div class="row2" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="ntask-today" placeholder="مهمة جديدة \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTaskFromToday();}">'+
+  '<button class="addbtn" style="flex:none;margin:0;width:calc(38px * var(--sc));justify-content:center" data-act="addtasktoday">+</button></div></div>';
  h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
   '<span class="lbl">Top 3 priorities</span><input class="in sm2 prio" data-f="today.p1" value="'+esc(p.today.p1)+'" placeholder="1.">'+
   '<input class="in sm2 prio" style="margin-top:5px" data-f="today.p2" value="'+esc(p.today.p2)+'" placeholder="2.">'+
@@ -2581,6 +2588,7 @@ document.addEventListener('click', function(e){
  if(act==='openpostpone'&&p){ openPostpone(ds.qid); return; }
  if(act==='dopostpone'&&p){ doPostpone(ds.qid); return; }
  if(act==='addtask'&&p){ addTask(ds.plid||''); return; }
+ if(act==='addtasktoday'&&p){ addTaskFromToday(); return; }
  if(act==='move'&&p){ openMove(p); return; }
  if(act==='domove'&&p){ doMove(p,ds.bed); return; }
  if(act==='discharge'&&p){ openOut(p); return; }
@@ -2926,9 +2934,15 @@ function doPostpone(qid){
  q.doneAt='';
  persist(); closeModal(); render(); toast(q.snooze?'Postponed to '+snoozeLabel(q):'Postponed to next round');
 }
-function addTask(pid){
+function addTaskFromToday(){
  const p=curP(); if(!p) return;
- const el=document.getElementById('ntask-'+(pid||'general'));
+ const l=plansSorted(p);
+ if(!l.length){ toast('Add a plan first'); return; }
+ addTask(l[0].id,'ntask-today');
+}
+function addTask(pid,srcId){
+ const p=curP(); if(!p) return;
+ const el=document.getElementById(srcId||('ntask-'+(pid||'general')));
  if(!el) return;
  const t=(el.value||'').trim(); if(!t) return;
  p.tasks=p.tasks||[];
