@@ -965,7 +965,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='7c3fc3e';
+const APP_BUILD='bd9075f';
 let __fromStorage=false;
 function persist(){
  try{
@@ -2270,6 +2270,11 @@ function rptPrune(html){
    if(!any) tr.remove();
   });
   if(!tb.querySelector('tbody tr')) tb.remove();
+ });
+ box.querySelectorAll('.rpt-tile').forEach(function(el){ if(el.children.length<=1) el.remove(); });
+ box.querySelectorAll('.rpt-k').forEach(function(k){
+  const n=k.nextElementSibling;
+  if(!n||!String(n.textContent||'').replace(/[—:\s]/g,'')){ const par=k.parentElement; if(par&&(par.classList.contains('rpt-tile')||par.classList.contains('rpt-kv'))) par.remove(); else k.remove(); }
  });
  box.querySelectorAll('.rpt-sub').forEach(function(hd){
   let n=hd.nextElementSibling, any=false;
