@@ -127,6 +127,8 @@ h1,h2,h3,b{font-weight:600}
 .labgrid .lgrprow .lgt{background:var(--card2)}
 .labgrid .lgrprow .lgn,.labgrid .lgrprow td{background:var(--card2);color:#5fe0bd;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:5px 4px}
 .labgrid .lgrprow{cursor:pointer}
+.setrow td{padding:3px 2px}
+.setbtn{width:100%;background:rgba(18,160,127,.10);border:1px dashed #2f5170;color:var(--green);font:inherit;font-size:10px;font-weight:700;border-radius:7px;padding:3px;cursor:pointer}
 .lgarrow{display:inline-block;width:11px;font-size:9px;opacity:.85}
 .lgcount{background:rgba(18,160,127,.18);border-radius:5px;padding:0 4px;font-size:8.5px;margin-left:4px}
 .labgrid .lgrprow .lgrpl{position:sticky;left:0;text-align:left;white-space:nowrap;background:var(--card2);color:#5fe0bd;font-size:9px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:4px 5px}
@@ -696,11 +698,13 @@ function sectionBody(p,sec,bed){
    });
    return r+'<td class="lgt">'+sparkHtml(sets,k)+'</td></tr>';
   };
+  let pcount=0, setInserted=false;
+  const setRow='<tr class="setrow"><td colspan="'+(sets.length+2)+'"><button class="setbtn" data-act="newlab">+ set · مجموعة تحاليل جديدة</button></td></tr>';
   LAB_PANEL.forEach(function(g,gi){
    const closed=!!UI.labclosed[gi];
    h+='<tr class="lgrprow" data-act="labgrp" data-g="'+gi+'"><td class="lgrpl" colspan="'+(sets.length+2)+'"><span class="lgarrow">'+(closed?'▸':'▾')+'</span>'+g.g+(closed?' <span class="lgcount">'+g.items.length+'</span>':'')+'</td></tr>';
    if(closed) return;
-   g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2],it[3]); });
+   g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2],it[3]); pcount++; if(pcount===3&&!setInserted){ h+=setRow; setInserted=true; } });
    if(gi===LAB_PANEL.length-1){
     (p.labcustom||[]).forEach(function(cp){
      h+=cellRow(cp.key,'<span class="cname"><button class="cnamebtn" data-act="renamelabparam" data-k="'+cp.key+'" title="'+esc(cp.label)+'">'+esc(cp.label||'—')+'</button><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
