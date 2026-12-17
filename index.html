@@ -2367,7 +2367,7 @@ document.addEventListener('click', function(e){
  if(act==='delev'&&p){ p.events=p.events.filter(function(x){return x.id!==ds.eid;}); persist(); render(); return; }
  if(act==='newplan'&&p){ openModal('<h3>الخطة \\ Plan</h3>'+
   '<span class="lbl">تاريخ الخطة \\ Plan date</span>'+
-  '<input type="date" class="rd" id="newplandate" style="width:100%;margin-bottom:calc(9px * var(--sc))" value="'+todayISO()+'">'+
+  '<input type="date" class="in" id="newplandate" style="width:100%;margin-bottom:calc(9px * var(--sc));color-scheme:dark;font-size:calc(15px * var(--sc))" value="'+todayISO()+'">'+
   '<button class="btn green" data-act="makenewplan">إنشاء \\ Create</button>'+
   '<button class="btn ghost" data-act="closemodal" style="margin-top:calc(7px * var(--sc))">إلغاء \\ Cancel</button>');
   return; }
