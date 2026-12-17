@@ -961,7 +961,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='51458c1';
+const APP_BUILD='f316d61';
 let __fromStorage=false;
 function persist(){
  try{
@@ -1391,6 +1391,31 @@ function urineStaging(p){
  else if(best05>=12){ stage=2; basis='under 0.5 mL/kg/h for '+best05+' h'; }
  else if(best05>=6){ stage=1; basis='under 0.5 mL/kg/h for '+best05+' h'; }
  return {W:W,stage:stage,basis:basis,per:lastPer,hrs:lastHrs,best05:best05,best00:best00,best03:best03};
+}
+function vitalsTrendHtml(p){
+ const log=(p.vitalsLog||[]).slice();
+ if(!log.length) return '<div class="rpt-empty">—</div>';
+ const use=log.slice(-4);
+ const rows=[['GCS','gcs'],['HR','hr'],['BP','bp'],['MAP','map'],['RR','rr'],['SpO2','spo2'],['Temp','temp'],['UO','urine']];
+ let t='<div class="rpt-note">'+use.length+' of '+log.length+' readings · oldest to newest</div>';
+ t+='<table class="rpt-table"><thead><tr><th>Measure</th>'+use.map(function(e){ return '<th>'+esc(String(e.date||'').slice(5))+' '+esc(e.time||'')+'</th>'; }).join('')+'<th>Trend</th></tr></thead><tbody>';
+ rows.forEach(function(r){
+  const vals=use.map(function(e){ if(r[1]==='bp'){ return (e.sbp||e.dbp)?((e.sbp||'—')+'/'+(e.dbp||'—')):''; } return String(e[r[1]]||''); });
+  if(!vals.some(function(v){ return v!==''; })) return;
+  const nums=vals.map(function(v){ return parseFloat(String(v).split('/')[0]); }).filter(function(n){ return isFinite(n); });
+  let arrow='';
+  if(nums.length>1){ const d=nums[nums.length-1]-nums[0]; arrow=(d>0?'\u2191':(d<0?'\u2193':'\u2192')); }
+  t+='<tr><td class="n">'+r[0]+'</td>'+vals.map(function(v){ return '<td class="v'+(v?'':' emp')+'">'+(v?esc(v):'—')+'</td>'; }).join('')+'<td class="d">'+arrow+'</td></tr>';
+ });
+ t+='</tbody></table>';
+ return t;
+}
+function vitalsLogHtml(p){
+ const vl=(p.vitalsLog||[]).slice(-6).reverse();
+ if(!vl.length) return '<div class="empty">مفيش قياسات محفوظة \\ No saved readings</div>';
+ return vl.map(function(e){ return '<div class="cline" style="margin-top:5px"><span class="ci">'+esc(fmtDate(e.date))+' '+esc(e.time||'')+'</span>'+
+  '<span class="ci">BP '+esc(e.sbp||'—')+'/'+esc(e.dbp||'—')+'</span><span class="ci">MAP '+esc(e.map||'—')+'</span><span class="ci">HR '+esc(e.hr||'—')+'</span><span class="ci">SpO2 '+esc(e.spo2||'—')+'</span>'+
+  '<span class="ci">T '+esc(e.temp||'—')+'</span><span class="ci">GCS '+esc(e.gcs||'—')+'</span><span class="ci">U '+esc(e.urine||'—')+'</span></div>'; }).join('');
 }
 function urineAlert(p){
  const s=urineStaging(p); if(!s||!s.stage) return '';
@@ -1881,13 +1906,8 @@ function sectionBody(p,sec,bed){
  if(!onNor||!onVent) h+='<p class="lnote" style="margin:7px 0 0">'+(!onNor?'Nor / Nor trend: شغّل تاج «Noradrenaline». ':'')+(!onVent?'FiO2 / PEEP: شغّل تاج «Ventilated».':'')+'</p>';
  h+=tagsHtml(p,true)+'</div>';
  h+='<div class="scard"><div class="scard-h"><b>قياسات محفوظة \\ Saved readings</b>'+(p.vitalsLog&&p.vitalsLog.length?'<span class="num">'+p.vitalsLog.length+'</span>':'')+'</div>';
- h+='<button class="btn sm3" data-act="savevitals" style="margin:0 0 7px">+ سجّل القياسات \\ Save reading</button>';
- (function(){ const vl=(p.vitalsLog||[]).slice(-6).reverse();
-  if(!vl.length){ h+='<div class="empty">مفيش قياسات محفوظة \\ No saved readings</div>'; return; }
-  h+=vl.map(function(e){ return '<div class="cline" style="margin-top:5px"><span class="ci">'+esc(fmtDate(e.date))+' '+esc(e.time||'')+'</span>'+
-   '<span class="ci">BP '+esc(e.sbp||'—')+'/'+esc(e.dbp||'—')+'</span><span class="ci">HR '+esc(e.hr||'—')+'</span><span class="ci">SpO2 '+esc(e.spo2||'—')+'</span>'+
-   '<span class="ci">T '+esc(e.temp||'—')+'</span><span class="ci">GCS '+esc(e.gcs||'—')+'</span><span class="ci">U '+esc(e.urine||'—')+'</span></div>'; }).join('');
- })();
+ h+='<div class="lnote" style="margin:0 0 6px">بتتسجل لوحدها أول ما القيم تتغير \\ saved automatically when a value changes</div>';
+ h+='<div data-vlog>'+vitalsLogHtml(p)+'</div>';
  h+='</div>';
  h+=urineAlert(p);
  h+=vasoBlock(p);
@@ -2245,6 +2265,7 @@ function reportView(bedId){
  cs+='<div class="rpt-sub">Infusions</div>';
  cs+=M.inf.length?M.inf.map(function(m){ return '<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+'</div>'; }).join(''):'<div class="rpt-empty">—</div>';
  const sCur=rptSec('Current status',cs);
+ const sVit=rptSec('Vitals trend',vitalsTrendHtml(p));
  const sDev=rptSec('Lines and devices',M.devices.length?rptChips(M.devices.map(function(d){
    return {text:d.name+(d.day?(' · d'+d.day):''),title:(d.since?('since '+d.since):'')};})):'<div class="rpt-empty">—</div>');
  let ls='';
@@ -2299,7 +2320,7 @@ function reportView(bedId){
  }
  const sMed=rptSec('Latest medicine patient on',ms.join(''));
  const sPlan=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
- h+=sPatient+sHist+sMed+sAdm+sTl+sCur+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan;
+ h+=sPatient+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan;
  h+='<div class="pactions"><button class="act" data-act="reppdf">Download PDF</button><button class="act" data-act="repimg">Download image</button></div>';
  return h;
 }
@@ -3265,6 +3286,7 @@ document.addEventListener('input', function(e){
    document.querySelectorAll('[data-mappro]').forEach(function(x){ x.textContent=m; });
    document.querySelectorAll('[data-vc="MAP"]').forEach(function(x){ x.textContent=m; }); }
   if(f.indexOf('vitals.')===0||f.indexOf('nor.')===0||f.indexOf('dob.')===0||f.indexOf('vent.')===0||f.indexOf('bal.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); }
+  if(f.indexOf('vitals.')===0) autoVitalsSoon(p);
   saveSoon(); return;
  }
 });
@@ -3665,6 +3687,30 @@ function restorePatient(enc){
  p.outBed=''; p.outBedId='';
  DB.archive=(DB.archive||[]).filter(function(x){return x!==enc;});
  persist(); closeModal(); go('#/bed/'+bed.id); toast('Restored to bed '+bed.no);
+}
+let __vlogTimer=null;
+function vitalsSnap(p){
+ const v=p.vitals||{}, vt=p.vent||{};
+ return {sbp:String(v.sbp||''),dbp:String(v.dbp||''),map:String(mapOf(p)||''),hr:String(v.hr||''),
+  spo2:String(v.spo2||''),temp:String(v.temp||''),gcs:String(v.gcs||''),urine:String(v.urine||''),rr:String(vt.rate||'')};
+}
+function autoVitalsSoon(p){
+ try{ clearTimeout(__vlogTimer); }catch(e){}
+ __vlogTimer=setTimeout(function(){ autoVitals(p); },1500);
+}
+function autoVitals(p){
+ const q=p||curP(); if(!q) return;
+ const s=vitalsSnap(q);
+ const keys=['sbp','dbp','map','hr','spo2','temp','gcs','urine','rr'];
+ if(!keys.some(function(k){return s[k]!=='';})) return;
+ q.vitalsLog=q.vitalsLog||[];
+ const last=q.vitalsLog[q.vitalsLog.length-1];
+ if(last&&keys.every(function(k){return String(last[k]||'')===String(s[k]||'');})) return;
+ q.vitalsLog.push({id:uid('v'),date:todayISO(),time:nowTime(),sbp:s.sbp,dbp:s.dbp,map:s.map,hr:s.hr,spo2:s.spo2,temp:s.temp,gcs:s.gcs,urine:s.urine,rr:s.rr,auto:true});
+ q.updatedAt=fmtDate(todayISO())+' '+nowTime();
+ persist();
+ const box=document.querySelector('[data-vlog]');
+ if(box) box.innerHTML=vitalsLogHtml(q);
 }
 function saveVitals(){
  const p=curP(); if(!p) return;
