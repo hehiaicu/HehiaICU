@@ -126,6 +126,9 @@ h1,h2,h3,b{font-weight:600}
 .fitem .ub input.lin{width:calc(66px * var(--sc));height:calc(42px * var(--sc));border:0;background:transparent;font-size:calc(20px * var(--sc));font-weight:700;text-align:center;padding:0;color:var(--text)}
 .fitem .ub input.lin[data-f="fluid.hours"],.fitem .ub input.lin[data-f="fluid.every"]{width:calc(50px * var(--sc))}
 .fitem .ub i{font-style:normal;font-size:calc(10px * var(--sc));color:var(--dim);white-space:nowrap}
+.fitem .seg.useg{flex:0 0 auto;margin:0}
+.fitem .seg.useg .segbtn{padding:calc(4px * var(--sc)) calc(7px * var(--sc));font-size:calc(10.5px * var(--sc));min-height:calc(30px * var(--sc))}
+.fitem .uhint{font-size:calc(10.5px * var(--sc));color:var(--muted)}
 .cname{display:block}
 .cnamebtn{display:block;width:100%;background:none;border:0;color:#dbe7f1;font:inherit;font-size:calc(9.5px * var(--sc));line-height:1.15;text-align:left;padding:0;white-space:normal;overflow-wrap:break-word;cursor:pointer}
 .cname .mini{display:block;margin-top:calc(1px * var(--sc));font-size:calc(10px * var(--sc));padding:0;line-height:1}
@@ -761,6 +764,11 @@ function itemVol(it){
 function fluidTotals(day){ let i=0,o=0; (day.items||[]).forEach(function(x){ const v=itemVol(x); if(x.kind==='in') i+=v; else o+=v; }); return {in:i,out:o,net:i-o}; }
 function fluidCum(p){ let c=0; (p.fluids||[]).forEach(function(d){ c+=fluidTotals(d).net; }); return c; }
 function fluidDay(p,date){ return (p.fluids||[]).find(function(d){return d.date===date;}); }
+function isUrine(it){ return /urine|بول/i.test(String((it&&it.label)||'')); }
+function urineMode(it){ return (it&&it.umode)==='6h' ? '6h' : 'h'; }
+function urineUval(it){ return urineMode(it)==='6h' ? (it.dose||'') : (it.rate||''); }
+function urineHourly(it){ const v=parseFloat(urineUval(it))||0; return urineMode(it)==='6h' ? v/6 : v; }
+function urineHint(it){ const hr=Math.round(urineHourly(it)*10)/10; return '= '+hr+' mL/h · '+itemVol(it)+' mL/day'; }
 function icuDay(p){ if(!p.adm) return 1; const d=new Date(p.adm+'T00:00:00'), n=new Date(todayISO()+'T00:00:00'); return Math.max(1,Math.round((n-d)/86400000)+1); }
 function pbwOf(p){ const h=parseFloat(p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
 function mapOf(p){ const v=p.vitals||{}; if(v.sbp&&v.dbp) return String(Math.round((+v.sbp+2*+v.dbp)/3)); return v.map||''; }
@@ -770,7 +778,7 @@ function rollFluids(p){
  const days=(p.fluids||[]).slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
  const last=days[days.length-1];
  if(!last||last.date===t) return false;
- const items=(last.items||[]).map(function(it){ return {id:uid('fi'),label:it.label||'',kind:it.kind||'in',mode:it.mode||'rate',rate:it.rate||'',hours:it.hours||'24',dose:it.dose||'',every:it.every||'8',vol:''}; });
+ const items=(last.items||[]).map(function(it){ return {id:uid('fi'),label:it.label||'',kind:it.kind||'in',mode:it.mode||'rate',umode:it.umode||'',rate:'',hours:it.hours||'24',dose:'',every:it.every||'8',vol:''}; });
  if(!items.length) return false;
  p.fluids=p.fluids||[]; p.fluids.push({id:uid('f'),date:t,items:items});
  return true;
@@ -853,16 +861,28 @@ window.addEventListener('hashchange',function(){render();});
 function rollDays(){
  const t=todayISO(); let changed=false;
  Object.keys(DB.patients).forEach(function(k){
-  const p=DB.patients[k]; if(!p||!p.vitals) return;
+  const p=DB.patients[k]; if(!p) return;
   const v=p.vitals;
-  if(!v.day){ v.day=t; return; }
-  if(v.day!==t){
-   p.vitalsPrev={sbp:v.sbp,dbp:v.dbp,hr:v.hr,spo2:v.spo2,temp:v.temp,gcs:v.gcs,urine:v.urine,ts:v.ts,day:v.day};
-   p.vitals={sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:t};
-   changed=true;
+  if(v){
+   if(!v.day){ v.day=t; }
+   else if(v.day!==t){
+    p.vitalsPrev={sbp:v.sbp,dbp:v.dbp,hr:v.hr,spo2:v.spo2,temp:v.temp,gcs:v.gcs,urine:v.urine,ts:v.ts,day:v.day};
+    p.vitals={sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:t};
+    changed=true;
+   }
   }
+  try{ if(rollFluids(p)) changed=true; }catch(e){}
+  try{
+   if(!p.balDay) p.balDay=t;
+   else if(p.balDay!==t){ p.bal={in:'',out:'',cum:''}; p.balDay=t; changed=true; }
+  }catch(e){}
+  try{
+   const ls=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
+   const lastSet=ls[ls.length-1];
+   if(lastSet && lastSet.date && lastSet.date<t && !Object.keys(lastSet.vals||{}).length){ lastSet.date=t; changed=true; }
+  }catch(e){}
  });
- if(changed) saveSoon();
+ if(changed){ try{ persist(); }catch(e){ saveSoon(); } }
 }
 function remSlot(){
  const h=new Date().getHours();
@@ -883,6 +903,21 @@ function maybeNotify(){
   } else { try{ new Notification('تسليم العناية · ICU Handover',{body:body}); }catch(e){} }
  }catch(e){}
 }
+var __dayMark=todayISO();
+function dayTick(){
+ const t=todayISO(); if(t===__dayMark) return;
+ __dayMark=t; try{ rollDays(); }catch(e){} try{ render(); }catch(e){}
+}
+function scheduleMidnight(){
+ try{
+  const n=new Date();
+  const nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,20).getTime();
+  setTimeout(function(){ dayTick(); scheduleMidnight(); }, Math.max(2000, nx-n.getTime()));
+ }catch(e){}
+}
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) dayTick(); });
+window.addEventListener('focus', dayTick);
+window.addEventListener('pageshow', dayTick);
 function growTA(el){ if(!el||el.tagName!=='TEXTAREA') return; el.style.height='auto'; const h=Math.max(el.scrollHeight, 40); el.style.height=h+'px'; }
 function growTAs(root){ (root||document).querySelectorAll('textarea.ta').forEach(function(t){ growTA(t); }); }
 function render(){
@@ -1244,21 +1279,31 @@ function sectionBody(p,sec,bed){
    h+=(d.items||[]).map(function(it){
     const mode=it.mode||'rate';
     const auto=mode==='q' ? ((parseFloat(it.dose)||0)>0 && (parseFloat(it.every)||0)>0) : ((parseFloat(it.rate)||0)>0);
-    return '<div class="fitem"><div class="frow">'+
+    const urine=isUrine(it), um=urineMode(it);
+    const row1='<div class="frow">'+
      '<input class="in sm2" style="flex:1;min-width:0" data-f="fluid.label" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.label)+'" placeholder="Item">'+
      '<button class="fkind tgl '+(it.kind==='in'?'fkin':'fkout')+'" data-act="flipkind" data-fid="'+d.id+'" data-iid="'+it.id+'" title="tap to switch in / out">'+(it.kind==='in'?'in':'out')+'</button>'+
-     '<button class="mini" data-act="delfitem" data-fid="'+d.id+'" data-iid="'+it.id+'">✕</button></div>'+
-     '<div class="frow"><div class="seg">'+
-     '<button class="segbtn'+(mode==='rate'?' on':'')+'" data-act="fimode" data-mode="rate" data-fid="'+d.id+'" data-iid="'+it.id+'">معدل \\ Rate</button>'+
-     '<button class="segbtn'+(mode==='q'?' on':'')+'" data-act="fimode" data-mode="q" data-fid="'+d.id+'" data-iid="'+it.id+'">كل X ساعة \\ Every X h</button>'+
-     '</div></div>'+
-     '<div class="frow fval">'+
-     (mode==='q'
-      ? '<label class="dlab vstack">كمية \\ Dose<span class="ub"><input class="lin" inputmode="decimal" data-f="fluid.dose" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.dose||'')+'"><i>mL</i></span></label>'+
-        '<label class="dlab vstack">كل \\ Every<span class="ub"><input class="lin" inputmode="numeric" data-f="fluid.every" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.every||'8')+'"><i>h</i></span></label>'
-      : '<label class="dlab vstack">معدل \\ Rate<span class="ub"><input class="lin" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'"><i>mL/h</i></span></label>'+
-        '<label class="dlab vstack">ساعات \\ Hours<span class="ub"><input class="lin" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"><i>h</i></span></label>')+
-     '</div>'+
+     '<button class="mini" data-act="delfitem" data-fid="'+d.id+'" data-iid="'+it.id+'">✕</button></div>';
+    const valBlock = urine
+     ? '<div class="frow fval">'+
+       '<label class="dlab vstack">البول \\ Urine<span class="ub"><input class="lin" inputmode="decimal" data-f="fluid.uval" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(urineUval(it))+'"><i>'+(um==='h'?'mL/h':'mL/6h')+'</i></span></label>'+
+       '<div class="seg useg">'+
+       '<button class="segbtn'+(um==='h'?' on':'')+'" data-act="umode" data-mode="h" data-fid="'+d.id+'" data-iid="'+it.id+'">mL/h</button>'+
+       '<button class="segbtn'+(um==='6h'?' on':'')+'" data-act="umode" data-mode="6h" data-fid="'+d.id+'" data-iid="'+it.id+'">6h</button>'+
+       '</div></div>'+
+       '<div class="frow"><span class="uhint" data-uhint="'+it.id+'">'+urineHint(it)+'</span></div>'
+     : '<div class="frow"><div class="seg">'+
+       '<button class="segbtn'+(mode==='rate'?' on':'')+'" data-act="fimode" data-mode="rate" data-fid="'+d.id+'" data-iid="'+it.id+'">معدل \\ Rate</button>'+
+       '<button class="segbtn'+(mode==='q'?' on':'')+'" data-act="fimode" data-mode="q" data-fid="'+d.id+'" data-iid="'+it.id+'">كل X ساعة \\ Every X h</button>'+
+       '</div></div>'+
+       '<div class="frow fval">'+
+       (mode==='q'
+        ? '<label class="dlab vstack">كمية \\ Dose<span class="ub"><input class="lin" inputmode="decimal" data-f="fluid.dose" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.dose||'')+'"><i>mL</i></span></label>'+
+          '<label class="dlab vstack">كل \\ Every<span class="ub"><input class="lin" inputmode="numeric" data-f="fluid.every" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.every||'8')+'"><i>h</i></span></label>'
+        : '<label class="dlab vstack">معدل \\ Rate<span class="ub"><input class="lin" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'"><i>mL/h</i></span></label>'+
+          '<label class="dlab vstack">ساعات \\ Hours<span class="ub"><input class="lin" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"><i>h</i></span></label>')+
+       '</div>';
+    return '<div class="fitem">'+row1+valBlock+
      '<div class="frow fval">'+
      '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' crit':'')+'" style="'+(auto?';border-color:var(--green)':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'"></label>'+
      (auto?'<span class="fauto">auto</span>':'')+
@@ -2177,6 +2222,15 @@ document.addEventListener('click', function(e){
  if(act==='lgrp'){ const k=ds.k; UI.lgrp[k]=UI.lgrp[k]?0:1; const g=el.closest('.lgrp'); if(g) g.classList.toggle('closed',!UI.lgrp[k]); return; }
  if(act==='addfday'&&p){ p.fluids=p.fluids||[]; const d=todayISO(); if(!fluidDay(p,d)) p.fluids.push({id:uid('f'),date:d,items:FLUID_DEFAULTS.map(function(x){return {id:uid('fi'),label:x[0],kind:x[1],vol:'',rate:'',hours:'24'};})}); persist(); render(); return; }
  if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:'',rate:'',hours:'24'}); persist(); render(); } return; }
+ if(act==='umode'&&p){
+  const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;});
+  if(d){ const it=(d.items||[]).find(function(i){return i.id===ds.iid;});
+   if(it){ const cur=parseFloat(urineUval(it))||0;
+    if(ds.mode==='6h'){ it.umode='6h'; it.dose=cur?String(Math.round(cur*6*10)/10):''; it.mode='q'; it.every='6'; }
+    else { it.umode='h'; it.rate=cur?String(Math.round(cur/6*10)/10):''; it.mode='rate'; it.hours=it.hours||'24'; }
+    persist(); render(); } }
+  return;
+ }
  if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
  if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
  if(act==='editallergy'&&p){ const v=prompt('الحساسية / Allergies:',p.safety.allergy||''); if(v===null) return; p.safety.allergy=v.trim(); persist(); render(); return; }
@@ -2275,6 +2329,22 @@ document.addEventListener('input', function(e){
    it[f.split('.')[1]]=v;
    const volEl=document.querySelector('[data-f="fluid.vol"][data-iid="'+it.id+'"]');
    if(volEl) volEl.value=itemVol(it);
+   saveSoon();
+  }
+  return;
+ }
+ if(f==='fluid.uval'){
+  const d=(p.fluids||[]).find(function(x){return x.id===el.getAttribute('data-fid');});
+  if(!d) return;
+  const it=(d.items||[]).find(function(i){return i.id===el.getAttribute('data-iid');});
+  if(it){
+   const num=String(v||'').replace(/[^0-9.]/g,'');
+   const um=(it.umode==='6h')?'6h':'h';
+   if(um==='6h'){ it.dose=num; it.mode='q'; it.every='6'; } else { it.rate=num; it.mode='rate'; it.hours=it.hours||'24'; }
+   const volEl=document.querySelector('[data-f="fluid.vol"][data-iid="'+it.id+'"]');
+   if(volEl) volEl.value=itemVol(it);
+   const hint=document.querySelector('[data-uhint="'+it.id+'"]');
+   if(hint) hint.textContent=urineHint(it);
    saveSoon();
   }
   return;
