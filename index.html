@@ -896,6 +896,8 @@ function splitMeds(txt){
 function normP(p){
  if(!p) return p;
  p.vitals=p.vitals||{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:''};
+ p.vitalsLog=p.vitalsLog||[];
+ if(!p.vitalsLog.length && p.vitalsPrev && (p.vitalsPrev.sbp||p.vitalsPrev.hr)){ const q=p.vitalsPrev; p.vitalsLog.push({id:uid('v'),date:q.day||'',time:q.ts||'',sbp:q.sbp||'',dbp:q.dbp||'',map:'',hr:q.hr||'',spo2:q.spo2||'',temp:q.temp||'',gcs:q.gcs||'',urine:q.urine||''}); }
  if(!p.vitals.day) p.vitals.day=todayISO();
  p.nor=p.nor||{dose:'',trend:'',ts:'',amp:'4',dil:'50',rate:''};
  p.dob=p.dob||{dose:'',ts:'',amp:'250',dil:'50',rate:''};
@@ -932,10 +934,42 @@ function normP(p){
  return p;
 }
 function loadDB(){
- try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.v===1&&o.beds&&o.patients){ Object.keys(o.patients).forEach(function(k){ normP(o.patients[k]); }); DB=o; return; } } }catch(e){}
+ const prevK=KEY+'-prev', badK=KEY+'-bad';
+ let raw=null;
+ try{ raw=localStorage.getItem(KEY); }catch(e){ raw=null; }
+ if(raw){
+  let ok=false;
+  try{ const o=JSON.parse(raw); if(o&&o.v===1&&o.beds&&o.patients){ Object.keys(o.patients).forEach(function(k){ normP(o.patients[k]); }); DB=o; ok=true; } }catch(e){}
+  if(ok) return;
+  try{ localStorage.setItem(badK, raw); }catch(e){}
+  try{
+   const pr=localStorage.getItem(prevK);
+   if(pr){ const o2=JSON.parse(pr); if(o2&&o2.v===1&&o2.beds&&o2.patients){ Object.keys(o2.patients).forEach(function(k){ normP(o2.patients[k]); }); DB=o2; persist(); window.__recovered=true; return; } }
+  }catch(e){}
+  window.__corrupt=true;
+ }
  DB=seed(); persist();
 }
-function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ toast('Could not save on this device'); } }
+function saveBanner(){
+ let el=document.getElementById('__savebar');
+ const bad=window.__saveFail, rec=window.__recovered, cor=window.__corrupt;
+ if(!bad&&!rec&&!cor){ if(el) el.remove(); return; }
+ if(!el){ el=document.createElement('div'); el.id='__savebar'; el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:600 12.5px/1.5 system-ui,sans-serif;text-align:center;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.4)'; document.body.appendChild(el); }
+ el.style.background=bad?'#a3282d':(cor?'#a3282d':'#8a6a1f');
+ el.textContent = bad ? '⚠ الحفظ فشل — البيانات مش محفوظة على الجهاز \\ SAVE FAILED — not stored on this device'
+   : (cor ? '⚠ البيانات المحفوظة كانت تالفة — شغال على نسخة جديدة \\ Saved data was corrupt — running fresh'
+          : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
+ el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
+}
+function persist(){
+ try{
+  const cur=localStorage.getItem(KEY);
+  if(cur) localStorage.setItem(KEY+'-prev', cur);
+  localStorage.setItem(KEY, JSON.stringify(DB));
+  window.__saveFail=false;
+ }catch(e){ window.__saveFail=true; }
+ try{ saveBanner(); }catch(e){}
+}
 let _saveT=null;
 function saveSoon(){ clearTimeout(_saveT); _saveT=setTimeout(persist,300); }
 
@@ -966,6 +1000,7 @@ const openTasks = p => (p.tasks||[]).filter(taskOpen).length;
 const TASK_STATUS={open:'Open',inprogress:'In progress',waiting:'Waiting',done:'Done',cancelled:'Cancelled'};
 const FLUID_DEFAULTS=[['IV fluids','in'],['Drugs / dilutions','in'],['Enteral feed','in'],['Blood products','in'],['Urine','out'],['Drains','out'],['Stool','out'],['Insensible loss','out']];
 function itemVol(it){
+ if(isUrine(it)&&urineMode(it)==='6h'){ const u=urineNum(it); return u===null?0:Math.round(u); }
  if((it.mode||'rate')==='q'){ const d=parseFloat(it.dose)||0, ev=parseFloat(it.every)||0; if(d>0&&ev>0) return Math.round(d*(24/ev)); return parseFloat(it.vol)||0; }
  const r=parseFloat(it.rate); if(r>0){ const h=parseFloat(it.hours); return Math.round(r*(h>0?h:24)); } return parseFloat(it.vol)||0; }
 function fluidTotals(day){ let i=0,o=0; (day.items||[]).forEach(function(x){ const v=itemVol(x); if(x.kind==='in') i+=v; else o+=v; }); return {in:i,out:o,net:i-o}; }
@@ -974,8 +1009,10 @@ function fluidDay(p,date){ return (p.fluids||[]).find(function(d){return d.date=
 function isUrine(it){ return /urine|بول/i.test(String((it&&it.label)||'')); }
 function urineMode(it){ return (it&&it.umode)==='6h' ? '6h' : 'h'; }
 function urineUval(it){ return urineMode(it)==='6h' ? (it.dose||'') : (it.rate||''); }
-function urineHourly(it){ const v=parseFloat(urineUval(it))||0; return urineMode(it)==='6h' ? v/6 : v; }
-function urineHint(it){ const hr=Math.round(urineHourly(it)*10)/10; return '= '+hr+' mL/h · '+itemVol(it)+' mL/day'; }
+function urineNum(it){ const s=String(urineUval(it)||'').replace(/[^0-9.]/g,''); if(s==='') return null; const n=parseFloat(s); return isFinite(n)?n:null; }
+function urineHas(it){ return urineNum(it)!==null; }
+function urineHourly(it){ const v=urineNum(it); if(v===null) return null; return urineMode(it)==='6h' ? v/6 : v; }
+function urineHint(it){ if(!urineHas(it)) return 'مفيش قياس \\ no measurement'; const hr=Math.round(urineHourly(it)*10)/10; return '= '+hr+' mL/h · '+itemVol(it)+' mL/day'; }
 function icuDay(p){ if(!p.adm) return 1; const d=new Date(p.adm+'T00:00:00'), n=new Date(todayISO()+'T00:00:00'); return Math.max(1,Math.round((n-d)/86400000)+1); }
 function pbwOf(p){ const h=parseFloat(p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
 function mapOf(p){ const v=p.vitals||{}; if(v.sbp&&v.dbp) return String(Math.round((+v.sbp+2*+v.dbp)/3)); return v.map||''; }
@@ -1073,6 +1110,8 @@ function rollDays(){
   if(v){
    if(!v.day){ v.day=t; }
    else if(v.day!==t){
+    p.vitalsLog=p.vitalsLog||[];
+    if(v.sbp||v.hr||v.spo2||v.temp||v.gcs||v.urine) p.vitalsLog.push({id:uid('v'),date:v.day||'',time:v.ts||'',sbp:v.sbp||'',dbp:v.dbp||'',map:v.map||'',hr:v.hr||'',spo2:v.spo2||'',temp:v.temp||'',gcs:v.gcs||'',urine:v.urine||''});
     p.vitalsPrev={sbp:v.sbp,dbp:v.dbp,hr:v.hr,spo2:v.spo2,temp:v.temp,gcs:v.gcs,urine:v.urine,ts:v.ts,day:v.day};
     p.vitals={sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:t};
     changed=true;
@@ -1160,7 +1199,8 @@ const ARCHIVE='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" 
 function hdr(title,sub,action){
  return '<div class="hd"><div class="t"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></div>'+(action||'')+'</div>';
 }
-const DEMO='<p class="demo">Demo build — all patient data below is fictional. Everything is stored on this device only.</p>';
+const DEMO_TXT='<p class="demo">البيانات محفوظة على الجهاز ده فقط — اعمل نسخة احتياطية بانتظام \\ Data is stored on this device only — back it up regularly.</p>';
+function demoBanner(){ return (DB&&DB.demo===false)?'':DEMO_TXT; }
 
 function tagsHtml(p,edit){
  const arr=[['vent','Ventilated'],['nor','Noradrenaline'],['flu','IV fluids']];
@@ -1295,15 +1335,10 @@ function urineAlert(p){
  const W=parseFloat(p.weight)||0;
  if(!W) return '';
  const days=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
- const d0=days[0];
  let hourly=null, hrs=null;
- if(d0){
-  const u=(d0.items||[]).filter(isUrine)[0];
-  if(u){ hourly=urineHourly(u); hrs=(urineMode(u)==='6h')?6:(parseFloat(u.hours)||24); }
- }
- if(hourly===null){
-  const vu=parseFloat(String((p.vitals||{}).urine||'').replace(/[^0-9.]/g,''));
-  if(isFinite(vu)){ hourly=vu*W; hrs=6; }
+ for(let i=0;i<days.length && hourly===null;i++){
+  const u=(days[i].items||[]).filter(isUrine)[0];
+  if(u&&urineHas(u)){ hourly=urineHourly(u); hrs=(urineMode(u)==='6h')?6:(parseFloat(u.hours)||24); }
  }
  if(hourly===null) return '';
  if(!(hrs>=6)) return '';
@@ -1314,8 +1349,8 @@ function urineAlert(p){
  const lvl=anuria?'red':'amber';
  const title=anuria?'انقطاع البول \\ Urine stopped':'قلة البول \\ Urine low';
  const crit=anuria?'Anuria: under 0.1 mL/kg/h (or none) for 6 h':'Oliguria: under 0.5 mL/kg/h for 6 h (KDIGO stage 1)';
- return '<div class="scard urineal '+lvl+'"><div class="rhead"><b>'+title+'</b><span>'+per+' mL/kg/h · 6 h</span></div>'+
-  '<p class="lnote" style="margin:0">'+crit+' · weight '+W+' kg → under '+thr+' mL/h for 6 h. A prompt to check, not a prescription.</p></div>';
+ return '<div class="scard urineal '+lvl+'"><div class="rhead"><b>'+title+'</b><span>'+per+' mL/kg/h · '+hrs+' h</span></div>'+
+  '<p class="lnote" style="margin:0">'+crit+' · weight '+W+' kg → under '+thr+' mL/h for '+hrs+' h. A prompt to check, not a prescription.</p></div>';
 }
 function vtInfo(p){
  const pbw=pbwOf(p); if(!pbw) return null;
@@ -1349,7 +1384,7 @@ function vasoLive(kind){
  o.dose=(d===null?'':String(d));
  const box=document.querySelector('[data-vdose="'+kind+'"]'); if(box) box.textContent=(d===null?'—':d);
  const w=document.querySelector('[data-vw="'+kind+'"]');
- if(w) w.textContent= W? (c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+d+' mcg/kg/min') : 'Add the patient weight to convert.';
+ if(w) w.textContent= W? ('final vol '+c.dil+' ml → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+d+' mcg/kg/min') : 'Add the patient weight to convert.';
  saveSoon();
 }
 function vasoBlock(p){
@@ -1361,12 +1396,12 @@ function vasoBlock(p){
    const mcghr=rate*c.conc, mcgmin=mcghr/60;
    const doseCalc=W?Math.round(mcgmin/W*1000)/1000:null;
    const work=W
-     ?(c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+doseCalc+' mcg/kg/min')
+     ?('final vol '+c.dil+' ml → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+doseCalc+' mcg/kg/min')
      :'Add the patient weight to convert.';
    const amps=(kind==='nor')?[['4','4 mg'],['8','8 mg']]:[['250','250 mg'],['500','500 mg']];
    return '<div class="vaso"><div class="vname">'+label+'</div>'+
     '<div class="vrow"><select data-f="'+kind+'.amp" onchange="vasoLive(\''+kind+'\')">'+amps.map(function(a){return '<option value="'+a[0]+'"'+(String(o.amp||amps[0][0])===a[0]?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+
-    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml diluent</span></div>'+
+    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml نهائي \\ final vol</span></div>'+
     '<div class="vrow"><input class="in vs" data-f="'+kind+'.rate" value="'+esc(o.rate||'')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml/hr</span>'+
     '<div class="in ro" data-vdose="'+kind+'" style="width:calc(74px * var(--sc));flex:none;text-align:center">'+(doseCalc===null?'—':doseCalc)+'</div><span class="vunit">mcg/kg/min (auto)</span></div>'+
     '<div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></div>';
@@ -1411,8 +1446,9 @@ function careView(){
   '<button class="pillbtn" data-act="addbed2">+ Bed</button>'+
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
   '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
- h+=DEMO;
+ h+=demoBanner();
  h+='<a class="archlink" href="#/archive">'+ARCHIVE+'<span>الأرشيف \\ Archive'+((DB.archive||[]).length?' · '+(DB.archive||[]).length:'')+'</span></a>';
+ h+='<button class="archlink" data-act="importjson" style="cursor:pointer;background:none;font:inherit">⤓<span>استيراد \\ Import</span></button>';
  const grps=[];
  beds.forEach(function(b){ const p=pOfBed(b); const g=String((p&&p.grp)||b.grp||'').trim(); if(g&&grps.indexOf(g)<0) grps.push(g); });
  const F=UI.bedFilter||{};
@@ -1792,6 +1828,15 @@ function sectionBody(p,sec,bed){
   '</div>';
  if(!onNor||!onVent) h+='<p class="lnote" style="margin:7px 0 0">'+(!onNor?'Nor / Nor trend: شغّل تاج «Noradrenaline». ':'')+(!onVent?'FiO2 / PEEP: شغّل تاج «Ventilated».':'')+'</p>';
  h+=tagsHtml(p,true)+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>قياسات محفوظة \\ Saved readings</b>'+(p.vitalsLog&&p.vitalsLog.length?'<span class="num">'+p.vitalsLog.length+'</span>':'')+'</div>';
+ h+='<button class="btn sm3" data-act="savevitals" style="margin:0 0 7px">+ سجّل القياسات \\ Save reading</button>';
+ (function(){ const vl=(p.vitalsLog||[]).slice(-6).reverse();
+  if(!vl.length){ h+='<div class="empty">مفيش قياسات محفوظة \\ No saved readings</div>'; return; }
+  h+=vl.map(function(e){ return '<div class="cline" style="margin-top:5px"><span class="ci">'+esc(fmtDate(e.date))+' '+esc(e.time||'')+'</span>'+
+   '<span class="ci">BP '+esc(e.sbp||'—')+'/'+esc(e.dbp||'—')+'</span><span class="ci">HR '+esc(e.hr||'—')+'</span><span class="ci">SpO2 '+esc(e.spo2||'—')+'</span>'+
+   '<span class="ci">T '+esc(e.temp||'—')+'</span><span class="ci">GCS '+esc(e.gcs||'—')+'</span><span class="ci">U '+esc(e.urine||'—')+'</span></div>'; }).join('');
+ })();
+ h+='</div>';
  h+=urineAlert(p);
  h+=vasoBlock(p);
  h+=renalAlert(p);
@@ -2499,11 +2544,17 @@ run:v=>{ const f=(v.una*v.pcr)/(v.pna*v.ucr)*100;
 return {val:Math.round(f*10)/10,unit:"%",label:f<1?"Pre-renal likely":f<=2?"Borderline":"Intrinsic · ATN likely",cls:f<1?"g":f<=2?"a":"r",
 note:"الـ diuretics بترفع الـ FeNa، فاستخدم FeUrea في الحالة دي."};}},
 {g:"Renal & electrolytes",id:"crcl",name:"Creatinine clearance",ar:"تصفية الكرياتينين",src:"Cockcroft-Gault",
-f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"wt",l:"Weight",u:"kg",min:20,max:250},{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},
-{k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]}],
-run:v=>{ let c=((140-v.age)*v.wt)/(72*v.cr); if(v.sex===1) c*=0.85;
-return {val:Math.round(c),unit:"mL/min",label:c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure",cls:c>=60?"g":c>=30?"a":"r",
-note:"يُستخدم لتعديل جرعات الأدوية",note2:"مش eGFR"};}},
+f:[{k:"age",l:"Age",u:"years",min:18,max:110},{k:"wt",l:"Weight (actual)",u:"kg",min:20,max:250},{k:"cr",l:"Creatinine",u:"mg/dL",min:0.2,max:15,step:0.1},
+{k:"sex",l:"Sex",type:"choice",opts:[["Male",0],["Female",1]]},
+{k:"ht",l:"Height (for IBW)",u:"cm",min:120,max:220,optional:true},
+{k:"basis",l:"Weight to use",type:"choice",opts:[["Actual",0],["IBW",1],["AdjBW",2]]}],
+run:v=>{ const base=(v.sex===1)?45.5:50; const ibw=base+0.91*(v.ht-152.4);
+let wt=v.wt, used="Actual", note2="مش eGFR";
+if(v.basis===1){ if(v.ht>=120){ wt=Math.round(ibw*10)/10; used="IBW"; } else { note2="محتاج الطول لحساب IBW — استخدمت الوزن الفعلي"; } }
+if(v.basis===2){ if(v.ht>=120){ wt=Math.round((ibw+0.4*(v.wt-ibw))*10)/10; used="AdjBW"; } else { note2="محتاج الطول لحساب AdjBW — استخدمت الوزن الفعلي"; } }
+let c=((140-v.age)*wt)/(72*v.cr); if(v.sex===1) c*=0.85;
+return {val:Math.round(c),unit:"mL/min",label:(c>=90?"طبيعي":c>=60?"Mild impairment":c>=30?"Moderate impairment":c>=15?"Severe impairment":"Kidney failure")+" · "+used+" "+wt+" kg",cls:c>=60?"g":c>=30?"a":"r",
+note:"الوزن المستخدم: "+used+" "+wt+" kg — للجنتاميسين/الأميكاسين استخدم AdjBW لو الوزن أعلى من IBW؛ للكوليستين استخدم IBW",note2:note2};}},
 {g:"Renal & electrolytes",id:"uo",name:"Urine output",ar:"معدل البول وتصنيف KDIGO",src:"KDIGO 2012 · Table 2",
 f:[{k:"vol",l:"Urine volume",u:"mL",min:0,max:8000},{k:"wt",l:"Weight",u:"kg",min:2,max:250},
 {k:"hrs",l:"Over hours",u:"ساعات · المدة اللي اتجمع فيها البول",min:1,max:48}],
@@ -2987,6 +3038,7 @@ document.addEventListener('click', function(e){
  if(act==='importjson'){ openImport(); return; }
  if(act==='impfile'){ impPickFile(); return; }
  if(act==='impmerge'){ impApply('merge'); return; }
+ if(act==='savevitals'){ saveVitals(); return; }
  if(act==='impreplace'){ impApply('replace'); return; }
  if(act==='resetdemo'){ if(confirm('Reset to demo data? Your edits will be lost.')){ DB=seed(); persist(); closeModal(); render(); toast('Demo data restored'); } return; }
  if(act==='adddevice'&&p){ p.devices=p.devices||[]; p.devices.push({id:uid('dv'),name:'',date:todayISO()}); persist(); render(); return; }
@@ -3528,6 +3580,16 @@ function restorePatient(enc){
  DB.archive=(DB.archive||[]).filter(function(x){return x!==enc;});
  persist(); closeModal(); go('#/bed/'+bed.id); toast('Restored to bed '+bed.no);
 }
+function saveVitals(){
+ const p=curP(); if(!p) return;
+ const v=p.vitals||{}, t=nowTime();
+ p.vitalsLog=p.vitalsLog||[];
+ const last=p.vitalsLog[p.vitalsLog.length-1];
+ if(last&&last.date===todayISO()&&last.time===t){ toast('القياس متسجل بالفعل \\ Already saved'); return; }
+ p.vitalsLog.push({id:uid('v'),date:todayISO(),time:t,sbp:v.sbp||'',dbp:v.dbp||'',map:mapOf(p)||'',hr:v.hr||'',spo2:v.spo2||'',temp:v.temp||'',gcs:v.gcs||'',urine:v.urine||''});
+ p.updatedAt=fmtDate(todayISO())+' '+t;
+ persist(); render(); toast('القياس اتسجل \\ Reading saved');
+}
 function downloadBlob(name, blob){
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a'); a.href=url; a.download=name;
@@ -3569,7 +3631,7 @@ function impApply(mode){
  const o=r.o;
  Object.keys(o.patients).forEach(function(k){ const p=o.patients[k]; if(p){ p.enc=p.enc||k; normP(p); } });
  if(mode==='replace'){
-  o.archive=o.archive||[]; DB=o; persist(); closeModal(); render(); toast('تم الاستبدال \\ Replaced'); return;
+  o.archive=o.archive||[]; o.demo=false; DB=o; persist(); closeModal(); render(); toast('تم الاستبدال \\ Replaced'); return;
  }
  const byNo={}; DB.beds.forEach(function(b){ byNo[String(b.no)]=b; });
  let added=0, upd=0;
@@ -3589,7 +3651,7 @@ function impApply(mode){
    if(pid){ DB.patients[pid]=o.patients[pid]; added++; }
   }
  });
- persist(); closeModal(); render();
+ DB.demo=false; persist(); closeModal(); render();
  toast('تم الدمج \\ Merged · '+added+' جديد \\ new · '+upd+' محدّث \\ updated');
 }
 function copyPlans(){

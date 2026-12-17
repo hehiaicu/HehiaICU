@@ -422,6 +422,29 @@ function abxNums(){
  try{ if(typeof creatNow==='function'){ const c=creatNow(p); if(c&&c.cur) cr=c.cur.v; } }catch(e){}
  return {p:p, weight:isFinite(w)?w:null, crcl:crcl, cr:cr, bed:abxBedNo(p)};
 }
+function abxIBW(p){ const h=parseFloat(p&&p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
+function abxAdjBW(p){ const ibw=abxIBW(p); const w=parseFloat(p&&p.weight); if(ibw===null||!isFinite(w)) return null; return Math.round((ibw+0.4*(w-ibw))*10)/10; }
+function abxBasisOf(name){
+ const n=String(name||'').toLowerCase();
+ if(/amikacin|gentamicin|tobramycin|streptomycin|netilmicin/.test(n)) return 'adj';
+ if(/colist/.test(n)) return 'ibw';
+ return 'actual';
+}
+function abxDoseWeight(x){
+ const c=abxNums(); const p=c.p; const basis=abxBasisOf(x&&x.name);
+ const actual=c.weight, ibw=abxIBW(p), adj=abxAdjBW(p);
+ let w=actual, used='الوزن الفعلي \\ actual', why='';
+ if(basis==='adj'){ if(adj!==null){ w=adj; used='AdjBW'; why='IBW '+ibw+' kg'; } else { used='الوزن الفعلي \\ actual'; why='محتاج الطول لحساب AdjBW'; } }
+ if(basis==='ibw'){ if(ibw!==null){ w=ibw; used='IBW'; why='AdjBW '+adj+' kg'; } else { used='الوزن الفعلي \\ actual'; why='محتاج الطول لحساب IBW'; } }
+ return {w:(isFinite(w)?w:null), used:used, why:why, actual:actual, ibw:ibw, adj:adj};
+}
+function abxCrclW(p,W){
+ const cr=parseFloat(p&&p.age!==undefined?0:0); const age=parseFloat(p&&p.age);
+ let c=null; try{ if(typeof creatNow==='function'){ const q=creatNow(p); if(q&&q.cur) c=q.cur.v; } }catch(e){}
+ const crn=parseFloat(c); if(!isFinite(age)||!isFinite(crn)||crn<=0||!W) return null;
+ let v=((140-age)*W)/(72*crn); if(p.sex==='Female') v*=0.85;
+ return Math.round(v);
+}
 function abxStrip(){
  const c=abxNums();
  if(!c.p) return '<div class="abx-pt">مفيش عيان مفتوح · افتح ملف عيان الأول عشان الجرعات تتحسب من وزنه وكليته.</div>';
@@ -539,9 +562,11 @@ function egyWeightDose(x,weight){
   return {perKg:(lo===hi?String(lo):lo+'–'+hi), mg:(a===b? a+' mg' : a+'–'+b+' mg'), cap:cap};
  }
  if(wb.mg_per_kg_maintenance){
-  var mm=Math.round(+wb.mg_per_kg_maintenance*weight);
+  var pk=+wb.mg_per_kg_maintenance;
+  var perDose=Math.round(pk*weight), daily=perDose*2, capD=wb.max_daily_mg||null, capped=false;
+  if(capD&&daily>capD){ perDose=Math.floor(capD/2); daily=perDose*2; capped=true; }
   var ld=wb.mg_per_kg_loading?Math.round(+wb.mg_per_kg_loading*weight):null;
-  return {perKg:String(wb.mg_per_kg_maintenance), mg:mm+' mg', load:ld?(ld+' mg'):'', cap:wb.max_daily_mg||null, perDay:true};
+  return {perKg:String(pk), mg:perDose+' mg', load:ld?(ld+' mg'):'', cap:capD, perDay:true, daily:daily, capped:capped};
  }
  return null;
 }
@@ -556,8 +581,12 @@ function egyCalcBlock(x){
  if(band){ ln+=' · band <b>'+esc(band.crcl)+'</b> → '+esc(band.dose); }
  else if(c.crcl!==null){ ln+=' · مفيش شريحة مطابقة في الجدول — راجع الجدول كامل تحت'; }
  h+=ln;
- const wd=egyWeightDose(x,c.weight);
- if(wd){ h+='<span class="cf">بالوزن '+esc(c.weight)+' kg: <b>'+esc(wd.perKg)+' mg/kg</b> = <b>'+esc(wd.mg)+'</b>'+(wd.load?' · تحميل '+esc(wd.load):'')+(wd.cap?' · أقصى '+esc(String(wd.cap))+' mg'+(wd.perDay?'/يوم':'/جرعة'):'')+'</span>'; }
+ const dw=abxDoseWeight(x);
+ const wd=egyWeightDose(x,dw.w);
+ if(wd){
+  const cc=abxCrclW(c.p,dw.w);
+  h+='<span class="cf">بالوزن <b>'+esc(String(dw.w))+' kg</b> ('+esc(dw.used)+(dw.why?' · '+esc(dw.why):'')+')'+(cc!==null?' · CrCl '+cc+' mL/min على الوزن ده':'')+': <b>'+esc(wd.perKg)+' mg/kg</b> = <b>'+esc(wd.mg)+'</b> /جرعة'+(wd.daily?' · <b>'+esc(String(wd.daily))+' mg/يوم</b>':'')+(wd.capped?' <span class="need">(السقف اليومي '+esc(String(wd.cap))+' mg طبّقته)</span>':'')+(wd.load?' · تحميل <b>'+esc(wd.load)+'</b> مرة واحدة':'')+(wd.cap?' · أقصى '+esc(String(wd.cap))+' mg'+(wd.perDay?'/يوم':'/جرعة'):'')+'</span>';
+ }
  if(band&&!/\d/.test(String(band.dose||''))){ h+='<span class="cf need">محتاج تأكيد — الشريحة دي مش فيها جرعة رقمية في المصدر</span>'; }
  h+='<span class="cf">من الفورمولاري المصري (EDA) — اقتراح للمراجعة، مش وصفة. راجع بروتوكول الوحدة.</span>';
  return h+'</div>';
