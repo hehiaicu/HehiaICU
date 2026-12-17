@@ -455,6 +455,9 @@ html,body{font-size:calc(17px * var(--sc))}
 .scard.renal{border-color:#7a5a22;background:#241d10}
 .fbar.fletters{gap:calc(6px * var(--sc))}
 .chip.flet{width:calc(28px * var(--sc));height:calc(26px * var(--sc));padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.rembar{background:#1d2a3a;border:calc(1px * var(--sc)) solid #2f5473;border-radius:calc(10px * var(--sc));padding:calc(9px * var(--sc));margin-bottom:calc(9px * var(--sc));display:flex;flex-direction:column;gap:calc(7px * var(--sc))}
+.rembar b{font-size:calc(11.5px * var(--sc));color:#9fd8ff;font-weight:600;line-height:1.35}
+.rembar .remrow{display:flex;gap:calc(6px * var(--sc));flex-wrap:wrap}
 .vaso{padding:calc(7px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #1e3446}
 .vaso:first-of-type{border-top:0;padding-top:0}
 .vaso .vname{font-size:calc(11px * var(--sc));color:#9fd8ff;font-weight:600;margin-bottom:calc(4px * var(--sc))}
@@ -570,7 +573,7 @@ const V=(sbp,dbp,hr,spo2,temp,gcs,urine,ts)=>({sbp:String(sbp),dbp:String(dbp),m
 const T=(text,owner,status)=>({id:uid('q'),text:text,owner:owner||'',status:status||'open',created:todayISO()});
 const P=(o)=>Object.assign({
  enc:o.enc,name:'',age:'',sex:'Male',weight:'',basic:'',tags:[],customTags:[],adm:todayISO(),
- vitals:{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''},
+ vitals:{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:''},vitalsPrev:null,
  nor:{dose:'',trend:'',ts:'',amp:'4',dil:'50',rate:''},dob:{dose:'',ts:'',amp:'250',dil:'50',rate:''},vent:{fio2:'',peep:'',mode:'',rate:''},bal:{in:'',out:'',cum:''},
  safety:{allergy:'',code:'Full',isolation:'',height:''},floor:'',grp:'',
  history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
@@ -678,7 +681,8 @@ return {
 
 function normP(p){
  if(!p) return p;
- p.vitals=p.vitals||{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''};
+ p.vitals=p.vitals||{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:''};
+ if(!p.vitals.day) p.vitals.day=todayISO();
  p.nor=p.nor||{dose:'',trend:'',ts:'',amp:'4',dil:'50',rate:''};
  p.dob=p.dob||{dose:'',ts:'',amp:'250',dil:'50',rate:''};
  p.vent=p.vent||{fio2:'',peep:'',mode:'',rate:''};
@@ -810,7 +814,41 @@ function currentRoute(){
 function go(h){ if(location.hash===h){ render(); } else location.hash=h; }
 window.addEventListener('hashchange',function(){render();});
 
+function rollDays(){
+ const t=todayISO(); let changed=false;
+ Object.keys(DB.patients).forEach(function(k){
+  const p=DB.patients[k]; if(!p||!p.vitals) return;
+  const v=p.vitals;
+  if(!v.day){ v.day=t; return; }
+  if(v.day!==t){
+   p.vitalsPrev={sbp:v.sbp,dbp:v.dbp,hr:v.hr,spo2:v.spo2,temp:v.temp,gcs:v.gcs,urine:v.urine,ts:v.ts,day:v.day};
+   p.vitals={sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:t};
+   changed=true;
+  }
+ });
+ if(changed) saveSoon();
+}
+function remSlot(){
+ const h=new Date().getHours();
+ if(h>=9&&h<21) return 'am';
+ if(h>=21) return 'pm';
+ return null;
+}
+function maybeNotify(){
+ try{
+  if(!('Notification' in window)||Notification.permission!=='granted') return;
+  const slot=remSlot(); if(!slot) return;
+  const key='icu-notif-'+todayISO()+'-'+slot;
+  if(localStorage.getItem(key)) return;
+  localStorage.setItem(key,'1');
+  const body='سجّل العلامات الحيوية \\ Record vitals';
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+   navigator.serviceWorker.ready.then(function(reg){ try{ reg.showNotification('تسليم العناية · ICU Handover',{body:body,tag:key}); }catch(e){} });
+  } else { try{ new Notification('تسليم العناية · ICU Handover',{body:body}); }catch(e){} }
+ }catch(e){}
+}
 function render(){
+ rollDays(); maybeNotify();
  const path=currentRoute();
  let html='', tab='patients';
  if(path.indexOf('/bed/')===0){ html=patientView(path.slice(5)); }
@@ -1231,14 +1269,16 @@ function sectionBody(p,sec,bed){
  }
  /* today */
  const v=p.vitals||{};
- let h='<div class="scard"><div class="scard-h"><b>لمحة سريعة \\ Snapshot</b><span>'+(p.updatedAt?('updated '+esc(p.updatedAt)):'not updated')+'</span></div>';
+ const pv=p.vitalsPrev||{};
+ let h=reminderBar(p);
+ h+='<div class="scard"><div class="scard-h"><b>لمحة سريعة \\ Snapshot</b><span>'+(p.updatedAt?('updated '+esc(p.updatedAt)):'not updated')+'</span></div>';
  const onNor=(p.tags||[]).indexOf('nor')>=0, onVent=(p.tags||[]).indexOf('vent')>=0;
  h+='<div class="sgrid3">'+
-  fld('SBP','vitals.sbp',v.sbp)+fld('DBP','vitals.dbp',v.dbp)+'<div class="fld"><span>MAP (auto)</span><div class="in ro">'+(mapOf(p)||'—')+'</div></div>'+
+  fld('SBP','vitals.sbp',v.sbp,undefined,pv.sbp)+fld('DBP','vitals.dbp',v.dbp,undefined,pv.dbp)+'<div class="fld"><span>MAP (auto)</span><div class="in ro">'+(mapOf(p)||'—')+'</div></div>'+
   '</div><div class="sgrid3" style="margin-top:7px">'+
-  fld('HR','vitals.hr',v.hr)+fld('SpO2 %','vitals.spo2',v.spo2)+fld('Temp °C','vitals.temp',v.temp)+
+  fld('HR','vitals.hr',v.hr,undefined,pv.hr)+fld('SpO2 %','vitals.spo2',v.spo2,undefined,pv.spo2)+fld('Temp °C','vitals.temp',v.temp,undefined,pv.temp)+
   '</div><div class="sgrid3" style="margin-top:7px">'+
-  fld('GCS','vitals.gcs',v.gcs)+fld('Urine ml/kg/h','vitals.urine',v.urine)+fld('Nor mcg/kg/min','nor.dose',p.nor.dose,onNor)+
+  fld('GCS','vitals.gcs',v.gcs,undefined,pv.gcs)+fld('Urine ml/kg/h','vitals.urine',v.urine,undefined,pv.urine)+fld('Nor mcg/kg/min','nor.dose',p.nor.dose,onNor)+
   '</div><div class="sgrid3" style="margin-top:7px">'+
   '<div class="fld'+(onNor?'':' off')+'"><span>Nor trend</span><select data-f="nor.trend"'+(onNor?'':' disabled')+'><option value="">—</option>'+['up','flat','down'].map(function(o){return '<option value="'+o+'"'+(p.nor.trend===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
   fld('FiO2 %','vent.fio2',p.vent.fio2,onVent)+fld('PEEP','vent.peep',p.vent.peep,onVent)+
@@ -1272,9 +1312,21 @@ function sectionBody(p,sec,bed){
  h+='<input class="in sm2" style="margin-top:5px" data-f="newtaskowner" id="nto" placeholder="Owner (optional)"></div>';
  return h;
 }
-function fld(label,path,val,on){
+function fld(label,path,val,on,ph){
  const off=(on===false);
- return '<div class="fld'+(off?' off':'')+'"><span>'+label+'</span><input data-f="'+path+'" inputmode="decimal" value="'+esc(val||'')+'" placeholder="—"'+(off?' disabled':'')+'></div>';
+ return '<div class="fld'+(off?' off':'')+'"><span>'+label+'</span><input data-f="'+path+'" inputmode="decimal" value="'+esc(val||'')+'" placeholder="'+esc(ph||'—')+'"'+(off?' disabled':'')+'></div>';
+}
+function reminderBar(p){
+ const slot=remSlot(); if(!slot) return '';
+ const key='icu-rem-'+todayISO()+'-'+slot+'-'+p.enc;
+ try{ if(localStorage.getItem(key)) return ''; }catch(e){}
+ const label=(slot==='am')?'9:00 AM':'9:00 PM';
+ let h='<div class="rembar"><b>⏰ '+label+' — سجّل العلامات الحيوية \\ Record vitals</b>';
+ h+='<div class="remrow">';
+ if(p.vitalsPrev&&(p.vitalsPrev.sbp||p.vitalsPrev.hr)) h+='<button class="btn sm3" data-act="fillprev">آخر قراءة \\ Fill from last round</button>';
+ if('Notification' in window&&Notification.permission==='default') h+='<button class="btn sm3 ghost" data-act="enablenotif">🔔 تنبيهات الجهاز \\ Device alerts</button>';
+ h+='<button class="btn sm3 ghost" data-act="dismissrem" data-key="'+key+'">تم \\ Dismiss</button></div></div>';
+ return h;
 }
 function labSet(p,si){
  const s=p.labs[si];
@@ -1995,6 +2047,9 @@ document.addEventListener('click', function(e){
  if(act==='open'){ go('#/bed/'+ds.bed); return; }
  if(act==='sec'){ go('#/bed/'+(bed?bed.id:'')+'?s='+ds.s); return; }
  if(act==='settings'){ openSettings(); return; }
+ if(act==='fillprev'){ const p=curP(); if(!p||!p.vitalsPrev) return; const pv=p.vitalsPrev; ['sbp','dbp','hr','spo2','temp','gcs','urine'].forEach(function(k){ if(!String(p.vitals[k]||'').trim()&&String(pv[k]||'').trim()) p.vitals[k]=pv[k]; }); p.vitals.ts=nowTime(); p.updatedAt=fmtDate(todayISO())+' '+nowTime(); persist(); render(); toast('Filled from the last round'); return; }
+ if(act==='dismissrem'){ try{ localStorage.setItem(ds.key,'1'); }catch(e){} render(); return; }
+ if(act==='enablenotif'){ try{ Notification.requestPermission().then(function(){ render(); }); }catch(e){} return; }
  if(act==='bedgrid'){ UI.bedGrid=!UI.bedGrid; try{localStorage.setItem('icu-bedgrid',UI.bedGrid?'1':'0');}catch(e){} render(); return; }
  if(act==='bedmode'){ DB.groupMode=ds.m||'none'; persist(); render(); return; }
  if(act==='bedfilter'){ UI.bedFilter=UI.bedFilter||{}; const kk=ds.k, vv=ds.v||''; UI.bedFilter[kk]=(vv&&UI.bedFilter[kk]===vv)?'':vv; try{localStorage.setItem('icu-bedfilter',JSON.stringify(UI.bedFilter));}catch(e){} render(); return; }
