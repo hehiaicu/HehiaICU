@@ -1738,7 +1738,7 @@ function sectionBody(p,sec,bed){
      '<div class="frow fval">'+
      '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' autov':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'"></label>'+
      (auto?'<span class="fauto">auto</span>':'')+
-     '</div><div class="frow"><span class="uhint">'+(auto?'':'معطى \\ given · ')+fluidHint(it)+'</span></div></div>';
+     '</div><div class="frow"><span class="uhint">'+((!auto&&posNum(it.vol)>0)?'معطى \\ given · ':'')+fluidHint(it)+'</span></div></div>';
    }).join('');
    h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="in">+ In</button>';
    h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="out">+ Out</button>';
