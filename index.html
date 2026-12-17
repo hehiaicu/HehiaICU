@@ -109,6 +109,22 @@ h1,h2,h3,b{font-weight:600}
 .fauto{font-size:9.5px;color:#5fe0bd;border:1px solid var(--green);border-radius:6px;padding:1px 5px;text-transform:uppercase;letter-spacing:.4px}
 .railbtn .r-ar{font-size:10.5px}
 .railbtn.long .r-ar{font-size:9.5px;line-height:1.3}
+/* labs grid */
+.labscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -3px 4px}
+.labgrid{border-collapse:separate;border-spacing:0;font-size:11.5px}
+.labgrid th,.labgrid td{padding:4px 3px;border-bottom:1px solid #1d3850;text-align:center;white-space:nowrap;font-weight:400}
+.labgrid thead th{font-size:10px;color:var(--dim);font-weight:600;padding-bottom:6px;line-height:1.3}
+.labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;min-width:92px;max-width:108px;white-space:normal;color:#dbe7f1;font-size:11.5px;padding-right:6px}
+.labgrid thead .lgn{z-index:3;color:var(--dim)}
+.labgrid .lgu{display:block;font-size:8.5px;color:var(--dim);line-height:1.15}
+.labgrid .lgt{width:54px;font-size:10px;color:var(--muted)}
+.labgrid .lgrprow .lgn,.labgrid .lgrprow td{background:var(--card2);color:#5fe0bd;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:5px 4px}
+.lcell{width:54px;background:#0f2437;border:1px solid var(--line);border-radius:7px;color:var(--text);font:inherit;font-size:12px;text-align:center;padding:5px 2px;outline:none;color-scheme:dark}
+.lcell.crit{border-color:var(--red);color:#ff9d9d;background:rgba(224,85,85,.12)}
+.trend-up{color:#f6b17a;font-weight:700}
+.trend-down{color:#5fe0bd;font-weight:700}
+.trend-eq{color:var(--dim)}
+.tflag{display:block;font-size:8px;color:#f0b429;text-transform:uppercase;letter-spacing:.3px}
 .mrow3{margin-top:6px}
 /* section cards */
 .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px}
@@ -328,6 +344,7 @@ add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Pos
  history:{chronic:[{id:uid('c'),name:'Hypertension',since:'2015',tx:'Amlodipine 5 mg OD'},{id:uid('c'),name:'Type 2 diabetes',since:'2010',tx:'Metformin 1 g BD (held)'},{id:uid('c'),name:'Ischemic heart disease',since:'2018',tx:'Aspirin 81 mg OD · Atorvastatin 40 mg ON'}],meds:'Aspirin 81 mg OD · Atorvastatin 40 mg ON · Amlodipine 5 mg OD'},
  labs:[
   {id:uid('l'),date:'2026-12-15',time:'06:30',vals:{wbc:'14.2',hb:'8.0',plt:'310',urea:'96',creat:'1.9',na:'134',k:'4.6',crp:'120',ph:'7.31',pco2:'46',hco3:'22',o2sat:'92',trop:'0.8'},prev:{}},
+  {id:uid('l'),date:'2026-12-16',time:'07:00',vals:{wbc:'12.8',hb:'9.1',plt:'292',urea:'68',creat:'1.5',na:'136',k:'4.4',crp:'96',ph:'7.34',pco2:'43',hco3:'23',o2sat:'94'},prev:{}},
   {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'11.4',hb:'10.2',plt:'268',urea:'42',creat:'1.1',na:'137',k:'4.1',crp:'74',ph:'7.38',pco2:'40',hco3:'24',o2sat:'96'},prev:{}}
  ],
  rad:[{id:uid('r'),name:'CT chest',date:'2026-12-15',text:'Bilateral basal atelectasis. No pleural effusion, no pneumothorax.'},
@@ -370,7 +387,8 @@ add(P({enc:'ENC-8T3C',name:'Sameh H.',age:'71',sex:'Male',weight:'85',basic:'Sev
  pres:{complaint:'Cough with yellow sputum and fever for 4 days; worsening breathlessness today, cannot speak in full sentences.',dx:'Severe community-acquired pneumonia · right lower lobe'},
  history:{chronic:[{id:uid('c'),name:'COPD',since:'2012',tx:'Tiotropium inhaler'},{id:uid('c'),name:'Hypertension',since:'2009',tx:'Perindopril 5 mg OD'}],meds:'Tiotropium 18 mcg OD · Perindopril 5 mg OD'},
  labs:[{id:uid('l'),date:'2026-12-14',time:'20:00',vals:{wbc:'19.4',hb:'11.8',plt:'290',urea:'88',creat:'1.4',na:'131',crp:'210',ph:'7.28',pco2:'52',hco3:'24',o2sat:'88'},prev:{}},
-       {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'15.1',hb:'11.2',plt:'160',urea:'70',creat:'1.5',na:'135',crp:'160',ph:'7.35',pco2:'46',hco3:'25',o2sat:'94'},prev:{}}],
+       {id:uid('l'),date:'2026-12-16',time:'07:00',vals:{wbc:'17.6',hb:'11.5',plt:'210',urea:'79',creat:'1.5',na:'133',crp:'185',ph:'7.31',pco2:'49',hco3:'24',o2sat:'91'},prev:{}},
+  {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'15.1',hb:'11.2',plt:'160',urea:'70',creat:'1.5',na:'135',crp:'160',ph:'7.35',pco2:'46',hco3:'25',o2sat:'94'},prev:{}}],
  rad:[{id:uid('r'),name:'CT chest',date:'2026-12-14',text:'Right lower lobe consolidation with air bronchogram. Minimal right pleural effusion.'},{id:uid('r'),name:'ECG',date:'2026-12-14',text:'Sinus tachycardia 112 · no ischemic changes.'}],
  events:[{id:uid('e'),date:'2026-12-14',time:'21:30',text:'Intubated for type 1 respiratory failure'},{id:uid('e'),date:'2026-12-16',time:'14:00',text:'Weaning assessment postponed'}],
  plans:[{id:uid('p'),date:'2026-12-17',text:'Continue meropenem 1 g q8h + azithromycin 500 mg OD (day 4).\nSIMV · FiO2 45% · PEEP 8 · ABG every 12 h.\nWean if P/F > 200 and GCS stable.\nChest physio twice daily · track sputum and platelets.'}],
@@ -462,6 +480,20 @@ function labPrev(p,si,key){
  if(ex!==undefined&&ex!==null&&String(ex).trim()!=='') return Number(ex);
  if(si>0){ const v=p.labs[si-1].vals[key]; if(v!==undefined&&v!==null&&String(v).trim()!=='') return Number(v); }
  return null;
+}
+function trendHtml(sets,k){
+ const vals=[];
+ sets.forEach(function(s){ const v=s.vals?s.vals[k]:undefined; if(v!==undefined&&v!==null&&String(v).trim()!=='') vals.push(String(v)); });
+ if(vals.length<2) return '<span class="trend-eq">—</span>';
+ const now=vals[vals.length-1], prev=vals[vals.length-2];
+ const n=parseFloat(now), pv=parseFloat(prev);
+ if(!isFinite(n)||!isFinite(pv)) return '<span class="trend-eq">—</span>';
+ const fl=labFlag(k,now,prev);
+ const diff=n-pv, d=Math.abs(diff);
+ const arrow=(d<1e-9)?'=':(diff>0?'↑':'↓');
+ const cls=(d<1e-9)?'trend-eq':(diff>0?'trend-up':'trend-down');
+ const dtxt=(d>=1)?String(R(d)):String(Math.round(d*100)/100);
+ return '<span class="'+cls+'">'+arrow+' '+dtxt+'</span>'+(fl?'<span class="tflag">check</span>':'');
 }
 function labExplicit(p,si,key){ const s=p.labs[si]; const ex=s&&s.prev?s.prev[key]:''; return (ex===undefined||ex===null)?'':String(ex); }
 function labFlag(key, now, prev){
@@ -615,10 +647,35 @@ function sectionBody(p,sec,bed){
    '<span class="lbl">Provisional diagnosis</span><input class="in" data-f="dx" value="'+esc(p.pres.dx)+'" placeholder="Provisional diagnosis"></div>';
  }
  if(sec==='labs'){
-  let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>value + previous + flag</span></div>';
-  h+='<button class="addbtn" data-act="newlab" style="margin:0 0 10px">+ New lab set</button>';
-  h+=p.labs.map(function(s,si){return labSet(p,si);}).join('')||'<div class="empty">No labs yet</div>';
-  h+='<p class="lnote">Amber = big change since the previous value (urea/creatinine down &gt; 50%, Hb up &gt;= 2 g/dL, platelets down &gt;= 30%) — means "check", not "wrong".<br>Red = critical value (K &gt;= 6 or &lt;= 2.5 · Na &gt;= 155 or &lt;= 120 · Hb &lt;= 7 · Plt &lt;= 20 · pH &lt;= 7.2).</p></div>';
+  const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
+  let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+' · swipe →</span></div>';
+  if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ New lab set</button></div>'; }
+  h+='<div class="labscroll"><table class="labgrid"><thead><tr><th class="lgn">Parameter</th>';
+  sets.forEach(function(s,i){ h+='<th>'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+'</th>'; });
+  h+='<th class="lgt">Trend</th></tr></thead><tbody>';
+  LAB_PANEL.forEach(function(g){
+   h+='<tr class="lgrprow"><td class="lgn">'+g.g+'</td><td colspan="'+(sets.length+1)+'"></td></tr>';
+   g.items.forEach(function(it){
+    const k=it[0], label=(k==='x1'||k==='x2')?(p.slots[k]||'Custom '+(k==='x1'?'1':'2')):it[1];
+    h+='<tr><td class="lgn">'+esc(label)+(it[2]?'<span class="lgu">'+esc(it[2])+'</span>':'')+'</td>';
+    sets.forEach(function(s){
+     const v=(s.vals&&s.vals[k]!==undefined&&s.vals[k]!==null)?s.vals[k]:'';
+     h+='<td><input class="lcell'+(isCrit(k,v)?' crit':'')+'" inputmode="decimal" data-f="labg" data-lid="'+s.id+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="—"></td>';
+    });
+    h+='<td class="lgt">'+trendHtml(sets,k)+'</td></tr>';
+   });
+  });
+  h+='</tbody></table></div>';
+  h+='<button class="addbtn" data-act="newlab">+ New lab set</button>';
+  h+='<div class="stopsec"><div class="stophead">تواريخ التحاليل \\ Set dates</div>';
+  sets.forEach(function(s,i){
+   h+='<div class="frow"><span class="dt" style="flex:none;width:60px;font-size:10.5px">'+(i===0?'Admission':'Set '+(i+1))+'</span>'+
+    '<input type="date" class="rd" data-f="labdate" data-lid="'+s.id+'" value="'+esc(s.date)+'">'+
+    '<input type="time" class="rd" data-f="labtime" data-lid="'+s.id+'" value="'+esc(s.time||'')+'">'+
+    '<button class="mini" data-act="dellab" data-lid="'+s.id+'">✕</button></div>';
+  });
+  h+='</div>';
+  h+='<p class="lnote">Trend compares the newest value with the previous column that has a value: ↑ up · ↓ down · = stable. Amber "check" = big change (urea/creatinine down &gt; 50%, Hb up &gt;= 2 g/dL, platelets down &gt;= 30%) — means check, not wrong.<br>Red = critical value (K &gt;= 6 or &lt;= 2.5 · Na &gt;= 155 or &lt;= 120 · Hb &lt;= 7 · Plt &lt;= 20 · pH &lt;= 7.2).</p></div>';
   return h;
  }
  if(sec==='fluids'){
@@ -1471,7 +1528,12 @@ document.addEventListener('click', function(e){
  if(act==='addchronic'&&p){ p.history.chronic.push({id:uid('c'),name:'',since:'',tx:''}); persist(); render(); return; }
  if(act==='delchronic'&&p){ p.history.chronic=p.history.chronic.filter(function(c){return c.id!==ds.cid;}); persist(); render(); return; }
  if(act==='newlab'&&p){ p.labs.push({id:uid('l'),date:todayISO(),time:nowTime(),vals:{},prev:{}}); p.labs.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}); persist(); render(); return; }
- if(act==='dellab'&&p){ if(confirm('Delete this lab set?')){ p.labs.splice(+ds.si,1); persist(); render(); } return; }
+ if(act==='dellab'&&p){
+  const lid=ds.lid;
+  const i=lid?p.labs.findIndex(function(x){return x.id===lid;}):(+ds.si);
+  if(i>=0&&confirm('Delete this lab set?')){ p.labs.splice(i,1); persist(); render(); }
+  return;
+ }
  if(act==='lgrp'){ const k=ds.k; UI.lgrp[k]=UI.lgrp[k]?0:1; const g=el.closest('.lgrp'); if(g) g.classList.toggle('closed',!UI.lgrp[k]); return; }
  if(act==='addfday'&&p){ p.fluids=p.fluids||[]; const d=todayISO(); if(!fluidDay(p,d)) p.fluids.push({id:uid('f'),date:d,items:FLUID_DEFAULTS.map(function(x){return {id:uid('fi'),label:x[0],kind:x[1],vol:'',rate:'',hours:'24'};})}); persist(); render(); return; }
  if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:'',rate:'',hours:'24'}); persist(); render(); } return; }
@@ -1555,6 +1617,17 @@ document.addEventListener('input', function(e){
   if(it){ if(f==='fluid.label') it.label=v; else it.vol=v; saveSoon(); }
   return;
  }
+ if(f==='labg'){
+  const s2=(p.labs||[]).find(function(x){return x.id===el.getAttribute('data-lid');});
+  if(s2){
+   const k=el.getAttribute('data-k');
+   s2.vals=s2.vals||{};
+   if(v==='') delete s2.vals[k]; else s2.vals[k]=v;
+   el.classList.toggle('crit',isCrit(k,v));
+   saveSoon();
+  }
+  return;
+ }
  if(f==='lab'){
   const si=+el.getAttribute('data-si'), k=el.getAttribute('data-k'), s=p.labs[si]; if(!s) return;
   if(v==='') delete s.vals[k]; else s.vals[k]=v;
@@ -1585,10 +1658,12 @@ document.addEventListener('change', function(e){
  if(f==='safety.code'){ p.safety.code=el.value; saveSoon(); return; }
  if(f==='nor.trend'){ p.nor.trend=el.value; p.updatedAt=fmtDate(todayISO())+' '+nowTime(); saveSoon(); return; }
  if(f==='labdate'||f==='labtime'){
-  const si=+el.getAttribute('data-si'), s=p.labs[si];
-  if(s){ if(f==='labdate'){ s.date=el.value; p.labs.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}); } else s.time=el.value;
+  const lid=el.getAttribute('data-lid');
+  const s2=lid?(p.labs||[]).find(function(x){return x.id===lid;}):p.labs[+el.getAttribute('data-si')];
+  if(s2){ if(f==='labdate'){ s2.date=el.value; p.labs.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}); } else s2.time=el.value;
    persist(); render(); } return;
  }
+ if(f==='labg'){ persist(); render(); return; }
  if(f==='plandate'){
   const pl=p.plans.find(function(y){return y.id===el.getAttribute('data-plid');});
   if(pl){ pl.date=el.value; persist(); render(); } return;
