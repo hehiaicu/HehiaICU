@@ -179,7 +179,7 @@ h1,h2,h3,b{font-weight:600}
 .labgrid .lgt{padding:calc(2px * var(--sc)) calc(2px * var(--sc))}
 .mrow3{margin-top:calc(6px * var(--sc))}
 /* section cards */
-.scard{background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(12px * var(--sc));padding:calc(8px * var(--sc));margin-bottom:calc(8px * var(--sc))}
+.scard{overflow-wrap:anywhere;background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(12px * var(--sc));padding:calc(8px * var(--sc));margin-bottom:calc(8px * var(--sc))}
 .scard-h{display:flex;align-items:center;justify-content:space-between;gap:calc(8px * var(--sc));margin-bottom:calc(9px * var(--sc))}
 .scard-h b{font-size:calc(14.5px * var(--sc));font-weight:700}
 .scard-h span{font-size:calc(11px * var(--sc));color:var(--dim);text-align:right;line-height:1.35}
@@ -343,8 +343,8 @@ details.old>summary::-webkit-details-marker{display:none}
 .sec span{font-size:calc(11px * var(--sc));color:var(--dim)}
 .demo{font-size:calc(10.5px * var(--sc));color:var(--dim);line-height:1.5;margin:0 0 calc(11px * var(--sc))}
 .rrow{display:flex;justify-content:space-between;gap:calc(9px * var(--sc));font-size:calc(13px * var(--sc));line-height:1.6;color:#dbe7f1;padding:calc(3px * var(--sc)) 0}
-.rrow .k{color:var(--dim);flex:none}
-.rrow .v{text-align:right;flex:1}
+.rrow .k{color:var(--dim);flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.rrow .v{text-align:right;flex:1 1 0;min-width:0;overflow-wrap:anywhere}
 @media (max-width:400px){
  .app{padding:calc(10px * var(--sc))}
  .rail{width:calc(54px * var(--sc))}
