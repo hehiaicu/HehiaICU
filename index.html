@@ -1449,6 +1449,7 @@ function taskRowHtml(q){
    '<button class="tact'+(done?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="done" title="تم \\ Done">✓</button>'+
    '<button class="tact'+(canc?' on':'')+'" data-act="settask" data-qid="'+q.id+'" data-st="cancelled" title="لاغي \\ Cancel">⊘</button>'+
    '<button class="tact'+(post?' on':'')+'" data-act="openpostpone" data-qid="'+q.id+'" title="يؤجل \\ Postpone">⏱</button>'+
+   '<button class="tact" data-act="deltask" data-qid="'+q.id+'" title="حذف \\ Delete">✕</button>'+
   '</div></div>';
 }
 function patientView(bedId){
@@ -1473,7 +1474,7 @@ function patientView(bedId){
  if(!p.safety.allergy) h+='<button class="chip ghost" data-act="editallergy">+ حساسية \\ Allergy</button>';
  if(!p.safety.isolation) h+='<button class="chip ghost" data-act="editisolation">+ عزل \\ Isolation</button>';
  h+='</div>';
- h+='<div class="psub" style="margin:2px 0 8px">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
+ h+='<div class="psub" style="margin:2px 0 8px;cursor:pointer" data-act="editweight" title="tap to change weight">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
  const secs=[['today','اليوم','Today'],['history','التاريخ','History'],['presentation','الشكوى','Present.'],['labs','التحاليل','Labs'],['fluids','العلاج والسوائل','Meds & Fluids'],['radiology','الأشعة','Radiology'],['events','الأحداث','Events'],['consult','الاستشارات','Consults'],['plan','الخطة','Plan']];
  h+='<div class="pwrap"><nav class="rail">'+secs.map(function(s){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+(s[1].length>10?' long':'')+'" data-act="sec" data-s="'+s[0]+'"><span class="r-ar" dir="rtl">'+s[1]+'</span><span class="r-en">'+s[2]+'</span></button>'; }).join('')+'</nav><div class="pbody">';
@@ -2025,12 +2026,11 @@ function reportModel(p,bedNo){
  });
  const first=p.labs[0], last=p.labs[p.labs.length-1], two=p.labs.length>1;
  const labRows=[];
- LAB_PANEL.forEach(function(g){g.items.forEach(function(it){
-  const a=first?first.vals[it[0]]:undefined, b=last?last.vals[it[0]]:undefined;
+ const pushLabRow=function(k,nm){
+  const a=first?first.vals[k]:undefined, b=last?last.vals[k]:undefined;
   const av=(a===undefined||a===null||String(a).trim()==='')?'':String(a);
   const bv=(b===undefined||b===null||String(b).trim()==='')?'':String(b);
   if(!av&&!bv) return;
-  const nm=(it[0]==='x1'||it[0]==='x2')?(((p.slots||{})[it[0]])||it[1]):it[1];
   let delta='',dir='';
   const na=parseFloat(av), nb=parseFloat(bv);
   if(av&&bv&&isFinite(na)&&isFinite(nb)&&na!==nb){
@@ -2039,8 +2039,10 @@ function reportModel(p,bedNo){
    delta=(d>0?'↑ ':'↓ ')+Math.abs(d);
   } else if(av&&bv) { delta='='; dir='same'; }
   else if(!av&&bv) { delta='new'; dir='new'; }
-  labRows.push({name:nm,adm:av,latest:bv,delta:delta,dir:dir,critA:!!av&&isCrit(it[0],av),critL:!!bv&&isCrit(it[0],bv)});
- });});
+  labRows.push({name:nm,adm:av,latest:bv,delta:delta,dir:dir,critA:!!av&&isCrit(k,av),critL:!!bv&&isCrit(k,bv)});
+ };
+ LAB_PANEL.forEach(function(g){g.items.forEach(function(it){ pushLabRow(it[0],it[1]); });});
+ (p.labcustom||[]).forEach(function(cp){ pushLabRow(cp.key,cp.label||'—'); });
  const TRK=[['creat','Cr'],['hb','Hb'],['plt','Plt'],['crp','CRP']];
  const sortedLabs=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
  const trends=[];
@@ -2850,6 +2852,8 @@ document.addEventListener('click', function(e){
   it.kind=(it.kind==='in')?'out':'in'; persist(); render(); return;
  }
  if(act==='addcdrug'&&p){ openDrugPick('chronic'); return; }
+ if(act==='editweight'&&p){ const v=prompt('Weight (kg):',p.weight||''); if(v!==null){ p.weight=String(v).trim(); persist(); render(); } return; }
+ if(act==='deltask'&&p){ p.tasks=(p.tasks||[]).filter(function(x){return x.id!==ds.qid;}); persist(); render(); return; }
  if(act==='addcdrugfree'){ addCDrugFree(); return; }
  if(act==='pickmed'&&p){ openDrugPick('med',ds.mid); return; }
  if(act==='delcdrug'&&p){ p.history.drugs=(p.history.drugs||[]).filter(function(d){return d.id!==ds.did;}); persist(); render(); return; }
