@@ -1447,7 +1447,7 @@ function sectionBody(p,sec,bed){
   if(plans.length){
    const cur=plans[0];
    h+='<div class="plan"><div class="ph"><span class="pd">'+fmtDate(cur.date)+'</span><span class="now">Latest</span><span style="flex:1"></span>'+
-   '<input type="date" class="rd" style="width:118px;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:4px 6px;color:var(--text);font:inherit;font-size:11.5px;color-scheme:dark" data-f="plandate" data-plid="'+cur.id+'" value="'+esc(cur.date)+'"></div>'+
+   '<input type="date" class="rd" style="width:104px;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:4px 6px;color:var(--text);font:inherit;font-size:11.5px;color-scheme:dark" data-f="plandate" data-plid="'+cur.id+'" value="'+esc(cur.date)+'"></div>'+
    '<textarea class="ta" data-f="plantext" data-plid="'+cur.id+'" placeholder="Today\'s plan…">'+esc(cur.text)+'</textarea></div>';
    if(plans.length>1){
     h+='<details class="old"><summary>Older plans ('+(plans.length-1)+') ▾</summary>';
