@@ -621,13 +621,14 @@ html,body{font-size:calc(17px * var(--sc))}
 .plan .ph2 .rd{width:100%!important;background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(8px * var(--sc));padding:calc(5px * var(--sc)) calc(7px * var(--sc));color:var(--text);font:inherit;font-size:calc(12px * var(--sc));color-scheme:dark}
 
 /* ---- final report layout ---- */
-.rpt-sec{margin:0 0 calc(12px * var(--sc))}
-.rpt-h{display:flex;align-items:baseline;gap:calc(6px * var(--sc));font-size:calc(14px * var(--sc));font-weight:700;color:var(--text);margin:0 0 calc(6px * var(--sc));padding-bottom:calc(4px * var(--sc));border-bottom:calc(1px * var(--sc)) solid var(--line)}
+.rpt-sec{margin:0 0 calc(9px * var(--sc))}
+.rpt-h{display:flex;align-items:baseline;gap:calc(6px * var(--sc));font-size:calc(14px * var(--sc));font-weight:700;color:var(--text);margin:0 0 calc(5px * var(--sc));padding-bottom:calc(3px * var(--sc));border-bottom:calc(1px * var(--sc)) solid var(--line)}
 .rpt-sub{font-size:calc(9.5px * var(--sc));letter-spacing:.05em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:calc(8px * var(--sc)) 0 calc(4px * var(--sc))}
 .rpt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6px * var(--sc))}
 .rpt-grid4{grid-template-columns:repeat(4,1fr)}
 .rpt-tile{background:#0f2437;border:calc(1px * var(--sc)) solid #1d3850;border-radius:calc(7px * var(--sc));padding:calc(4px * var(--sc)) calc(6px * var(--sc));min-width:0}
 .rpt-tile.wide{grid-column:1 / -1}
+.rpt-tile.wide .rpt-v{white-space:normal;line-height:1.25;font-size:calc(13px * var(--sc))}
 .rpt-k{font-size:calc(9px * var(--sc));letter-spacing:.04em;text-transform:uppercase;color:var(--dim);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rpt-v{font-size:calc(14px * var(--sc));font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rpt-v small{font-size:calc(9.5px * var(--sc));font-weight:600;color:var(--dim);margin-inline-start:calc(3px * var(--sc))}
@@ -1956,8 +1957,6 @@ function reportModel(p,bedNo){
   {k:'GCS',v:v.gcs||'—'}
  ];
  if(vt.fio2) vit.push({k:'FiO2 / PEEP',v:vt.fio2+'% / '+(vt.peep||'—')});
- if(p.nor&&p.nor.dose) vit.push({k:'Noradrenaline',v:p.nor.dose,s:'mcg/kg/min'+(p.nor.rate?(' · '+p.nor.rate+' ml/hr'):''),wide:true});
- if(p.dob&&p.dob.dose) vit.push({k:'Dobutamine',v:p.dob.dose,s:'mcg/kg/min'+(p.dob.rate?(' · '+p.dob.rate+' ml/hr'):''),wide:true});
  const vent=[vt.mode,vt.fio2?('FiO2 '+vt.fio2+'%'):'',vt.peep?('PEEP '+vt.peep):'',vt.rate?('Rate '+vt.rate):''].filter(Boolean).join(' · ')||'—';
  const inf=[];
  if(p.nor&&p.nor.dose) inf.push({name:'Noradrenaline',dose:p.nor.dose+' mcg/kg/min'+(p.nor.rate?(' · '+p.nor.rate+' ml/hr'):'')});
@@ -1986,7 +1985,7 @@ function reportModel(p,bedNo){
   } else if(av&&bv) { delta='='; dir='same'; }
   labRows.push({name:nm,adm:av,latest:bv,delta:delta,dir:dir,critA:!!av&&isCrit(it[0],av),critL:!!bv&&isCrit(it[0],bv)});
  });});
- const TRK=[['creat','Cr'],['hb','Hb'],['plt','Plt'],['crp','CRP'],['lac','Lac'],['wbc','WBC']];
+ const TRK=[['creat','Cr'],['hb','Hb'],['plt','Plt'],['crp','CRP']];
  const sortedLabs=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
  const trends=[];
  TRK.forEach(function(t){
@@ -2020,7 +2019,7 @@ function reportModel(p,bedNo){
   return {k:(r.name||'Imaging')+(r.date?(' · '+fmtDate(r.date)):''),text:r.text||'—'};});
  const evs=(p.events||[]).slice().sort(function(a,b){return ((b.date||'')+' '+(b.time||'')).localeCompare((a.date||'')+' '+(a.time||''));}).map(function(e){
   return {when:fmtDate(e.date)+(e.time?(' '+e.time):''),text:e.text};});
- if(p.adm) evs.push({when:fmtDate(p.adm),text:'Admitted to ICU'+(p.source?(' · '+p.source):'')});
+ if(p.adm) evs.push({when:fmtDate(p.adm),text:'Admitted to ICU'});
  const proph=[
   {k:'DVT prophylaxis',v:(p.proph&&p.proph.dvt)||'—'},
   {k:'Stress ulcer',v:(p.proph&&p.proph.ulcer)||'—'},
