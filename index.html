@@ -2984,7 +2984,10 @@ document.addEventListener('click', function(e){
  if(act==='addbed'){ addBed(); return; }
  if(act==='delbed'){ delBed(); return; }
  if(act==='exportjson'){ exportJSON(); return; }
- if(act==='importjson'){ importJSON(); return; }
+ if(act==='importjson'){ openImport(); return; }
+ if(act==='impfile'){ impPickFile(); return; }
+ if(act==='impmerge'){ impApply('merge'); return; }
+ if(act==='impreplace'){ impApply('replace'); return; }
  if(act==='resetdemo'){ if(confirm('Reset to demo data? Your edits will be lost.')){ DB=seed(); persist(); closeModal(); render(); toast('Demo data restored'); } return; }
  if(act==='adddevice'&&p){ p.devices=p.devices||[]; p.devices.push({id:uid('dv'),name:'',date:todayISO()}); persist(); render(); return; }
  if(act==='deldevice'&&p){ p.devices=(p.devices||[]).filter(function(x){return x.id!==ds.did;}); persist(); render(); return; }
@@ -3417,8 +3420,8 @@ function openSettings(){
  let h='<h3>Settings</h3><p class="demo">'+DB.beds.length+' beds · data stored on this device</p>';
  h+='<button class="btn sm3" data-act="addbed" style="margin-bottom:7px">+ Add bed</button>';
  h+='<button class="btn sm3" data-act="delbed" style="margin-bottom:7px">- Remove last empty bed</button>';
- h+='<button class="btn sm3" data-act="exportjson" style="margin-bottom:7px">Backup (JSON)</button>';
- h+='<button class="btn sm3" data-act="importjson" style="margin-bottom:7px">Restore from JSON</button>';
+ h+='<button class="btn sm3" data-act="exportjson" style="margin-bottom:7px">نسخة احتياطية \\ Backup (JSON)</button>';
+ h+='<button class="btn sm3" data-act="importjson" style="margin-bottom:7px">استيراد \\ Import (JSON)</button>';
  h+='<button class="btn sm3" data-act="archive" style="margin-bottom:7px">Archived patients ('+DB.archive.length+')</button>';
  h+='<button class="btn sm3" data-act="resetdemo" style="margin-bottom:11px;color:#f0ce8b;border-color:#5c4a2c">Reset demo data</button>';
  h+='<p class="ref">Demo build · synthetic data · localStorage only. Add to home screen for a full-screen app.</p>';
@@ -3532,20 +3535,62 @@ function downloadBlob(name, blob){
  setTimeout(function(){URL.revokeObjectURL(url);},8000);
 }
 function exportJSON(){ downloadBlob('icu-handover-backup-'+todayISO()+'.json', new Blob([JSON.stringify(DB,null,1)],{type:'application/json'})); toast('Backup downloaded'); }
-function importJSON(){
+function openImport(){
+ let h='<h3>استيراد \\ Import</h3>';
+ h+='<p class="demo">الصق نسخة JSON أو اختار ملف. «دمج» بيضيف على اللي موجود من غير ما يمسحه. \\ Paste a JSON backup or pick a file. Merge adds without deleting anything already on this device.</p>';
+ h+='<textarea id="impTA" class="ta" style="min-height:calc(110px * var(--sc))" placeholder="الصق JSON هنا \\ Paste JSON here"></textarea>';
+ h+='<button class="btn sm3" data-act="impfile" style="margin:calc(7px * var(--sc)) 0">اختار ملف \\ Choose file</button>';
+ h+='<button class="btn green" data-act="impmerge" style="margin:calc(4px * var(--sc)) 0 7px">دمج مع الموجود \\ Merge</button>';
+ h+='<button class="btn sm3" data-act="impreplace" style="margin-bottom:7px;color:#f0ce8b;border-color:#5c4a2c">استبدال كل البيانات \\ Replace all</button>';
+ h+='<button class="btn ghost" data-act="closemodal">إلغاء \\ Cancel</button>';
+ openModal(h);
+}
+function impPickFile(){
  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
  inp.onchange=function(){
   const f=inp.files&&inp.files[0]; if(!f) return;
   const rd=new FileReader();
-  rd.onload=function(){
-   try{ const o=JSON.parse(rd.result); if(!o||!o.beds||!o.patients) throw 0;
-    Object.keys(o.patients).forEach(function(k){normP(o.patients[k]);});
-    o.archive=o.archive||[]; DB=o; persist(); closeModal(); render(); toast('Data restored');
-   }catch(err){ toast('Invalid file'); }
-  };
+  rd.onload=function(){ const ta=document.getElementById('impTA'); if(ta){ ta.value=String(rd.result||''); toast('الملف اتقرأ \\ File loaded'); } };
   rd.readAsText(f);
  };
  inp.click();
+}
+function impParse(){
+ const ta=document.getElementById('impTA');
+ const t=ta?String(ta.value||'').trim():'';
+ if(!t) return {err:'مفيش بيانات \\ Nothing to import'};
+ let o=null; try{ o=JSON.parse(t); }catch(e){ return {err:'JSON غير صالح \\ Invalid JSON'}; }
+ if(!o||!o.beds||!o.patients) return {err:'مش نسخة من التطبيق \\ Not an app backup'};
+ return {o:o};
+}
+function impApply(mode){
+ const r=impParse();
+ if(!r||r.err){ toast(r&&r.err?r.err:'Import failed'); return; }
+ const o=r.o;
+ Object.keys(o.patients).forEach(function(k){ const p=o.patients[k]; if(p){ p.enc=p.enc||k; normP(p); } });
+ if(mode==='replace'){
+  o.archive=o.archive||[]; DB=o; persist(); closeModal(); render(); toast('تم الاستبدال \\ Replaced'); return;
+ }
+ const byNo={}; DB.beds.forEach(function(b){ byNo[String(b.no)]=b; });
+ let added=0, upd=0;
+ (o.beds||[]).forEach(function(nb){
+  if(!nb) return;
+  const pid=(nb.pid&&o.patients[nb.pid])?nb.pid:null;
+  const key=String(nb.no==null?'':nb.no);
+  const local=byNo[key];
+  if(local){
+   if(pid){ DB.patients[pid]=o.patients[pid]; local.pid=pid; upd++; }
+  } else {
+   const b2={id:nb.id||('bed-'+key+'-'+uid('')),no:key,pid:pid};
+   if(nb.floor) b2.floor=nb.floor;
+   if(nb.section) b2.section=nb.section;
+   if(nb.grp) b2.grp=nb.grp;
+   DB.beds.push(b2); byNo[key]=b2;
+   if(pid){ DB.patients[pid]=o.patients[pid]; added++; }
+  }
+ });
+ persist(); closeModal(); render();
+ toast('تم الدمج \\ Merged · '+added+' جديد \\ new · '+upd+' محدّث \\ updated');
 }
 function copyPlans(){
  const occ=visibleBeds();
