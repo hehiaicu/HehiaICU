@@ -3128,7 +3128,7 @@ function calcPrefill(c){
  });
  if(note){
   const bn=calcBedNo(p);
-  note.textContent=filled? ('Auto-filled from '+(bn?('bed '+bn+' · '):'')+(p.name||'the patient file')+'. Edit any value and it recalculates.') : ('Nothing in '+(p.name||'this patient')+' file has nothing that matches these fields — fill them by hand.');
+  note.textContent=filled? ('Auto-filled from '+(bn?('bed '+bn+' · '):'')+(p.name||'the patient file')+' — edit any value and it recalculates.') : ('Nothing in '+(p.name||'this patient')+' file has nothing that matches these fields — fill them by hand.');
  }
 }
 function calcRun(c){

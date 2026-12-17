@@ -473,7 +473,15 @@ function abxCalc(x){
   return '<div class="abx-calc mut">أدخل '+need.join(' و')+' في ملف العيان — من غيرهم مش هحسب جرعة.</div>';
  }
  const b=abxPickBand(x.r,c.crcl);
- if(!b) return '<div class="abx-calc mut">CrCl '+c.crcl+' · مفيش بند مطابق في الجدول — راجع الجرعة على المرجع.</div>';
+ if(!b){
+  const dz0=abxDose(x.n,c.weight);
+  let ln='CrCl <b>'+c.crcl+'</b> · normal renal function → ';
+  if(dz0.perKg!==null) ln+='<b>'+dz0.perKg+' mg/kg</b> × '+c.weight+' kg = <b>'+dz0.mg+' mg</b>';
+  else if(dz0.mg!==null) ln+='<b>'+dz0.mg+' mg</b>';
+  else ln+='<b>'+esc(x.n)+'</b>';
+  if(dz0.iv) ln+=' · <b>'+esc(dz0.iv)+'</b>';
+  return '<div class="abx-calc">'+ln+'<span class="cf">'+esc(x.n)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة.</span></div>';
+ }
  const dz=abxDose(b.text,c.weight);
  let line='CrCl <b>'+c.crcl+'</b> · band '+(b.lo+'-'+b.hi)+' → ';
  if(dz.perKg!==null){
