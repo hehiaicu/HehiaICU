@@ -123,6 +123,11 @@ h1,h2,h3,b{font-weight:600}
 .labgrid thead th{font-size:9.5px;color:var(--dim);font-weight:600;padding:2px 0 4px;line-height:1.25;overflow:hidden}
 .labgrid thead .lgn{font-size:8.5px;padding-left:2px}
 .labgrid thead .lgh{font-size:7.5px;color:#7e93a8;display:block}
+.labgrid thead .lgtm{font-size:7.5px;color:#7e93a8;display:block;letter-spacing:0}
+.labgrid thead th.lghd{cursor:pointer}
+.labgrid thead .lgt{text-align:center}
+.lgtlbl{display:block;font-size:8.5px;color:var(--muted);letter-spacing:.2px}
+.setbtn2{margin-top:2px;width:100%;background:rgba(18,160,127,.14);border:1px dashed #2f5170;color:var(--green);font:inherit;font-size:9.5px;font-weight:700;border-radius:6px;padding:2px 0;cursor:pointer;line-height:1.1}
 .labgrid .lgn{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;width:38px;white-space:normal;color:#dbe7f1;font-size:10.5px;line-height:1.15;padding:3px 4px 3px 2px}
 .labgrid thead .lgn{z-index:3;color:var(--dim)}
 .labgrid .lgu{display:block;font-size:6.5px;color:var(--dim);line-height:1.05}
@@ -698,15 +703,15 @@ function sectionBody(p,sec,bed){
  if(sec==='labs'){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
-  if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ New lab set</button></div>'; }
+  if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'; }
   const gridW=38+sets.length*56+44;
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
   const dcount={}; sets.forEach(function(s){ dcount[s.date]=(dcount[s.date]||0)+1; });
   sets.forEach(function(s,i){
    const dup=dcount[s.date]>1;
-   h+='<th>'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+(dup&&s.time?'<br><span class="lgh">'+esc(s.time)+'</span>':'')+'</th>';
+   h+='<th class="lghd" data-act="editsetdate" data-lid="'+esc(s.id)+'" title="tap to change the date">'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+(dup&&s.time?'<br><span class="lgtm">'+esc(s.time)+'</span>':'')+'</th>';
   });
-  h+='<th class="lgt">Trend</th></tr></thead><tbody>';
+  h+='<th class="lgt"><span class="lgtlbl">Trend</span><button class="setbtn2" data-act="newlab">+ set</button></th></tr></thead><tbody>';
   const cellRow=function(k,nameCell,unit,full){
    let r='<tr><td class="lgn"'+(full?' title="'+esc(full)+'"':'')+'>'+nameCell+(unit?'<span class="lgu">'+esc(unit)+'</span>':'')+'</td>';
    sets.forEach(function(s){
@@ -715,13 +720,12 @@ function sectionBody(p,sec,bed){
    });
    return r+'<td class="lgt">'+sparkHtml(sets,k)+'</td></tr>';
   };
-  let pcount=0, setInserted=false;
-  const setRow='<tr class="setrow"><td colspan="'+(sets.length+2)+'"><button class="setbtn" data-act="newlab">+ set · مجموعة تحاليل جديدة</button></td></tr>';
+  let pcount=0;
   LAB_PANEL.forEach(function(g,gi){
    const closed=!!UI.labclosed[gi];
    h+='<tr class="lgrprow" data-act="labgrp" data-g="'+gi+'"><td class="lgrpl" colspan="'+(sets.length+2)+'"><span class="lgarrow">'+(closed?'▸':'▾')+'</span>'+g.g+(closed?' <span class="lgcount">'+g.items.length+'</span>':'')+'</td></tr>';
    if(closed) return;
-   g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2],it[3]); pcount++; if(pcount===3&&!setInserted){ h+=setRow; setInserted=true; } });
+   g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2],it[3]); pcount++; });
    if(gi===LAB_PANEL.length-1){
     (p.labcustom||[]).forEach(function(cp){
      h+=cellRow(cp.key,'<span class="cname"><button class="cnamebtn" data-act="renamelabparam" data-k="'+cp.key+'" title="'+esc(cp.label)+'">'+esc(cp.label||'—')+'</button><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
@@ -730,7 +734,7 @@ function sectionBody(p,sec,bed){
    }
   });
   h+='</tbody></table></div>';
-  h+='<button class="addbtn" data-act="newlab">+ New lab set</button>';
+  h+='<button class="addbtn" data-act="newlab">+ set</button>';
   h+='<div class="stopsec"><div class="stophead">تواريخ التحاليل \\ Set dates</div>';
   sets.forEach(function(s,i){
    h+='<div class="frow"><span class="dt" style="flex:none;width:60px;font-size:10.5px">'+(i===0?'Admission':'Set '+(i+1))+'</span>'+
@@ -1591,7 +1595,14 @@ document.addEventListener('click', function(e){
  if(act==='untag'&&p){ p.customTags.splice(+ds.i,1); persist(); render(); return; }
  if(act==='addchronic'&&p){ p.history.chronic.push({id:uid('c'),name:'',since:'',tx:''}); persist(); render(); return; }
  if(act==='delchronic'&&p){ p.history.chronic=p.history.chronic.filter(function(c){return c.id!==ds.cid;}); persist(); render(); return; }
- if(act==='newlab'&&p){ p.labs.push({id:uid('l'),date:todayISO(),time:nowTime(),vals:{},prev:{}}); p.labs.sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}); persist(); render(); return; }
+ if(act==='newlab'&&p){ const nl={id:uid('l'),date:todayISO(),time:nowTime(),vals:{},prev:{}}; p.labs=p.labs||[]; p.labs.push(nl); p.labs.sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));}); persist(); render(); openSetDate(nl.id); return; }
+ if(act==='editsetdate'&&p){ openSetDate(ds.lid); return; }
+ if(act==='savesetdate'&&p){
+  const s=(p.labs||[]).find(function(x){return x.id===ds.lid;}); if(!s) return;
+  const d=$('#sd-date').value, t=$('#sd-time').value;
+  if(d) s.date=d; s.time=t||'';
+  p.labs.sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
+  persist(); closeModal(); render(); toast('Set date saved'); return; }
  if(act==='dellab'&&p){
   const lid=ds.lid;
   const i=lid?p.labs.findIndex(function(x){return x.id===lid;}):(+ds.si);
@@ -1848,6 +1859,16 @@ function openExport(p,bedNo){
  '<button class="btn green" data-act="reppdf" style="margin-bottom:7px">PDF</button>'+
  '<button class="btn" data-act="repimg" style="margin-bottom:7px">Image (PNG)</button>'+
  '<button class="btn ghost" data-act="closemodal">Cancel</button>');
+}
+function openSetDate(lid){
+ const p=curP(); if(!p) return;
+ const s=(p.labs||[]).find(function(x){return x.id===lid;}); if(!s) return;
+ let h='<h3>تاريخ المجموعة \\ Set date</h3>';
+ h+='<span class="lbl">Date</span><input type="date" class="rd" id="sd-date" value="'+esc(s.date||'')+'">';
+ h+='<span class="lbl">Time (optional)</span><input type="time" class="rd" id="sd-time" value="'+esc(s.time||'')+'">';
+ h+='<button class="btn" style="margin-top:10px" data-act="savesetdate" data-lid="'+esc(lid)+'">Save</button>';
+ h+='<button class="btn ghost" data-act="closemodal">Cancel</button>';
+ openModal(h);
 }
 function openSettings(){
  let h='<h3>Settings</h3><p class="demo">'+DB.beds.length+' beds · data stored on this device</p>';
