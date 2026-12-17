@@ -958,7 +958,7 @@ function vasoBlock(p){
     '<input class="in vs" data-f="'+kind+'.dose" value="'+esc(o.dose||'')+'" inputmode="decimal"><span class="vunit">mcg/kg/min</span></div>'+
     '<div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></div>';
  }
- return '<div class="scard"><div class="scard-h"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · ml/hr ⇄ mcg/kg/min</span></div>'+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>';
+ return '<div class="scard"><div class="rhead"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · diluent · ml/hr ⇄ mcg/kg/min</span></div>'+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>';
 }
 function bedCard(bed){
  const p=pOfBed(bed);
