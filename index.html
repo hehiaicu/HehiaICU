@@ -258,6 +258,10 @@ details.old>summary::-webkit-details-marker{display:none}
 .bal .badge{flex:none;font-size:calc(10.5px * var(--sc));border-radius:calc(7px * var(--sc));padding:calc(2px * var(--sc)) calc(8px * var(--sc));background:var(--orange);color:#fff;font-weight:600}
 .bal .bp{font-size:calc(13px * var(--sc));line-height:1.6;color:#cddced;margin-top:calc(6px * var(--sc));white-space:pre-wrap}
 /* guidelines */
+.gsteps{margin:0;padding-inline-start:calc(18px * var(--sc))}
+.gsteps li{font-size:calc(12.5px * var(--sc));line-height:1.6;margin:calc(5px * var(--sc)) 0}
+.glist{margin:0;padding-inline-start:calc(16px * var(--sc))}
+.glist li{font-size:calc(12.5px * var(--sc));line-height:1.6;margin:calc(4px * var(--sc)) 0}
 .gcard{background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(14px * var(--sc));margin-bottom:calc(9px * var(--sc));overflow:hidden}
 .gcard>button{display:flex;width:100%;gap:calc(8px * var(--sc));align-items:center;background:none;border:0;color:inherit;font-family:inherit;padding:calc(12px * var(--sc));text-align:left;cursor:pointer}
 .gcard .gt{flex:1;min-width:0}
@@ -591,6 +595,7 @@ html,body{font-size:calc(17px * var(--sc))}
 <div id="modal"></div>
 <script src="abx.js"></script>
 <script src="egypt.js"></script>
+<script src="protocols.js"></script>
 <script>
 /* ================= helpers ================= */
 const esc = s => String(s==null?'':s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -960,6 +965,7 @@ function render(){
  else if(path==='/plans'){ html=plansView(); tab='plans'; }
  else if(path==='/calc'){ html=calcView(); tab='calc'; }
  else if(path==='/guidelines'){ html=guidelinesView(); tab='guidelines'; }
+ else if(path==='/guide'){ html=guideView(params.get('id')); tab='guidelines'; }
  else if(path==='/abx'){ html='<div id="view-abx"></div>'; tab='abx'; }
  else { html=careView(); }
  $('#app').innerHTML=html;
@@ -1588,17 +1594,53 @@ const GUIDELINES=[
  {t:'Sedation & analgesia',s:'PADIS 2018',steps:['Treat pain first (analgesia before sedation).','Light sedation target unless a specific indication.','Daily interruption or protocolised weaning.','Avoid benzodiazepines where possible.','Delirium screen (CAM-ICU) every shift.']},
  {t:'VTE prophylaxis',s:'CHEST 2018',steps:['Assess bleeding risk on admission and daily.','LMWH or UFH unless contraindicated.','Mechanical prophylaxis if pharmacologic is contraindicated.','Renal impairment: dose-adjust or use UFH.','Reassess after procedures and bleeding events.']}
 ];
+function protos(){
+ try{
+  const P=window.PROTOCOLS;
+  if(P&&P.items&&P.items.length) return P.items;
+ }catch(e){}
+ return GUIDELINES.map(function(g,i){ return {id:'g'+i,title:g.t,title_ar:'',cat:'',steps:g.steps,drugs:[],targets:[],pitfalls:[],src:{name:g.s,url:''}}; });
+}
 function guidelinesView(){
- let h=hdr('البروتوكولات \\ Guidelines','Ready lists and bundles','');
- h+='<p class="demo">Demo content — always follow your unit protocol.</p>';
- h+=GUIDELINES.map(function(g,i){
-  const open=UI.openG[i]?' open':'';
-  return '<div class="gcard'+open+'"><button data-act="g" data-i="'+i+'"><div class="gt"><b>'+esc(g.t)+'</b><span>'+esc(g.s)+'</span></div><div class="gv">▾</div></button>'+
-   '<div class="gbody"><ol>'+g.steps.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></div></div>';
- }).join('');
+ const list=protos();
+ let h=hdr('البروتوكولات \\ Protocols & guidelines',list.length+' protocols · بحث وفتح في الملف','');
+ h+='<div class="search"><input id="gq" placeholder="ابحث بالاسم أو التصنيف \\ Search protocol" oninput="gFilter(this.value)"></div>';
+ h+=list.map(function(x){
+  return '<a class="citem gitem" href="#/guide?id='+esc(x.id)+'" data-search="'+esc(((x.title||'')+' '+(x.title_ar||'')+' '+(x.cat||'')).toLowerCase())+'">'+
+   '<div class="t"><b>'+esc(x.title)+'</b>'+(x.title_ar?'<span dir="rtl">'+esc(x.title_ar)+'</span>':'')+
+   '<span class="src2">'+esc(x.cat||'')+(x.src&&x.src.name?(x.cat?' · ':'')+esc(x.src.name):'')+'</span></div><div class="ar">→</div></a>';
+ }).join('')||'<div class="empty">مفيش بروتوكولات لسه \\ No protocols yet</div>';
  return h;
 }
-
+function gFilter(q){
+ q=(q||'').trim().toLowerCase();
+ document.querySelectorAll('.gitem').forEach(function(el){
+  const s=el.getAttribute('data-search')||'';
+  el.style.display=(!q||s.indexOf(q)>=0)?'':'none';
+ });
+}
+function guideView(id){
+ const list=protos();
+ const x=list.filter(function(y){return y.id===id;})[0];
+ let h='<a class="backlink" href="#/guidelines">← البروتوكولات \\ Protocols</a>';
+ if(!x) return h+hdr('Not found','','');
+ h+=hdr(x.title,x.title_ar||(x.cat||''),'');
+ h+='<div class="scard"><div class="scard-h"><b>الخطوات \\ Steps</b>'+(x.cat?'<span>'+esc(x.cat)+'</span>':'')+'</div>'+
+  ((x.steps&&x.steps.length)?'<ol class="gsteps">'+x.steps.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="empty">—</div>')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>الأدوية \\ Drugs</b>'+(x.drugs&&x.drugs.length?'<span class="num">'+x.drugs.length+'</span>':'')+'</div>'+
+  ((x.drugs&&x.drugs.length)?x.drugs.map(function(d){
+    return '<div class="rrow"><span class="k">'+esc(d.d)+'</span><span class="v">'+esc([d.dose,d.route,d.freq].filter(Boolean).join(' · '))+'</span></div>';
+   }).join(''):'<div class="empty">—</div>')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>الأهداف \\ Targets</b></div>'+
+  ((x.targets&&x.targets.length)?'<ul class="glist">'+x.targets.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>الأخطاء الشائعة \\ Common pitfalls</b></div>'+
+  ((x.pitfalls&&x.pitfalls.length)?'<ul class="glist">'+x.pitfalls.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>المصدر \\ Source</b></div><div class="inbox" style="margin:0">'+
+  esc((x.src&&x.src.name)||'—')+((x.src&&x.src.url)?' · <a href="'+esc(x.src.url)+'" target="_blank" rel="noopener" style="color:#9fd8ff">'+esc(x.src.url)+'</a>':'')+'</div></div>';
+ h+='<p class="ref">مراجعة سريعة، مش بديل عن سياسة الوحدة \\ A quick reference, not a replacement for unit policy.</p>';
+ h+='<button class="btn green" data-act="openguidefile" style="margin:calc(6px * var(--sc)) 0 calc(20px * var(--sc))">افتح في ملف العيان \\ Open in patient file</button>';
+ return h;
+}
 function reportView(bedId){
  const bed=bedById(bedId), p=pOfBed(bed);
  if(!p) return '<a class="backlink" href="#/">← Patients</a>'+hdr('Final report','No patient on this bed','');
@@ -2256,8 +2298,9 @@ document.addEventListener('click', function(e){
  const el=e.target.closest('[data-act]');
  if(!el){ if(bg) closeModal(); return; }
  const act=el.getAttribute('data-act'), ds=el.dataset, bed=curBed(), p=curP();
- if(act==='open'){ const bb=(DB.beds||[]).filter(function(x){return x.id===ds.bed;})[0]; if(bb&&bb.pid){ UI.lastPid=bb.pid; try{ localStorage.setItem('icu-last-pid',bb.pid); }catch(e){} } go('#/bed/'+ds.bed); return; }
+ if(act==='open'){ const bb=(DB.beds||[]).filter(function(x){return x.id===ds.bed;})[0]; if(bb&&bb.pid){ UI.lastPid=bb.pid; try{ localStorage.setItem('icu-last-pid',bb.pid); localStorage.setItem('icu-last-bed',bb.id); }catch(e){} } go('#/bed/'+ds.bed); return; }
  if(act==='sec'){ go('#/bed/'+(bed?bed.id:'')+'?s='+ds.s); return; }
+ if(act==='openguidefile'){ const pid=UI.lastPid||localStorage.getItem('icu-last-pid'); const beds=(DB.beds||[]); const b=beds.filter(function(x){return x.pid===pid;})[0]||beds.filter(function(x){return x.id===localStorage.getItem('icu-last-bed');})[0]; if(b){ go('#/bed/'+b.id); } else { toast('افتح ملف عيان الأول \ Open a patient first'); } return; }
  if(act==='settings'){ openSettings(); return; }
  if(act==='fillprev'){ const p=curP(); if(!p||!p.vitalsPrev) return; const pv=p.vitalsPrev; ['sbp','dbp','hr','spo2','temp','gcs','urine'].forEach(function(k){ if(!String(p.vitals[k]||'').trim()&&String(pv[k]||'').trim()) p.vitals[k]=pv[k]; }); p.vitals.ts=nowTime(); p.updatedAt=fmtDate(todayISO())+' '+nowTime(); persist(); render(); toast('Filled from the last round'); return; }
  if(act==='dismissrem'){ try{ localStorage.setItem(ds.key,'1'); }catch(e){} render(); return; }

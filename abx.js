@@ -405,7 +405,7 @@ function abxPatient(){
  return null;
 }
 function abxBedNo(p){
- try{ const b=(typeof DB!=='undefined'&&(DB.beds||[])||[]).filter(function(x){return x.pid===p.id;})[0]; return b?b.no:''; }catch(e){ return ''; }
+ try{ const beds=(typeof DB!=='undefined'&&(DB.beds||[])||[]); let b=beds.filter(function(x){return x.pid===p.id;})[0]; if(!b){ const lid=localStorage.getItem('icu-last-bed'); b=beds.filter(function(x){return x.id===lid;})[0]; } return b?b.no:''; }catch(e){ return ''; }
 }
 function abxNums(){
  const p=abxPatient(); if(!p) return {p:null};
@@ -483,7 +483,7 @@ function abxCalc(x){
  } else {
   line+='<b>'+esc(b.text)+'</b>';
  }
- if(dz.iv) line+=' · <b>'+esc(dz.iv)+'</b>';
+ if(dz.iv && !new RegExp(dz.iv.replace(/[^0-9h]/g,''),'i').test(String(b.text).replace(/\s+/g,''))) line+=' · <b>'+esc(dz.iv)+'</b>';
  return '<div class="abx-calc">'+line+'<span class="cf">'+esc(b.text)+' — اقتراح للمراجعة، مش وصفة. راجع الجرعة على مرجع الوحدة قبل ما تكتبها.</span></div>';
 }
 /* ---------- Egyptian policy (content comes from egypt.js only) ---------- */
