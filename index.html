@@ -871,9 +871,9 @@ function respLine(p){
 }
 function drugLine(p){
  const b=[];
- if(p.nor&&p.nor.dose) b.push('Nor '+p.nor.dose+' mcg/kg/min'+(p.nor.trend==='up'?' ↑':p.nor.trend==='down'?' ↓':'')+(p.nor.rate?' ('+p.nor.rate+' ml/hr)':''));
- if(p.dob&&p.dob.dose) b.push('Dob '+p.dob.dose+' mcg/kg/min'+(p.dob.rate?' ('+p.dob.rate+' ml/hr)':''));
- return b.length? b.join(' · '):'None';
+ if(p.nor&&p.nor.dose) b.push('Nor '+p.nor.dose+(p.nor.trend==='up'?'↑':p.nor.trend==='down'?'↓':'')+(p.nor.rate?' · '+p.nor.rate+' ml/hr':''));
+ if(p.dob&&p.dob.dose) b.push('Dob '+p.dob.dose+(p.dob.rate?' · '+p.dob.rate+' ml/hr':''));
+ return b.length? b.join(' | '):'None';
 }
 const RENAL=[
  [/vanco/i,'Vancomycin','Nephrotoxic. Dose by AUC / trough; extend the interval as CrCl falls.'],
@@ -995,42 +995,26 @@ function careView(){
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
   '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
  h+=DEMO;
- const mode=DB.groupMode||'none';
- if(!grid) h+='<div class="chips">'+[['none','بدون تجميع \\ None'],['floor','الدور \\ Floor'],['section','المقطع \\ Section'],['grp','مجموعة \\ A/B']].map(function(x){
-   return '<button class="chip'+(mode===x[0]?' on':'')+'" data-act="bedmode" data-m="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+ const grps=[];
+ beds.forEach(function(b){ const p=pOfBed(b); const g=String((p&&p.grp)||b.grp||'').trim(); if(g&&grps.indexOf(g)<0) grps.push(g); });
+ grps.sort();
+ const F=UI.bedFilter||{};
+ if(grps.length){
+  h+='<div class="fbars"><div class="fbar"><span class="fbl">المجموعة \\ Group</span>'+
+   '<button class="chip'+(F.grp?'':' on')+'" data-act="bedfilter" data-k="grp" data-v="">الكل \\ All</button>'+
+   grps.map(function(v){ return '<button class="chip'+(F.grp===v?' on':'')+'" data-act="bedfilter" data-k="grp" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('')+
+   '</div></div>';
+ }
+ const vis=beds.filter(function(b){ const p2=pOfBed(b);
+  if(!F.grp) return true;
+  if(!p2) return false;
+  return String(p2.grp||b.grp||'').trim()===F.grp; });
  if(grid){
-  const floors=[], grps=[];
-  function placeOf(b){ const p=pOfBed(b)||{}; return {floor:(p.floor||b.floor||'').trim(), grp:(p.grp||b.grp||'').trim()}; }
-  beds.forEach(function(b){ const pl=placeOf(b);
-   if(pl.floor&&floors.indexOf(pl.floor)<0) floors.push(pl.floor);
-   if(pl.grp&&grps.indexOf(pl.grp)<0) grps.push(pl.grp); });
-  const F=UI.bedFilter||{};
-  function frow(label,key,vals){
-   if(!vals.length) return '';
-   return '<div class="fbar"><span class="fbl">'+label+'</span>'+
-    '<button class="chip'+(F[key]?'':' on')+'" data-act="bedfilter" data-k="'+key+'" data-v="">الكل \\ All</button>'+
-    vals.map(function(v){ return '<button class="chip'+(F[key]===v?' on':'')+'" data-act="bedfilter" data-k="'+key+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join('')+'</div>';
-  }
-  let fh=frow('المجموعة \\ Group','grp',grps);
-  if(fh) h+='<div class="fbars">'+fh+'</div>';
-  const vis=beds.filter(function(b){ const p2=pOfBed(b);
-   if(!F.grp) return true;
-   if(!p2) return false;
-   return String(p2.grp||b.grp||'').trim()===F.grp; });
   h+='<div class="tiles">'+vis.map(bedTile).join('')+'</div>';
   if(!vis.length) h+='<div class="empty" style="margin-top:10px">مفيش أسرّة في الاختيار ده \\ No beds in this filter</div>';
-  h+='<div class="empty" style="margin-top:12px">Tap an empty bed to admit a patient</div>';
-  return h;
- }
- if(mode==='none'){
-  h+='<div class="bedwrap">'+beds.map(bedCard).join('')+'</div>';
  } else {
-  const groups={};
-  beds.forEach(function(b){ const k=String(bedGroupVal(b,mode)||'').trim()||'—'; (groups[k]=groups[k]||[]).push(b); });
-  Object.keys(groups).sort(function(a,b){ return a==='—'?1:(b==='—'?-1:a.localeCompare(b)); }).forEach(function(k){
-   h+='<div class="ghead"><b>'+(k==='—'?'بدون مجموعة \\ Ungrouped':esc(k))+'</b><span>'+groups[k].length+'</span></div>';
-   h+='<div class="bedwrap">'+groups[k].map(bedCard).join('')+'</div>';
-  });
+  h+='<div class="bedwrap">'+vis.map(bedCard).join('')+'</div>';
+  if(!vis.length) h+='<div class="empty" style="margin-top:10px">مفيش أسرّة في الاختيار ده \\ No beds in this filter</div>';
  }
  h+='<div class="empty" style="margin-top:12px">Tap an empty bed to admit a patient</div>';
  return h;
