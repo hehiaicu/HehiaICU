@@ -965,7 +965,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='3415bcb';
+const APP_BUILD='7c3fc3e';
 let __fromStorage=false;
 function persist(){
  try{
@@ -2257,7 +2257,12 @@ function rptSec(title,body){ return '<div class="rpt-sec"><div class="rpt-h">'+e
 function rptPrune(html){
  const box=document.createElement('div'); box.innerHTML=html;
  const emptyTxt=function(t){ return !String(t||'').replace(/[—\-\s]/g,'')||/^not recorded$/i.test(String(t||'').trim()); };
- box.querySelectorAll('.rpt-empty,.rpt-p,.rpt-line,.rpt-item,.rpt-tile').forEach(function(el){ if(emptyTxt(el.textContent)) el.remove(); });
+ const dashOnly=function(t){ const x=String(t||'').trim(); return /[—]/.test(x)&&!/\d/.test(x)&&!/[A-Za-z]{4,}/.test(x.replace(/^[^—]*—/,'')); };
+ box.querySelectorAll('.rpt-sec *').forEach(function(el){ if(el.children.length===0&&dashOnly(el.textContent)) el.remove(); });
+ box.querySelectorAll('.rpt-empty,.rpt-p,.rpt-line,.rpt-item,.rpt-tile,.rpt-chip,.rpt-kv').forEach(function(el){
+  const x=String(el.textContent||'').replace(/[—:\s]/g,'');
+  if(!x||/^(notrecorded|none)$/i.test(x)) el.remove();
+ });
  box.querySelectorAll('table.rpt-table').forEach(function(tb){
   tb.querySelectorAll('tbody tr').forEach(function(tr){
    const cells=[].slice.call(tr.querySelectorAll('td'),1);
