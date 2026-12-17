@@ -108,8 +108,8 @@ h1,h2,h3,b{font-weight:600}
 .fitem .in{min-width:72px}
 .fitem .frow+.frow{margin-top:6px}
 .fitem .dlab{font-size:9px;gap:3px}
-.cname{display:flex;align-items:center;gap:3px}
-.cname .in{min-width:0;width:auto}
+.cname{display:flex;align-items:center;gap:2px}
+.cnamebtn{background:none;border:0;color:#dbe7f1;font:inherit;font-size:10.5px;text-align:left;padding:0;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .fauto{font-size:8px;padding:0 3px;color:#5fe0bd;border:1px solid var(--green);border-radius:6px;padding:1px 5px;text-transform:uppercase;letter-spacing:.4px}
 .railbtn .r-ar{font-size:10.5px}
 .railbtn.long .r-ar{font-size:9.5px;line-height:1.3}
@@ -692,7 +692,7 @@ function sectionBody(p,sec,bed){
    g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2]); });
    if(gi===LAB_PANEL.length-1){
     (p.labcustom||[]).forEach(function(cp){
-     h+=cellRow(cp.key,'<span class="cname"><input class="in sm2" style="font-size:11px;padding:4px 6px" data-f="labname" data-k="'+cp.key+'" value="'+esc(cp.label)+'" placeholder="اسم التحليل"><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
+     h+=cellRow(cp.key,'<span class="cname"><button class="cnamebtn" data-act="renamelabparam" data-k="'+cp.key+'" title="'+esc(cp.label)+'">'+esc(cp.label||'—')+'</button><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
     });
     h+='<tr><td colspan="'+(sets.length+2)+'" style="padding:7px 4px"><button class="addbtn" data-act="addlabparam" style="margin:0">+ تحليل جديد \\ Add lab</button></td></tr>';
    }
@@ -1571,7 +1571,19 @@ document.addEventListener('click', function(e){
  if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:'',rate:'',hours:'24'}); persist(); render(); } return; }
  if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
  if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
- if(act==='addlabparam'&&p){ p.labcustom=p.labcustom||[]; p.labcustom.push({key:'c'+uid('x'),label:''}); persist(); render(); return; }
+ if(act==='addlabparam'&&p){
+  const nm=prompt('اسم التحليل / Lab name:','');
+  if(nm===null) return;
+  p.labcustom=p.labcustom||[];
+  p.labcustom.push({key:'c'+uid('x'),label:(nm||'').trim()||'New lab'});
+  persist(); render(); return;
+ }
+ if(act==='renamelabparam'&&p){
+  const cp=(p.labcustom||[]).find(function(c){return c.key===ds.k;}); if(!cp) return;
+  const nm=prompt('اسم التحليل / Lab name:',cp.label||'');
+  if(nm===null) return;
+  cp.label=(nm||'').trim(); persist(); render(); return;
+ }
  if(act==='dellabparam'&&p){
   const k=ds.k;
   p.labcustom=(p.labcustom||[]).filter(function(c){return c.key!==k;});
