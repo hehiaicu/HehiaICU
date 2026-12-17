@@ -985,7 +985,7 @@ function snapCells(p){
  const map=mapOf(p);
  const cells=[['BP',(v.sbp||'—')+'/'+(v.dbp||'—')],['MAP',map||'—'],['HR',v.hr||'—'],
   ['SpO2',v.spo2?v.spo2+'%':'—'],['Temp',v.temp||'—'],['GCS',v.gcs||'—']];
- let h='<div class="vitals">'+cells.map(function(c){ return '<div class="vcell"><span>'+c[0]+'</span><b>'+esc(c[1])+'</b></div>'; }).join('')+'</div>';
+ let h='<div class="vitals">'+cells.map(function(c){ return '<div class="vcell"><span>'+c[0]+'</span><b data-vc="'+c[0]+'">'+esc(c[1])+'</b></div>'; }).join('')+'</div>';
  const bits=[];
  if(p.nor&&p.nor.dose) bits.push('Nor '+esc(p.nor.dose)+' mcg/kg/min '+(p.nor.trend==='up'?'↑':p.nor.trend==='down'?'↓':'→'));
  if(p.vent&&(p.vent.fio2||p.vent.peep)) bits.push('FiO2 '+(p.vent.fio2||'—')+'% · PEEP '+(p.vent.peep||'—'));
@@ -1471,7 +1471,7 @@ function sectionBody(p,sec,bed){
  h+='<div class="scard"><div class="scard-h"><b>لمحة سريعة \\ Snapshot</b><span>'+(p.updatedAt?('updated '+esc(p.updatedAt)):'not updated')+'</span></div>';
  const onNor=(p.tags||[]).indexOf('nor')>=0, onVent=(p.tags||[]).indexOf('vent')>=0;
  h+='<div class="sgrid3">'+
-  fld('SBP','vitals.sbp',v.sbp,undefined,pv.sbp)+fld('DBP','vitals.dbp',v.dbp,undefined,pv.dbp)+'<div class="fld"><span>MAP (auto)</span><div class="in ro">'+(mapOf(p)||'—')+'</div></div>'+
+  fld('SBP','vitals.sbp',v.sbp,undefined,pv.sbp)+fld('DBP','vitals.dbp',v.dbp,undefined,pv.dbp)+'<div class="fld"><span>MAP (auto)</span><div class="in ro" data-mappro="1">'+(mapOf(p)||'—')+'</div></div>'+
   '</div><div class="sgrid3" style="margin-top:7px">'+
   fld('HR','vitals.hr',v.hr,undefined,pv.hr)+fld('SpO2 %','vitals.spo2',v.spo2,undefined,pv.spo2)+fld('Temp °C','vitals.temp',v.temp,undefined,pv.temp)+
   '</div><div class="sgrid3" style="margin-top:7px">'+
@@ -2523,7 +2523,9 @@ document.addEventListener('input', function(e){
  }
  if(f.indexOf('.')>0){
   setPath(p,f,v);
-  if(f==='vitals.sbp'||f==='vitals.dbp'){ p.vitals.map=''; const m=$('[data-f="vitals.map"]'); if(m) m.value=mapOf(p); }
+  if(f==='vitals.sbp'||f==='vitals.dbp'){ p.vitals.map=''; const m=mapOf(p)||'—';
+   document.querySelectorAll('[data-mappro]').forEach(function(x){ x.textContent=m; });
+   document.querySelectorAll('[data-vc="MAP"]').forEach(function(x){ x.textContent=m; }); }
   if(f.indexOf('vitals.')===0||f.indexOf('nor.')===0||f.indexOf('dob.')===0||f.indexOf('vent.')===0||f.indexOf('bal.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); }
   saveSoon(); return;
  }
