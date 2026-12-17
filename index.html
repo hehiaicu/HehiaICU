@@ -612,6 +612,8 @@ html,body{font-size:calc(17px * var(--sc))}
 .plan .pd{white-space:nowrap;flex:none}
 .plan .ph{gap:calc(6px * var(--sc))}
 .plan .ph .rd{width:calc(96px * var(--sc))!important}
+.taddrow{flex-wrap:nowrap!important;align-items:stretch}
+.taddrow .in{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1564,7 +1566,7 @@ function sectionBody(p,sec,bed){
   const taskRow=taskRowHtml;
   const addRow=function(pid){
     const id='ntask-'+(pid||'general');
-    return '<div class="row2" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="'+id+'" placeholder="مهمة جديدة — اكتب واضغط Enter \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTask(\''+pid+'\');}">'+
+    return '<div class="row2 taddrow" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="'+id+'" placeholder="مهمة جديدة — اكتب واضغط Enter \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTask(\''+pid+'\');}">'+
      '<button class="addbtn" style="flex:none;margin:0;width:calc(38px * var(--sc));justify-content:center" data-act="addtask" data-plid="'+pid+'">+</button></div>';
   };
   let h='';
@@ -1619,14 +1621,14 @@ function sectionBody(p,sec,bed){
  h+=urineAlert(p);
  h+=vasoBlock(p);
  h+=renalAlert(p);
- h+='<div class="scard"><div class="scard-h"><b>المهام \\ Tasks</b><span>كل الخطط \\ all plans</span>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>المهام \\ Tasks</b>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
  const allT=(p.tasks||[]).filter(function(q){ return q.status==='open'||q.status==='postponed'; }).sort(function(a,b){
   const pa=(a.status==='postponed')?1:0, pb=(b.status==='postponed')?1:0;
   if(pa!==pb) return pa-pb;
   return String(b.ts||'').localeCompare(String(a.ts||''));
  });
  h+= allT.length? allT.map(taskRowHtml).join('') : '<div class="empty">مفيش مهام مفتوحة \\ No open tasks</div>';
- h+='<div class="row2" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="ntask-today" placeholder="مهمة جديدة \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTaskFromToday();}">'+
+ h+='<div class="row2 taddrow" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="ntask-today" placeholder="مهمة جديدة \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTaskFromToday();}">'+
   '<button class="addbtn" style="flex:none;margin:0;width:calc(38px * var(--sc));justify-content:center" data-act="addtasktoday">+</button></div></div>';
  h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
   '<span class="lbl">Top 3 priorities</span><input class="in sm2 prio" data-f="today.p1" value="'+esc(p.today.p1)+'" placeholder="1.">'+
