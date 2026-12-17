@@ -961,7 +961,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='c44629a';
+const APP_BUILD='d337111';
 let __fromStorage=false;
 function persist(){
  try{
@@ -1999,13 +1999,13 @@ function protos(){ return (protoData().protocols||[]); }
 function gRefs(){ return (protoData().guidelines||[]); }
 function gNeeds(id){ return ((protoData().needs_confirmation||[]).filter(function(n){return n.protocol_id===id;})); }
 function gIsEg(x){ const n=String((x&&x.source&&x.source.name)||''); return /^(EHC|EDA|Egyptian)/i.test(n)||/مصري/.test(n); }
-const GCAT={sepsis:'الإنتان',respiratory:'التنفس',endocrine:'الغدد والهرمونات',electrolytes:'الكهارل',airway:'المجرى الهوائي',gi:'الجهاز الهضمي',neuro:'الأعصاب',sedation:'التهدئة والتسكين',weaning:'الفطام من المنفسة',prophylaxis:'الوقاية',hematology:'الدم',renal:'الكلى','post-arrest':'بعد الإنعاش'};
+const GCAT={sepsis:'Sepsis',respiratory:'Respiratory',endocrine:'Endocrine',electrolytes:'Electrolytes',airway:'Airway',gi:'Gastrointestinal',neuro:'Neuro',sedation:'Sedation & analgesia',weaning:'Weaning',prophylaxis:'Prophylaxis',hematology:'Haematology',renal:'Renal','post-arrest':'Post-arrest'};
 function gCatLabel(k){ return GCAT[k]?GCAT[k]:k; }
 function guidelinesView(){
  const list=protos(), refs=gRefs();
  const v=(UI.gview==='g')?'g':'p';
  const cats=[]; list.forEach(function(x){ if(x.category&&cats.indexOf(x.category)<0) cats.push(x.category); });
- let h=hdr('البروتوكولات \\ Protocols',list.length+' بروتوكول · '+refs.length+' مرجع','');
+ let h=hdr('البروتوكولات \\ Protocols',list.length+' protocols · '+refs.length+' guidelines','');
  h+='<div class="chips" style="margin-bottom:calc(9px * var(--sc))">'+
   '<button class="chip'+(v==='p'?' on':'')+'" data-act="gview" data-v="p">Protocols · '+list.length+'</button>'+
   '<button class="chip'+(v==='g'?' on':'')+'" data-act="gview" data-v="g">Guidelines · '+refs.length+'</button></div>';
@@ -2024,7 +2024,7 @@ function guidelinesView(){
  }
   h+='<div style="display:flex;gap:calc(7px * var(--sc));margin-bottom:calc(9px * var(--sc))">'+
    '<select class="in" id="gcat" style="flex:0 0 auto;max-width:48%;font-size:calc(12px * var(--sc))" onchange="gSetCat(this.value)">'+
-   '<option value="all">كل التصنيفات \\ All</option>'+
+   '<option value="all">All categories</option>'+
    cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(gCatLabel(c))+'</option>'; }).join('')+'</select>'+
    '<div class="search" style="flex:1;margin:0"><input id="gq" placeholder="ابحث \ Search" oninput="gFilter(this.value)"></div></div>';
  h+='<div id="glist">'+list.map(function(x){
