@@ -856,7 +856,7 @@ function respLine(p){
 }
 function drugLine(p){
  const b=[];
- if(p.nor&&p.nor.dose) b.push('Nor '+p.nor.dose+(p.nor.trend==='up'?' ↑':p.nor.trend==='down'?' ↓':'')+' mcg/kg/min');
+ if(p.nor&&p.nor.dose) b.push('Nor '+p.nor.dose+' mcg/kg/min'+(p.nor.trend==='up'?' ↑':p.nor.trend==='down'?' ↓':''));
  if(p.dob&&p.dob.dose) b.push('Dob '+p.dob.dose+' mcg/kg/min');
  return b.length? b.join(' · '):'None';
 }
