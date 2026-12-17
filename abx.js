@@ -572,6 +572,37 @@ function egyWeightDose(x,weight){
  }
  return null;
 }
+function egyBandMg(band,weight){
+ if(!band||!weight) return null;
+ const d=String(band.dose||'').toLowerCase();
+ const f=(String(band.dose||'').match(/every\s+\d+\s*h|q\d+\s*h|once daily|daily|per day|\/day/i)||[''])[0];
+ const m=d.match(/(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)\s*mg\s*\/\s*kg/);
+ const one=d.match(/(\d+(?:\.\d+)?)\s*mg\s*\/\s*kg/);
+ if(m) return {lo:Math.round(+m[1]*weight), hi:Math.round(+m[2]*weight), freq:f};
+ if(one) return {lo:Math.round(+one[1]*weight), hi:Math.round(+one[1]*weight), freq:f};
+ if(/half|نص/.test(d)) return {half:true, freq:f};
+ return null;
+}
+function egyMergedDose(x,dw,band,crclShown){
+ const wd=egyWeightDose(x,dw?dw.w:null);
+ const w=dw?dw.w:null;
+ const basis=dw?(dw.used+(dw.why?' · '+dw.why:'')):'';
+ const bm=(band&&w)?egyBandMg(band,w):null;
+ let main='';
+ if(bm&&bm.lo!=null){
+  main=(bm.lo===bm.hi? bm.lo+' mg' : bm.lo+'–'+bm.hi+' mg')+(bm.freq?' '+bm.freq:'');
+  main+=' · شريحة '+band.crcl+(crclShown!==null&&crclShown!==undefined?(' (CrCl '+crclShown+')'):'')+' · وزن '+w+' kg '+basis;
+ } else if(bm&&bm.half&&wd){
+  main=wd.mg+' — نص الجرعة اليومية · شريحة '+band.crcl+' · وزن '+w+' kg '+basis;
+ } else if(wd){
+  main=wd.mg+(wd.daily?(' · '+wd.daily+' mg/يوم'):'')+(wd.capped?(' (السقف اليومي '+wd.cap+' mg)'):'')+' · وزن '+w+' kg '+basis;
+  if(band) main+=' · التعديل الكلوي (شريحة '+band.crcl+'): '+band.dose;
+ } else if(band){
+  main=band.dose+' · شريحة '+band.crcl;
+ }
+ if(wd&&wd.load) main+=' · تحميل '+wd.load+' مرة واحدة';
+ return main;
+}
 function egyCalcBlock(x){
  const c=abxNums();
  const bands=x.renal||[];
@@ -581,18 +612,14 @@ function egyCalcBlock(x){
  const crUse=(c.crclRaw===null||c.crclRaw===undefined)?c.crcl:c.crclRaw;
  const band=bandPick(bands,crUse);
  const crShown=(c.crcl===null)?'—':(Math.round(crUse*10)/10);
- let ln='CrCl <b>'+crShown+'</b>';
- if(band){ ln+=' · band <b>'+esc(band.crcl)+'</b> → '+esc(band.dose); }
- else if(c.crcl!==null){ ln+=' · مفيش شريحة مطابقة في الجدول — راجع الجدول كامل تحت'; }
+ let ln='CrCl <b>'+crShown+'</b>'+(band?(' · band <b>'+esc(band.crcl)+'</b>'):'');
+ if(!band&&c.crcl!==null){ ln+=' · مفيش شريحة مطابقة في الجدول — راجع الجدول كامل تحت'; }
  const bandR=bandPick(bands,c.crcl);
  if(band&&bandR&&String(bandR.crcl)!==String(band.crcl)){ ln+=' <span class="warn">(التقريب كان هيغيّر الشريحة — حسبنا على الرقم قبل التقريب)</span>'; }
  h+=ln;
  const dw=abxDoseWeight(x);
- const wd=egyWeightDose(x,dw.w);
- if(wd){
-  const cc=abxCrclW(c.p,dw.w);
-  h+='<span class="cf">بالوزن <b>'+esc(String(dw.w))+' kg</b> ('+esc(dw.used)+(dw.why?' · '+esc(dw.why):'')+')'+(cc!==null?' · CrCl '+cc+' mL/min على الوزن ده':'')+': <b>'+esc(wd.perKg)+' mg/kg</b> = <b>'+esc(wd.mg)+'</b> /جرعة'+(wd.daily?' · <b>'+esc(String(wd.daily))+' mg/يوم</b>':'')+(wd.capped?' <span class="need">(السقف اليومي '+esc(String(wd.cap))+' mg طبّقته)</span>':'')+(wd.load?' · تحميل <b>'+esc(wd.load)+'</b> مرة واحدة':'')+(wd.cap?' · أقصى '+esc(String(wd.cap))+' mg'+(wd.perDay?'/يوم':'/جرعة'):'')+'</span>';
- }
+ const merged=egyMergedDose(x,dw,band,crShown);
+ if(merged){ h+='<span class="cf"><b>الجرعة \\ Dose:</b> '+esc(merged)+'</span>'; }
  if(band&&!/\d/.test(String(band.dose||''))){ h+='<span class="cf need">محتاج تأكيد — الشريحة دي مش فيها جرعة رقمية في المصدر</span>'; }
  h+='<span class="cf">من الفورمولاري المصري (EDA) — اقتراح للمراجعة، مش وصفة. راجع بروتوكول الوحدة.</span>';
  return h+'</div>';
