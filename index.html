@@ -1475,39 +1475,40 @@ function patientView(bedId){
  return h;
 }
 function culturesCard(p){
- let h='<div class="scard"><div class="scard-h"><b>المزارع \\ Cultures</b><span>specimen · date · result</span></div>';
+ let h='<div class="scard"><div class="scard-h"><b>المزارع \\ Cultures</b></div>';
  (p.cultures||[]).forEach(function(c){
   h+='<div class="crow" style="background:var(--card2);border-radius:11px;padding:8px;margin-bottom:7px">'+
-   '<div class="row2" style="gap:6px"><input class="in" style="flex:1" data-f="culture.specimen" data-cid="'+c.id+'" value="'+esc(c.specimen)+'" placeholder="Specimen e.g. Sputum">'+
-   '<input type="date" class="rd" style="width:118px;flex:none" data-f="culture.date" data-cid="'+c.id+'" value="'+esc(c.date)+'">'+
+   '<div class="row2" style="gap:6px"><input class="in" style="flex:1;min-width:0" data-f="culture.specimen" data-cid="'+c.id+'" value="'+esc(c.specimen)+'" placeholder="Specimen e.g. Sputum">'+
    '<button class="mini" data-act="delculture" data-cid="'+c.id+'">✕</button></div>'+
-   '<input class="in" style="margin-top:6px" data-f="culture.result" data-cid="'+c.id+'" value="'+esc(c.result)+'" placeholder="Result (leave empty = pending)"></div>';
+   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="flex:1;min-width:0;width:auto" data-f="culture.date" data-cid="'+c.id+'" value="'+esc(c.date)+'">'+
+   '<input class="in" style="flex:1.2;min-width:0" data-f="culture.result" data-cid="'+c.id+'" value="'+esc(c.result)+'" placeholder="Result (empty = pending)"></div></div>';
  });
  h+='<button class="addbtn" data-act="addculture">+ مزرعة \\ Culture</button></div>';
  return h;
 }
 function devicesCard(p){
- let h='<div class="scard"><div class="scard-h"><b>الأجهزة والخطوط \\ Lines &amp; devices</b><span>day count from the date</span></div>';
+ let h='<div class="scard"><div class="scard-h"><b>الأجهزة \\ Devices</b></div>';
  (p.devices||[]).forEach(function(d){
   const dn=rptDayNo(d.date);
-  h+='<div class="row2" style="gap:6px;margin-bottom:6px"><input class="in" style="flex:1" data-f="device.name" data-did="'+d.id+'" value="'+esc(d.name)+'" placeholder="CVC right IJ">'+
-   '<input type="date" class="rd" style="width:118px;flex:none" data-f="device.date" data-did="'+d.id+'" value="'+esc(d.date)+'">'+
-   '<span class="chip" style="flex:none">'+(dn?('d'+dn):'—')+'</span>'+
-   '<button class="mini" data-act="deldevice" data-did="'+d.id+'">✕</button></div>';
+  h+='<div style="background:var(--card2);border-radius:11px;padding:8px;margin-bottom:7px">'+
+   '<div class="row2" style="gap:6px"><input class="in" style="flex:1;min-width:0" data-f="device.name" data-did="'+d.id+'" value="'+esc(d.name)+'" placeholder="CVC right IJ">'+
+   '<button class="mini" data-act="deldevice" data-did="'+d.id+'">✕</button></div>'+
+   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="flex:1;min-width:0;width:auto" data-f="device.date" data-did="'+d.id+'" value="'+esc(d.date)+'">'+
+   '<span class="chip" style="flex:none">'+(dn?('d'+dn):'—')+'</span></div></div>';
  });
  h+='<button class="addbtn" data-act="adddevice">+ خط / جهاز \\ Device</button></div>';
  return h;
 }
 function careCard(p){
- let h='<div class="scard"><div class="scard-h"><b>المضاد الحيوي الحالي \\ Current antibiotic</b><span>day count from the start date</span></div>'+
-  '<div class="row2" style="gap:6px"><input class="in" style="flex:1" data-f="abx.name" value="'+esc(p.abx.name)+'" placeholder="Piperacillin-tazobactam 4.5 g q6h">'+
-  '<input type="date" class="rd" style="width:118px;flex:none" data-f="abx.start" value="'+esc(p.abx.start)+'"></div>';
+ let h='<div class="scard"><div class="scard-h"><b>المضاد الحيوي \\ Antibiotic</b></div>'+
+  '<input class="in" data-f="abx.name" value="'+esc(p.abx.name)+'" placeholder="Piperacillin-tazobactam 4.5 g q6h">'+
+  '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="flex:1;min-width:0;width:auto" data-f="abx.start" value="'+esc(p.abx.start)+'"></div>';
  const ad=rptDayNo(p.abx.start);
  if(ad) h+='<div class="lnote" style="margin:6px 0 0">Day '+ad+'</div>';
  h+='</div>';
- h+='<div class="scard"><div class="scard-h"><b>التغذية \\ Nutrition</b><span>what + how much</span></div>'+
-  '<div class="row2" style="gap:6px"><input class="in" style="flex:1" data-f="nutrition.type" value="'+esc(p.nutrition.type)+'" placeholder="Enteral feed (NG)">'+
-  '<input class="in" style="width:112px;flex:none" data-f="nutrition.amount" value="'+esc(p.nutrition.amount)+'" placeholder="30 ml/h"></div></div>';
+ h+='<div class="scard"><div class="scard-h"><b>التغذية \\ Nutrition</b></div>'+
+  '<input class="in" data-f="nutrition.type" value="'+esc(p.nutrition.type)+'" placeholder="Enteral feed (NG)">'+
+  '<input class="in" style="margin-top:6px" data-f="nutrition.amount" value="'+esc(p.nutrition.amount)+'" placeholder="30 ml/h"></div>';
  h+='<div class="scard"><div class="scard-h"><b>الوقاية \\ Prophylaxis</b></div>'+
   '<span class="lbl">DVT</span><input class="in" data-f="proph.dvt" value="'+esc(p.proph.dvt)+'" placeholder="Enoxaparin 40 mg OD">'+
   '<span class="lbl">Stress ulcer</span><input class="in" data-f="proph.ulcer" value="'+esc(p.proph.ulcer)+'" placeholder="Pantoprazole 40 mg IV OD">'+
@@ -1516,10 +1517,10 @@ function careCard(p){
 }
 function sectionBody(p,sec,bed){
  if(sec==='history'){
-  let h='<div class="scard"><div class="scard-h"><b>التاريخ المرضي \\ History</b><span>chronic + current treatment</span></div>';
+  let h='<div class="scard"><div class="scard-h"><b>التاريخ \\ History</b><span>chronic + current treatment</span></div>';
   (p.history.chronic||[]).forEach(function(c){
    h+='<div class="chronic" style="background:var(--card2);border-radius:11px;padding:9px;margin-bottom:7px">'+
-    '<div class="row2"><input class="in" style="flex:1" data-f="chronic.name" data-cid="'+c.id+'" value="'+esc(c.name)+'" placeholder="Condition"><button class="mini" data-act="delchronic" data-cid="'+c.id+'">✕</button></div>'+
+    '<div class="row2"><input class="in" style="flex:1;min-width:0" data-f="chronic.name" data-cid="'+c.id+'" value="'+esc(c.name)+'" placeholder="Condition"><button class="mini" data-act="delchronic" data-cid="'+c.id+'">✕</button></div>'+
     '<div class="row2" style="margin-top:6px"><input class="in sm2" style="width:82px;flex:none" data-f="chronic.since" data-cid="'+c.id+'" value="'+esc(c.since)+'" placeholder="Since"><input class="in sm2" style="flex:1" data-f="chronic.tx" data-cid="'+c.id+'" value="'+esc(c.tx)+'" placeholder="Treatment"></div>'+
     '<select class="in sm2" style="margin-top:6px" data-f="chronic.ctl" data-cid="'+c.id+'">'+
      '<option value=""'+((c.ctl||'')===''?' selected':'')+'>— controlled?</option>'+
