@@ -951,6 +951,7 @@ function render(){
  else if(path==='/abx'){ html='<div id="view-abx"></div>'; tab='abx'; }
  else { html=careView(); }
  $('#app').innerHTML=html;
+ try{ growTAs($('#app')); }catch(e){}
  document.querySelectorAll('#nav a').forEach(function(a){ a.classList.toggle('on',a.getAttribute('data-tab')===tab); });
  if(path==='/abx'){ const el=$('#view-abx'); if(el&&window.ABXTab){ try{ ABXTab.mount(el); }catch(e){} } }
  if(path==='/calc'){ const id=params.get('id'); if(id){ const c=calcById(id); if(c){ const box=$('#calcres'); if(box){ try{ calcRun(c); }catch(e){} } } } }
@@ -1427,14 +1428,15 @@ function sectionBody(p,sec,bed){
   let h='<div class="scard"><div class="scard-h"><b>الاستشارات \\ Consults</b><span>newest first</span>'+(cs.length?'<span class="num">'+cs.length+'</span>':'')+'</div>';
   h+=cs.map(function(x){
    return '<div class="rad"><div class="rh">'+
-    '<input type="date" class="rd" data-f="consult.date" data-kid="'+x.id+'" value="'+esc(x.date||'')+'">'+
-    '<input type="time" class="rd" style="width:calc(74px * var(--sc))" data-f="consult.time" data-kid="'+x.id+'" value="'+esc(x.time||'')+'">'+
-    '<select class="in sm2" style="width:auto;flex:none;font-size:calc(11px * var(--sc))" data-f="consult.status" data-kid="'+x.id+'">'+
-    ['requested','pending','answered'].map(function(o){return '<option value="'+o+'"'+((x.status||'requested')===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select>'+
+    '<input type="date" class="rd" style="flex:1;min-width:0" data-f="consult.date" data-kid="'+x.id+'" value="'+esc(x.date||'')+'">'+
+    '<input type="time" class="rd" style="width:calc(80px * var(--sc));flex:none" data-f="consult.time" data-kid="'+x.id+'" value="'+esc(x.time||'')+'">'+
     '<button class="mini" data-act="delconsult" data-kid="'+x.id+'">✕</button></div>'+
-    '<div class="row2" style="margin-top:calc(5px * var(--sc))"><input class="in sm2" style="flex:1" data-f="consult.spec" data-kid="'+x.id+'" value="'+esc(x.spec||'')+'" placeholder="التخصص \\ Specialty"><input class="in sm2" style="flex:1" data-f="consult.from" data-kid="'+x.id+'" value="'+esc(x.from||'')+'" placeholder="من \\ Requested from"></div>'+
+    '<input class="in sm2" style="margin-top:calc(6px * var(--sc))" data-f="consult.spec" data-kid="'+x.id+'" value="'+esc(x.spec||'')+'" placeholder="التخصص \\ Specialty">'+
+    '<input class="in sm2" style="margin-top:calc(6px * var(--sc))" data-f="consult.from" data-kid="'+x.id+'" value="'+esc(x.from||'')+'" placeholder="من \\ Requested from">'+
+    '<select class="in sm2" style="margin-top:calc(6px * var(--sc))" data-f="consult.status" data-kid="'+x.id+'">'+
+    ['requested','pending','answered'].map(function(o){return '<option value="'+o+'"'+((x.status||'requested')===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select>'+
     '<span class="lbl">سبب الطلب \\ Reason for referral</span><textarea class="ta" rows="2" data-f="consult.reason" data-kid="'+x.id+'" placeholder="Reason for referral">'+esc(x.reason||'')+'</textarea>'+
-    '<span class="lbl">رد الاستشاري \\ Consultant reply</span><textarea class="ta" rows="2" data-f="consult.reply" data-kid="'+x.id+'" placeholder="Consultant\'s reply">'+esc(x.reply||'')+'</textarea></div>';
+    '<span class="lbl">رد الاستشاري \\ Consultant reply</span><textarea class="ta" rows="2" data-f="consult.reply" data-kid="'+x.id+'" placeholder="Consultant reply">'+esc(x.reply||'')+'</textarea></div>';
   }).join('')||'<div class="empty">No consultations</div>';
   h+='<button class="addbtn" data-act="addconsult">+ استشارة جديدة \\ New consult</button></div>';
   return h;
