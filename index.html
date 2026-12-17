@@ -1613,15 +1613,17 @@ function guidelinesView(){
  const list=protos(), refs=gRefs();
  const cats=[]; list.forEach(function(x){ if(x.category&&cats.indexOf(x.category)<0) cats.push(x.category); });
  let h=hdr('البروتوكولات \\ Protocols',list.length+' بروتوكول · '+refs.length+' مرجع','');
- h+='<div class="search"><input id="gq" placeholder="ابحث باسم البروتوكول أو التصنيف أو الدواء \\ Search" oninput="gFilter(this.value)"></div>';
- h+='<div class="chips hscroll" id="gcats" style="margin-bottom:9px"><button class="chip on" data-gcat="all" onclick="gSetCat(\'all\')">الكل \\ All</button>'+
-   cats.map(function(c){ return '<button class="chip" data-gcat="'+esc(c)+'" onclick="gSetCat(\''+esc(c)+'\')">'+esc(gCatLabel(c))+'</button>'; }).join('')+'</div>';
+  h+='<div style="display:flex;gap:calc(7px * var(--sc));margin-bottom:calc(9px * var(--sc))">'+
+   '<select class="in" id="gcat" style="flex:0 0 auto;max-width:48%;font-size:calc(12px * var(--sc))" onchange="gSetCat(this.value)">'+
+   '<option value="all">كل التصنيفات \\ All</option>'+
+   cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(gCatLabel(c))+'</option>'; }).join('')+'</select>'+
+   '<div class="search" style="flex:1;margin:0"><input id="gq" placeholder="ابحث \ Search" oninput="gFilter(this.value)"></div></div>';
  h+='<div id="glist">'+list.map(function(x){
   const eg=gIsEg(x);
   const nc=gNeeds(x.id).length;
   return '<a class="citem gitem" href="#/guide?id='+esc(x.id)+'" data-cat="'+esc(x.category||'')+'" data-search="'+esc((x.title_en+' '+x.title_ar+' '+x.category+' '+(x.drugs||[]).map(function(d){return d.name;}).join(' ')+' '+(x.purpose_ar||'')).toLowerCase())+'">'+
    '<div class="t"><b>'+esc(x.title_en)+'</b><span dir="rtl">'+esc(x.title_ar)+'</span>'+
-   '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?'<i class="gflag eg">مصري</i>':'')+(nc?'<i class="gflag nc">محتاج تأكيد</i>':'')+'</span></div><div class="ar">→</div></a>';
+   '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?' <i class="gflag eg">مصري</i>':'')+(nc?' <i class="gflag nc">محتاج تأكيد</i>':'')+'</span></div><div class="ar">→</div></a>';
  }).join('')+'</div>';
  h+='<div class="sec" style="margin-top:14px"><h2>المراجع \\ Reference guidelines</h2><span>'+refs.length+'</span></div>';
  const egRefs=refs.filter(function(g){return g.tier==='egyptian';}), intl=refs.filter(function(g){return g.tier!=='egyptian';});
