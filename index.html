@@ -482,6 +482,11 @@ html,body{font-size:calc(17px * var(--sc))}
 .gtile .gtnm{font-size:calc(10.5px * var(--sc));color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gtile.empty{border-style:dashed;background:transparent}
 .scard.renal{border-color:#7a5a22;background:#241d10}
+.scard.urineal{border-color:#7a5a22;background:#241d10}
+.scard.urineal.amber{border-left:calc(4px * var(--sc)) solid var(--gold)}
+.scard.urineal.red{border-color:#7a2b2b;background:#2a1414;border-left:calc(4px * var(--sc)) solid var(--red)}
+.scard.urineal .rhead b{color:var(--gold)}
+.scard.urineal.red .rhead b{color:#ff9d9d}
 .fbar.fletters{gap:calc(6px * var(--sc))}
 .chip.flet{width:calc(28px * var(--sc));height:calc(26px * var(--sc));padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .rembar{background:#1d2a3a;border:calc(1px * var(--sc)) solid #2f5473;border-radius:calc(10px * var(--sc));padding:calc(9px * var(--sc));margin-bottom:calc(9px * var(--sc));display:flex;flex-direction:column;gap:calc(7px * var(--sc))}
@@ -1043,6 +1048,32 @@ function renalAlert(p){
  h+='<p class="lnote" style="margin:6px 0 0">A prompt to check, not a prescription — confirm against the renal dosing reference before changing a dose.</p></div>';
  return h;
 }
+function urineAlert(p){
+ const W=parseFloat(p.weight)||0;
+ if(!W) return '';
+ const days=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+ const d0=days[0];
+ let hourly=null, hrs=null;
+ if(d0){
+  const u=(d0.items||[]).filter(isUrine)[0];
+  if(u){ hourly=urineHourly(u); hrs=(urineMode(u)==='6h')?6:(parseFloat(u.hours)||24); }
+ }
+ if(hourly===null){
+  const vu=parseFloat(String((p.vitals||{}).urine||'').replace(/[^0-9.]/g,''));
+  if(isFinite(vu)){ hourly=vu*W; hrs=6; }
+ }
+ if(hourly===null) return '';
+ if(!(hrs>=6)) return '';
+ const per=Math.round((hourly/W)*100)/100;
+ const anuria=per<0.1, olig=!anuria && per<0.5;
+ if(!anuria && !olig) return '';
+ const thr=Math.round((anuria?0.1:0.5)*W*10)/10;
+ const lvl=anuria?'red':'amber';
+ const title=anuria?'انقطاع البول \\ Urine stopped':'قلة البول \\ Urine low';
+ const crit=anuria?'Anuria: under 0.1 mL/kg/h (or none) for 6 h':'Oliguria: under 0.5 mL/kg/h for 6 h (KDIGO stage 1)';
+ return '<div class="scard urineal '+lvl+'"><div class="rhead"><b>'+title+'</b><span>'+per+' mL/kg/h · 6 h</span></div>'+
+  '<p class="lnote" style="margin:0">'+crit+' · weight '+W+' kg → under '+thr+' mL/h for 6 h. A prompt to check, not a prescription.</p></div>';
+}
 function vtInfo(p){
  const pbw=pbwOf(p); if(!pbw) return null;
  const rr=parseFloat((p.vent||{}).rate)||0;
@@ -1271,6 +1302,7 @@ function sectionBody(p,sec,bed){
   const days=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
   const cum=fluidCum(p);
   h+='<div class="scard"><div class="scard-h"><b>السوائل \\ Fluids</b><span>in / out / cumulative</span></div>';
+  h+=urineAlert(p);
   if(!days.length) h+='<div class="empty">No fluid chart yet</div>';
   h+='<button class="addbtn" data-act="addfday">+ Add day</button></div>';
   days.forEach(function(d){
@@ -1388,6 +1420,7 @@ function sectionBody(p,sec,bed){
   '</div>';
  if(!onNor||!onVent) h+='<p class="lnote" style="margin:7px 0 0">'+(!onNor?'Nor / Nor trend: شغّل تاج «Noradrenaline». ':'')+(!onVent?'FiO2 / PEEP: شغّل تاج «Ventilated».':'')+'</p>';
  h+=tagsHtml(p,true)+'</div>';
+ h+=urineAlert(p);
  h+=vasoBlock(p);
  h+=renalAlert(p);
  h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
