@@ -66,6 +66,10 @@ h1,h2,h3,b{font-weight:600}
 .bed.empty .bno{background:#1b3448;color:#8fa4b8}
 /* patient header + safety */
 .pname{font-size:calc(20px * var(--sc));font-weight:700;line-height:1.25}
+.nrow{display:flex;align-items:center;gap:calc(8px * var(--sc))}
+.nrow .pname-in{flex:1;min-width:0}
+.pgb{flex:none;min-width:calc(32px * var(--sc));height:calc(32px * var(--sc));padding:0 calc(5px * var(--sc));border-radius:calc(8px * var(--sc));background:#17324a;border:calc(1px * var(--sc)) solid #2c5578;color:#9fd8ff;font:inherit;font-weight:700;font-size:calc(15px * var(--sc));line-height:1;cursor:pointer}
+.pgb.ghost{background:transparent;color:var(--dim);border-style:dashed}
 .pname-in{width:100%;background:transparent;border:0;border-bottom:calc(1px * var(--sc)) dashed #2b4a66;color:var(--text);font:inherit;font-size:calc(20px * var(--sc));font-weight:700;padding:0 0 calc(3px * var(--sc));outline:none}
 .psub{color:var(--muted);font-size:calc(12px * var(--sc));margin-top:calc(2px * var(--sc))}
 .safety{display:grid;grid-template-columns:1fr 1fr;gap:calc(7px * var(--sc));margin:calc(10px * var(--sc)) 0 calc(12px * var(--sc))}
@@ -1068,7 +1072,8 @@ function patientView(bedId){
  const sec=params.get('s')||'today';
  const pbw=pbwOf(p);
  let h='<a class="backlink" href="#/">← Patients</a>';
- h+='<div class="hd"><div class="t"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
+ const pgrp=String(p.grp||'').trim();
+ h+='<div class="hd"><div class="t"><div class="nrow"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"><button class="pgb'+(pgrp?'':' ghost')+'" data-act="editpgrp" title="group">'+(pgrp?esc(pgrp):'＋')+'</button></div><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
  h+='<div class="chips">';
  if(p.safety.allergy) h+='<button class="chip alert" data-act="editallergy">⚠ '+esc(p.safety.allergy)+'</button>';
