@@ -80,8 +80,8 @@ h1,h2,h3,b{font-weight:600}
 .ftrend span{background:var(--card2);border-radius:7px;padding:3px 8px}
 .frow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .fkind{flex:none;font-size:10px;border-radius:6px;padding:2px 6px;text-transform:uppercase;letter-spacing:.3px}
-.fkind.in{background:rgba(18,160,127,.15);color:#5fe0bd;border:1px solid var(--green)}
-.fkind.out{background:rgba(179,84,30,.16);color:#f6b17a;border:1px solid var(--orange)}
+.fkind.fkin{background:rgba(18,160,127,.15);color:#5fe0bd;border:1px solid var(--green)}
+.fkind.fkout{background:rgba(179,84,30,.16);color:#f6b17a;border:1px solid var(--orange)}
 .lset-sub input{flex:1;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:6px;color:var(--text);font:inherit;font-size:12px;color-scheme:dark}
 /* side rail */
 .pwrap{display:flex;gap:10px;align-items:flex-start}
@@ -105,6 +105,7 @@ h1,h2,h3,b{font-weight:600}
 .srow-dates{display:flex;gap:8px;font-size:10.5px;color:var(--dim);width:100%;flex-wrap:wrap}
 .fitem{border-bottom:1px solid #1d3850;padding:7px 0}
 .fitem .frow{margin-bottom:0}
+.fitem .in{min-width:72px}
 .fitem .frow+.frow{margin-top:6px}
 .fauto{font-size:9.5px;color:#5fe0bd;border:1px solid var(--green);border-radius:6px;padding:1px 5px;text-transform:uppercase;letter-spacing:.4px}
 .railbtn .r-ar{font-size:10.5px}
@@ -728,7 +729,7 @@ function sectionBody(p,sec,bed){
     const auto=(parseFloat(it.rate)||0)>0;
     return '<div class="fitem"><div class="frow">'+
      '<input class="in sm2" style="flex:1" data-f="fluid.label" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.label)+'" placeholder="Item">'+
-     '<span class="fkind '+(it.kind==='in'?'in':'out')+'">'+(it.kind==='in'?'in':'out')+'</span>'+
+     '<span class="fkind '+(it.kind==='in'?'fkin':'fkout')+'">'+(it.kind==='in'?'in':'out')+'</span>'+
      '<button class="mini" data-act="delfitem" data-fid="'+d.id+'" data-iid="'+it.id+'">✕</button></div>'+
      '<div class="frow">'+
      '<label class="dlab">معدل \\ Rate<input class="lin" style="width:56px;font-size:13px" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'" placeholder="mL/h"></label>'+
