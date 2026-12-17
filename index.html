@@ -916,8 +916,13 @@ function sectionBody(p,sec,bed){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
   const fdays=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
   const fd0=fdays[0], ft0=fd0?fluidTotals(fd0):{in:0,out:0,net:0}, fcum0=fluidCum(p);
+  const hasFluids=!!(fd0&&(fd0.items||[]).length);
+  const bal=p.bal||{};
+  const vIn=hasFluids?ft0.in:(+normDigits(bal.in)||0), vOut=hasFluids?ft0.out:(+normDigits(bal.out)||0);
+  const vNet=hasFluids?ft0.net:(vIn-vOut), vCum=hasFluids?fcum0:(bal.cum===''||bal.cum==null?vNet:(+normDigits(bal.cum)||0));
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
-  h+='<div class="fsum"><div class="fc"><span>In</span><b>'+ft0.in+'</b></div><div class="fc"><span>Out</span><b>'+ft0.out+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(ft0.net<0?'neg':'pos')+'">'+(ft0.net>0?'+':'')+ft0.net+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(fcum0<0?'neg':'pos')+'">'+(fcum0>0?'+':'')+fcum0+'</b></div></div>';
+  h+='<div class="fsum"><div class="fc"><span>In</span><b>'+vIn+'</b></div><div class="fc"><span>Out</span><b>'+vOut+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(vNet<0?'neg':'pos')+'">'+(vNet>0?'+':'')+vNet+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(vCum<0?'neg':'pos')+'">'+(vCum>0?'+':'')+vCum+'</b></div></div>';
+  h+='<div class="lnote" style="margin:0 0 7px">'+(hasFluids?'Totals from the fluids log for '+esc(fd0.date)+'.':'No fluids logged yet — showing the snapshot figures.')+'</div>';
   if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'; }
   const gridW=Math.round((40+sets.length*54+42)*curScale());
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
