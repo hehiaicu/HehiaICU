@@ -1281,7 +1281,7 @@ function sectionBody(p,sec,bed){
   let h='<div class="scard"><div class="scard-h"><b>الأحداث المهمة \\ Major events</b><span>newest first</span>'+(evs.length?'<span class="num">'+evs.length+'</span>':'')+'</div>';
   h+=evs.map(function(x){
    return '<div class="rad"><div class="rh"><input type="date" class="rd" data-f="evdate" data-eid="'+x.id+'" value="'+esc(x.date)+'">'+
-   '<input type="time" class="rd" style="width:96px" data-f="evtime" data-eid="'+x.id+'" value="'+esc(x.time)+'">'+
+   '<input type="time" class="rd" style="width:calc(76px * var(--sc))" data-f="evtime" data-eid="'+x.id+'" value="'+esc(x.time)+'">'+
    '<button class="mini" data-act="delev" data-eid="'+x.id+'">✕</button></div>'+
    '<textarea class="ta evtext" rows="2" data-f="evtext" data-eid="'+x.id+'" placeholder="Intubation · arrest · dialysis · transfer · surgery">'+esc(x.text)+'</textarea></div>';
   }).join('')||'<div class="empty">No events</div>';
