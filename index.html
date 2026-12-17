@@ -1539,7 +1539,8 @@ function sectionBody(p,sec,bed){
   h+='<button class="addbtn" data-act="addchronic">+ Add condition</button>';
   h+='<span class="lbl">الأدوية المزمنة \\ Chronic meds</span><div class="chips">'+((p.history.drugs||[]).map(function(d){
    return '<button class="chip" data-act="delcdrug" data-did="'+d.id+'">'+esc(d.name)+' ✕</button>'; }).join('')||'<span class="psub">مفيش أدوية مزمنة مسجلة \\ none recorded</span>')+'</div>';
-  h+='<button class="addbtn" data-act="addcdrug">+ دواء من القائمة \\ Drug from list</button></div>';
+  h+='<button class="addbtn" data-act="addcdrug">+ دواء من القائمة \\ Drug from list</button>';
+  h+='<div class="row2" style="margin-top:7px;gap:7px"><input class="in" id="cdrugx" placeholder="دواء مش في القائمة \\ Not in the list (type it)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addCDrugFree();}"><button class="addbtn" style="flex:none;margin:0;width:38px;justify-content:center" data-act="addcdrugfree">+</button></div></div>';
   return h;
  }
  if(sec==='presentation'){
@@ -2067,7 +2068,9 @@ function reportModel(p,bedNo){
   return {name:m.name||'',dose:m.dose||'',since:m.start?fmtDate(m.start):''};});
  const off=allMeds.filter(function(m){return m.status==='stopped';}).map(function(m){
   return {name:m.name||'',dose:m.dose||'',until:m.end?fmtDate(m.end):''};});
- const home=String((p.history&&p.history.meds)||'').split('·').map(function(s){return s.trim();}).filter(Boolean);
+ const homeMeds=(((p.history&&p.history.drugs)||[]).map(function(d){return String((d&&d.name)||'').trim();}).filter(Boolean))
+  .concat(String((p.history&&p.history.meds)||'').split('·').map(function(s){return s.trim();}).filter(Boolean));
+ const home=homeMeds;
  const known=on.map(function(m){return m.name.toLowerCase();}).join(' ')+' '+hist.map(function(h){return h.tx.toLowerCase();}).join(' ');
  const extra=home.filter(function(d){ var w=d.split(/\s+/)[0].toLowerCase(); return w&&known.indexOf(w)<0; });
  const img=(p.rad||[]).filter(function(r){return r.text||r.name;}).map(function(r){
@@ -2841,7 +2844,12 @@ document.addEventListener('click', function(e){
   it.kind=(it.kind==='in')?'out':'in'; persist(); render(); return;
  }
  if(act==='addcdrug'&&p){ openDrugPick('chronic'); return; }
+ if(act==='addcdrugfree'){ addCDrugFree(); return; }
  if(act==='pickmed'&&p){ openDrugPick('med',ds.mid); return; }
+function addCDrugFree(){ const el=document.getElementById('cdrugx'); const n=(el&&el.value||'').trim(); if(!n) return;
+ const p=curP(); if(!p) return; p.history.drugs=p.history.drugs||[];
+ if(!p.history.drugs.filter(function(d){return String((d&&d.name)||'').toLowerCase()===n.toLowerCase();}).length) p.history.drugs.push({id:uid('cd'),name:n});
+ persist(); render(); toast('Added '+n); }
  if(act==='delcdrug'&&p){ p.history.drugs=(p.history.drugs||[]).filter(function(d){return d.id!==ds.did;}); persist(); render(); return; }
  if(act==='pickdrug'&&p){
   if(UI.pickMode==='chronic'){
