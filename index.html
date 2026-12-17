@@ -401,8 +401,10 @@ html,body{font-size:calc(17px * var(--sc))}
 .lnote{font-size:calc(12.5px * var(--sc))}
 .rad .rn{font-size:calc(15px * var(--sc));padding:calc(8px * var(--sc))}
 .rad .rd{font-size:calc(13px * var(--sc));width:calc(126px * var(--sc));padding:calc(7px * var(--sc)) calc(4px * var(--sc))}
-.rad .rh .rd{min-width:0}
 .rad .rh{flex-wrap:nowrap}
+.rad .rh .rd{min-width:0}
+.rad .rh .rd:first-child{flex:1 1 auto;width:auto}
+.rad .rh .mini{flex:none}
 .rad .ta{font-size:calc(16px * var(--sc))}
 .plan .pd{font-size:calc(14px * var(--sc))}
 .bal .bn{font-size:calc(17px * var(--sc))}
