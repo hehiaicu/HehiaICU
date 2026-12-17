@@ -1,10 +1,10 @@
-/* Protocols & guidelines data — source file: handover_protocols_guidelines_v1. Do not invent content here. */
+/* Protocols & guidelines data - English clinical content. Do not invent content here. */
 window.PROTOCOLS = {
  "meta": {
   "app": "تطبيق تسليم العناية — Protocols & Guidelines",
   "version": "1.0",
   "generated": "2026-12-17",
-  "language": "شرح عربي مصري + المصطلح والرقم بالإنجليزي",
+  "language": "English clinical content",
   "rule_ar": "مفيش رقم من غير وثيقة مصدر. كل بروتوكول معاه مصادره بالاسم واللينك.",
   "schema": {
    "protocol": [
@@ -36,7 +36,8 @@ window.PROTOCOLS = {
   "protocol_count": 16,
   "guidelines_count": 30,
   "egyptian_guidelines_count": 12,
-  "sources_unique_count": 31
+  "sources_unique_count": 31,
+  "rule_en": "No number without a source document. Every protocol carries its sources by name and link."
  },
  "protocols": [
   {
@@ -66,31 +67,31 @@ window.PROTOCOLS = {
      "name": "Balanced crystalloid",
      "dose": "30 mL/kg",
      "route": "IV",
-     "freq": "خلال أول 3 ساعات"
+     "freq": "in the first 3 hours"
     },
     {
      "name": "Norepinephrine",
      "dose": "titrate to MAP ≥65 mmHg",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     },
     {
      "name": "Vasopressin",
-     "dose": "add-on عند norepinephrine 0.25–0.5 µg/kg/min",
+     "dose": "add-on when norepinephrine is 0.25-0.5 ug/kg/min",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     },
     {
      "name": "Hydrocortisone",
      "dose": "200 mg/day = 50 mg",
      "route": "IV",
-     "freq": "كل 6 ساعات"
+     "freq": "every 6 hours"
     },
     {
-     "name": "Insulin (لو glucose ≥180 mg/dL)",
-     "dose": "infusion، هدف 144–180 mg/dL",
+     "name": "Insulin (if glucose >=180 mg/dL)",
+     "dose": "infusion, target 144-180 mg/dL",
      "route": "IV",
-     "freq": "مستمر"
+     "freq": "continuous"
     }
    ],
    "targets": [
@@ -112,13 +113,43 @@ window.PROTOCOLS = {
    },
    "sources": [
     {
-     "name": "EHC Sepsis & Septic Shock 2026 (مصري)",
+     "name": "EHC Sepsis & Septic Shock 2026 (Egyptian)",
      "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1462/mod_book/intro/Management%20of%20Sepsis%20and%20Septic%20Shock%202026.pdf"
     },
     {
      "name": "Surviving Sepsis Campaign 2021",
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/"
     }
+   ],
+   "purpose_en": "Rapid recognition, resuscitation and treatment in the first hour to cut mortality and save organs.",
+   "criteria_en": [
+    "Sepsis = infection + organ dysfunction (SOFA >=2); a clinical diagnosis, not a single lab test.",
+    "Septic shock = need for a vasopressor to keep MAP >=65 mmHg with lactate >2 mmol/L after adequate fluid resuscitation."
+   ],
+   "steps_en": [
+    "Read blood lactate immediately and repeat it (serial lactate).",
+    "Draw blood cultures before antibiotics, without delaying treatment.",
+    "Antibiotics immediately and within 1 hour in shock or probable/confirmed sepsis; in possible sepsis without shock: rapid assessment and a decision within 3 hours.",
+    "Fluids: balanced crystalloid 30 mL/kg in the first 3 hours.",
+    "If the pressure is still low: start norepinephrine, which can be given through a peripheral line without waiting for central access.",
+    "Target MAP >=65 mmHg; if age >=65 years: 60-65 mmHg.",
+    "If escalating doses are needed: add vasopressin rather than raising norepinephrine alone.",
+    "Hydrocortisone 200 mg/day (50 mg IV every 6 hours) when norepinephrine >=0.25 ug/kg/min for >=4 hours.",
+    "Source control within 6 hours of diagnosis if drainage/debridement/device removal is needed.",
+    "Beta-lactam by prolonged infusion after the loading dose, and de-escalation as soon as sensitivities are back."
+   ],
+   "pitfalls_en": [
+    "Starches and gelatin are contraindicated; routine albumin is not recommended.",
+    "Empirical antifungal, vitamin C, IVIG and blood purification are not treatments for sepsis.",
+    "Terlipressin is contraindicated in septic shock.",
+    "Never delay antibiotics to obtain cultures.",
+    "Open transfusion is contraindicated: restrictive at Hb 70 g/L."
+   ],
+   "targets_en": [
+    "MAP >=65 mmHg (60-65 if age >=65)",
+    "Lactate falling with resuscitation",
+    "Urine output >0.5 mL/kg/h",
+    "Normal capillary refill"
    ]
   },
   {
@@ -148,7 +179,7 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Chlorhexidine oral care",
-     "dose": "لا يُستخدم روتينيًا",
+     "dose": "not used routinely",
      "route": "-",
      "freq": "-"
     }
@@ -172,7 +203,7 @@ window.PROTOCOLS = {
    },
    "sources": [
     {
-     "name": "EHC Prevention of VAP (مصري، مبني على SHEA/IDSA 2022)",
+     "name": "EHC Prevention of VAP (Egyptian, built on SHEA/IDSA 2022)",
      "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1427/mod_book/intro/Prevention%20of%20Ventilator%20associated%20Pneumonia.pdf"
     },
     {
@@ -183,6 +214,38 @@ window.PROTOCOLS = {
      "name": "NCS ENLS 6.0 Airway Protocol (cuff pressure)",
      "url": "https://www.neurocriticalcare.org/Portals/0/ENLS%205.0/ENLS%206.0/Protocol%20V6_0_Airway%20Breathing%20and%20Mechanical%20Ventilation.pdf"
     }
+   ],
+   "purpose_en": "A daily bundle that reduces VAP, VAE and ventilation duration.",
+   "criteria_en": [
+    "Every mechanically ventilated patient from the first day of intubation.",
+    "Adherence is measured as bundle compliance and VAP/VAE rate is tracked."
+   ],
+   "steps_en": [
+    "Keep the head of the bed at 30-45 degrees continuously.",
+    "Daily tooth brushing without chlorhexidine.",
+    "Keep sedation at the lowest possible level under a written protocol.",
+    "Daily spontaneous awakening trial + ventilator liberation protocol.",
+    "Assess readiness for extubation every day.",
+    "Early enteral feeding is better than parenteral.",
+    "Change the ventilator circuit only if soiled or faulty.",
+    "Prevent unplanned extubation and re-intubation - the most important point in the bundle.",
+    "If intubation beyond 48-72 hours is expected: consider a tube with subglottic secretion drainage.",
+    "Cuff pressure 20-30 cmH2O.",
+    "NIPPV in selected cases; closed suction if available.",
+    "Selective digestive decontamination is not used in a unit with high resistance."
+   ],
+   "pitfalls_en": [
+    "Routine oral chlorhexidine is contraindicated.",
+    "Daily circuit changes increase the risk.",
+    "Unnecessary deep sedation prolongs ventilation.",
+    "Re-intubation is the biggest risk."
+   ],
+   "targets_en": [
+    "HOB 30-45 degrees at all times",
+    "Daily SAT + SBT for eligible patients",
+    "Cuff pressure 20-30 cmH2O",
+    "Circuit changed for a reason, not routinely",
+    "Monthly VAP/VAE rate recorded"
    ]
   },
   {
@@ -209,9 +272,9 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Neuromuscular blocker (boluses)",
-     "dose": "حسب SmPC — bolus مش infusion",
+     "dose": "per SmPC — bolus not an infusion",
      "route": "IV",
-     "freq": "حسب الحاجة"
+     "freq": "as needed"
     }
    ],
    "targets": [
@@ -237,9 +300,38 @@ window.PROTOCOLS = {
      "url": "https://www.ardsnet.org/files/ventilator_protocol_2008-07.pdf"
     },
     {
-     "name": "EHC Sepsis 2026 — Respiratory Support (مصري)",
+     "name": "EHC Sepsis 2026 — Respiratory Support (Egyptian)",
      "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1462/mod_book/intro/Management%20of%20Sepsis%20and%20Septic%20Shock%202026.pdf"
     }
+   ],
+   "purpose_en": "Small volume and low plateau pressure to reduce VILI and improve survival.",
+   "criteria_en": [
+    "Acute onset + PaO2/FiO2 <=300 + bilateral infiltrates + no evidence of left atrial hypertension (ARDSnet)."
+   ],
+   "steps_en": [
+    "Calculate PBW: male = 50 + 2.3 x (height in inches - 60), female = 45.5 + 2.3 x (height in inches - 60).",
+    "Start VT 8 mL/kg PBW and reduce by 1 mL/kg every <=2 hours down to 6 mL/kg PBW.",
+    "Set RR to reach pH 7.30-7.45 (maximum RR 35).",
+    "Check plateau pressure every 4 hours and after any change: target <=30 cmH2O.",
+    "If Pplat >30: reduce VT by 1 mL/kg (minimum 4 mL/kg).",
+    "Oxygen: PaO2 55-80 mmHg or SpO2 88-95%, and PEEP not below 5 cmH2O.",
+    "Moderate-severe ARDS: prone for >12 hours a day.",
+    "Intermittent NMBA boluses are better than a continuous infusion.",
+    "Hypoxemic failure before intubation: HFNC first, then NIPPV.",
+    "Severe ARDS with failure of conventional ventilation: VV-ECMO in an experienced centre."
+   ],
+   "pitfalls_en": [
+    "High VT or an unmonitored Pplat = VILI.",
+    "SpO2 above 95% is not the goal.",
+    "Incremental PEEP titration is contraindicated in moderate-severe ARDS.",
+    "Fluid overload prolongs ventilation."
+   ],
+   "targets_en": [
+    "VT 6 mL/kg PBW",
+    "Plateau pressure <=30 cmH2O",
+    "pH 7.30-7.45",
+    "SpO2 88-95% / PaO2 55-80 mmHg",
+    "Prone >12 hours/day in moderate-severe"
    ]
   },
   {
@@ -271,43 +363,43 @@ window.PROTOCOLS = {
      "name": "Ketamine",
      "dose": "2 mg/kg",
      "route": "IV",
-     "freq": "جرعة واحدة"
+     "freq": "single dose"
     },
     {
      "name": "Etomidate",
      "dose": "0.3 mg/kg",
      "route": "IV",
-     "freq": "جرعة واحدة"
+     "freq": "single dose"
     },
     {
-     "name": "Propofol (لو hypertensive شديد)",
+     "name": "Propofol (if severely hypertensive)",
      "dose": "1.5 mg/kg",
      "route": "IV",
-     "freq": "جرعة واحدة"
+     "freq": "single dose"
     },
     {
      "name": "Succinylcholine",
      "dose": "0.5–1.1 mg/kg",
      "route": "IV",
-     "freq": "جرعة واحدة"
+     "freq": "single dose"
     },
     {
      "name": "Rocuronium",
      "dose": "0.6–1.2 mg/kg",
      "route": "IV",
-     "freq": "جرعة واحدة"
+     "freq": "single dose"
     },
     {
      "name": "Fentanyl",
-     "dose": "2–3 µg/kg على 30–60 ثانية",
+     "dose": "2–3 µg/kg over 30-60 seconds",
      "route": "IV",
      "freq": "premedication"
     },
     {
      "name": "Lidocaine",
-     "dose": "1.5 mg/kg قبل 60–90 ثانية",
+     "dose": "1.5 mg/kg 60-90 seconds before",
      "route": "IV",
-     "freq": "لو ارتفاع ضغط داخل القحف"
+     "freq": "if intracranial pressure is raised"
     }
    ],
    "targets": [
@@ -329,7 +421,7 @@ window.PROTOCOLS = {
    },
    "sources": [
     {
-     "name": "NCS ENLS 6.0 Airway Protocol (جرعات الأدوية)",
+     "name": "NCS ENLS 6.0 Airway Protocol (drug doses)",
      "url": "https://www.neurocriticalcare.org/Portals/0/ENLS%205.0/ENLS%206.0/Protocol%20V6_0_Airway%20Breathing%20and%20Mechanical%20Ventilation.pdf"
     },
     {
@@ -340,6 +432,38 @@ window.PROTOCOLS = {
      "name": "DAS 2015 — unanticipated difficult intubation",
      "url": "https://database.das.uk.com/files/das2015intubation_guidelines.pdf"
     }
+   ],
+   "purpose_en": "Intubation on the first attempt with the least hypoxia and hypotension, and a ready backup plan.",
+   "criteria_en": [
+    "Every ICU intubation is treated as a potentially difficult airway.",
+    "Have the FONA set and assistance ready before the first attempt."
+   ],
+   "steps_en": [
+    "Checklist and role allocation, and agree a plan A/B/C/D before you start.",
+    "Preoxygenation: tight mask 100% O2 at 10-15 L/min for 3 minutes, and CPAP 5-10 cmH2O if oxygenation is poor.",
+    "Nasal oxygen throughout: 5 L/min while awake, 15 L/min after loss of consciousness.",
+    "Optimise haemodynamics before induction: fluids or a ready vasopressor, and raise the head 30-45 degrees.",
+    "Premedication: fentanyl 2-3 ug/kg slowly, and lidocaine 1.5 mg/kg 60-90 seconds before if intracranial pressure is raised.",
+    "Induction: ketamine 2 mg/kg or etomidate 0.3 mg/kg (propofol 1.5 mg/kg if severely hypertensive).",
+    "Paralytic in parallel: succinylcholine 0.5-1.1 mg/kg or rocuronium 0.6-1.2 mg/kg.",
+    "Wait for full relaxation: 45 seconds for succinylcholine and 60 seconds for rocuronium.",
+    "Videolaryngoscope (especially if MACOCHA >=3) - the aim is first-pass success.",
+    "Maximum 3 attempts, the fourth by an expert, then declare failed intubation and move to B/C.",
+    "Confirm intubation with waveform capnography and set the cuff to 20-30 cmH2O.",
+    "Start continuous sedation immediately after intubation."
+   ],
+   "pitfalls_en": [
+    "Intubation without capnography = risk of oesophageal intubation.",
+    "Succinylcholine is contraindicated in hyperkalaemia or denervation injury older than 24-72 hours.",
+    "Multiple attempts = hypoxia, hypotension and arrest.",
+    "Propofol in a hypovolaemic patient causes collapse.",
+    "A FONA set that is not ready = no plan D."
+   ],
+   "targets_en": [
+    "First-pass success",
+    "SpO2 maintained",
+    "ETCO2 waveform confirmed",
+    "Cuff pressure 20-30 cmH2O"
    ]
   },
   {
@@ -368,27 +492,27 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Sodium chloride 0.9%",
-     "dose": "500 mL على 10–15 دقيقة (SBP <90) أو 1 L على 60 دقيقة (SBP ≥90)",
+     "dose": "500 mL over 10-15 minutes (SBP <90) or 1 L over 60 minutes (SBP >=90)",
      "route": "IV",
-     "freq": "ثم حسب جدول السوائل"
+     "freq": "then per the fluid schedule"
     },
     {
      "name": "Human soluble insulin (Actrapid/Humulin S)",
-     "dose": "0.1 units/kg/h، وتنزل لـ 0.05 units/kg/h لو glucose <14 mmol/L",
+     "dose": "0.1 units/kg/h, reduced to 0.05 units/kg/h if glucose <14 mmol/L",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     },
     {
      "name": "Potassium chloride",
-     "dose": "40 mmol/L لو K 3.5–5.5؛ لا يضاف لو K >5.5",
-     "route": "IV مع السوائل",
-     "freq": "مستمر"
+     "dose": "40 mmol/L if K 3.5-5.5; not added if K >5.5",
+     "route": "IV with the fluids",
+     "freq": "continuous"
     },
     {
      "name": "Glucose 10%",
      "dose": "125 mL/h",
      "route": "IV",
-     "freq": "لما glucose <14 mmol/L"
+     "freq": "when glucose <14 mmol/L"
     }
    ],
    "targets": [
@@ -413,9 +537,39 @@ window.PROTOCOLS = {
      "url": "https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_02_DKA_Guideline_with_QR_code_March_2023.pdf"
     },
     {
-     "name": "EHC — Diabetic Ketoacidosis CPG (مصري، نطاقه أطفال)",
+     "name": "EHC — Diabetic Ketoacidosis CPG (Egyptian, paediatric scope)",
      "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1261/mod_book/intro/Diabetic%20Ketoacidosis%20.pdf"
     }
+   ],
+   "purpose_en": "Close the DKA safely: fluids + fixed-rate insulin + potassium, while preventing hypoglycaemia and hypokalaemia.",
+   "criteria_en": [
+    "Glucose >11 mmol/L, or a known diabetic with ketones >=3 mmol/L (or urine ++).",
+    "Venous pH <7.3 and/or bicarbonate <15 mmol/L.",
+    "Severity markers: ketones >6, bicarbonate <5, pH <7.0, SBP <90, or reduced consciousness."
+   ],
+   "steps_en": [
+    "Fluids: SBP <90 -> 500 mL 0.9% NaCl over 10-15 minutes; SBP >=90 -> 1 L over 60 minutes.",
+    "Then 1 L with KCl over 2 hours, then 1 L over 2 hours, then over 4 hours, then over 6 hours.",
+    "Start FRIII 0.1 units/kg/h: 50 units human soluble insulin (Actrapid/Humulin S) in 50 mL 0.9% NaCl.",
+    "If the patient takes basal insulin (glargine/detemir/degludec), continue it at its usual time.",
+    "Potassium: >5.5 -> do not add; 3.5-5.5 -> 40 mmol/L; <3.5 -> senior review and stronger replacement with cardiac monitoring.",
+    "Monitoring: venous gas for pH, bicarbonate and K at 60 minutes and 2 hours, then every 2 hours; glucose every hour; ketones every hour if the meter is available.",
+    "When glucose <14 mmol/L: 10% glucose 125 mL/h, and consider reducing insulin to 0.05 units/kg/h.",
+    "Bicarbonate is not routine; it is discussed only at pH <7.0 and with senior guidance.",
+    "Resolution: ketones <0.6 mmol/L with venous pH >7.3 (or bicarbonate >18) - then stop FRIII and switch to SC insulin with a 1-2 hour overlap.",
+    "Look for the precipitant (infection, missed insulin, MI, drugs)."
+   ],
+   "pitfalls_en": [
+    "Stopping insulin when the sugar improves - it is stopped only when the ketones close.",
+    "Neglecting potassium = arrhythmia.",
+    "Rapid fluids in 18-25 year olds, the elderly, or heart/renal failure.",
+    "Routine bicarbonate is harmful.",
+    "Forgetting the precipitant = relapse."
+   ],
+   "targets_en": [
+    "Ketone fall >=0.5 mmol/L/h or bicarbonate rise 3 mmol/L/h",
+    "Potassium 4.0-5.5 mmol/L",
+    "Resolution: ketones <0.6 mmol/L and pH >7.3"
    ]
   },
   {
@@ -442,39 +596,39 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Calcium gluconate 10%",
-     "dose": "30 mL على 10 دقايق",
+     "dose": "30 mL over 10 minutes",
      "route": "IV",
-     "freq": "جرعة واحدة (لو ECG changes)"
+     "freq": "single dose (if ECG changes)"
     },
     {
      "name": "Calcium chloride 10%",
-     "dose": "10 mL على 5 دقايق",
+     "dose": "10 mL over 5 minutes",
      "route": "IV",
-     "freq": "جرعة واحدة (arrest/peri-arrest)"
+     "freq": "single dose (arrest/peri-arrest)"
     },
     {
      "name": "Soluble insulin + glucose",
-     "dose": "10 units في 25 g glucose",
+     "dose": "10 units in 25 g glucose",
      "route": "IV infusion",
-     "freq": "جرعة واحدة"
+     "freq": "single dose"
     },
     {
      "name": "Glucose 10%",
-     "dose": "50 mL/h لمدة 5 ساعات",
+     "dose": "50 mL/h for 5 hours",
      "route": "IV",
-     "freq": "لو glucose قبل العلاج <7.0 mmol/L"
+     "freq": "if glucose before treatment <7.0 mmol/L"
     },
     {
      "name": "Salbutamol nebulised",
      "dose": "10–20 mg",
      "route": "nebuliser",
-     "freq": "علاج مساعد"
+     "freq": "adjunct"
     },
     {
      "name": "Sodium zirconium cyclosilicate",
      "dose": "10 g",
      "route": "PO",
-     "freq": "3 مرات يوميًا لحد 72 ساعة"
+     "freq": "3 times daily for up to 72 hours"
     }
    ],
    "targets": [
@@ -498,6 +652,34 @@ window.PROTOCOLS = {
      "name": "UKKA Hyperkalaemia 2023",
      "url": "https://www.ukkidney.org/wp-content/uploads/drupal-archive/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223_0.pdf"
     }
+   ],
+   "purpose_en": "Protect the heart immediately, then shift potassium into the cells, then remove it from the body.",
+   "criteria_en": [
+    "Mild 5.5-5.9, moderate 6.0-6.4, severe >=6.5 mmol/L.",
+    "Immediate ECG for every K >=6.0, and continuous monitoring if >=6.5 or if there are changes or a rapid rise."
+   ],
+   "steps_en": [
+    "Sample on a blood gas analyzer immediately, and do not wait for the lab if there are ECG changes.",
+    "Step 1 cardiac protection: 30 mL 10% calcium gluconate over 10 minutes or 10 mL 10% calcium chloride over 5 minutes; in arrest/peri-arrest the chloride is preferred.",
+    "Step 2 intracellular shift: 10 units soluble insulin in 25 g glucose as an IV infusion.",
+    "If glucose before treatment is <7.0 mmol/L: 10% glucose 50 mL/h for 5 hours.",
+    "Nebulised salbutamol 10-20 mg as an adjunct - never alone.",
+    "Step 3 potassium removal: sodium zirconium cyclosilicate 10 g x 3 daily for up to 72 hours (severe, and usable in moderate); patiromer 8.4 g depending on availability.",
+    "Stop RAASi (ACE-I/ARB/MRA) if K >=6 mmol/L.",
+    "Haemodialysis patients with K >=6.5: urgent dialysis.",
+    "Check K at 1, 2, 4, 6 and 24 hours, and glucose at 0/30/60/90/120/180/240/300/360 minutes."
+   ],
+   "pitfalls_en": [
+    "Calcium resonium is not routine in the acute setting.",
+    "Salbutamol alone is contraindicated in severe hyperkalaemia.",
+    "No ECG monitoring = arrhythmia risk.",
+    "Hypoglycaemia after insulin-glucose is common without follow-up."
+   ],
+   "targets_en": [
+    "Normal ECG",
+    "K falling and safe",
+    "Glucose >4 mmol/L after insulin",
+    "Prevent rebound hyperkalaemia (24-hour follow-up)"
    ]
   },
   {
@@ -524,15 +706,15 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Hypertonic saline 3%",
-     "dose": "150 mL (أو 2 mL/kg لو تكوين الجسم غير معتاد) على 20 دقيقة، وتكرر لحد +5 mmol/L",
+     "dose": "150 mL (or 2 mL/kg if body composition is unusual) over 20 minutes, repeated until +5 mmol/L",
      "route": "IV",
-     "freq": "حسب الحاجة"
+     "freq": "as needed"
     },
     {
      "name": "Desmopressin",
      "dose": "2 µg",
      "route": "IV",
-     "freq": "جرعة واحدة لو overcorrection"
+     "freq": "single dose if overcorrected"
     }
    ],
    "targets": [
@@ -555,6 +737,33 @@ window.PROTOCOLS = {
      "name": "ERBP Hyponatraemia guideline (short version)",
      "url": "https://www.european-renal-best-practice.org/sites/default/files/u33/short%20version%20hyponatraemia%20English%20FINAL.pdf"
     }
+   ],
+   "purpose_en": "Rescue the patient with severe neurological symptoms without causing osmotic demyelination.",
+   "criteria_en": [
+    "Hyponatraemia = Na <135 mmol/L; a true deficit must be hypotonic (confirm glucose and osmolality).",
+    "Severe symptoms (vomiting, seizures, drowsiness, coma) = an emergency needing hypertonic saline immediately.",
+    "Acute = known <48 hours; chronic = >=48 hours or unknown (treated as chronic)."
+   ],
+   "steps_en": [
+    "Confirm serum osmolality and glucose: correct sodium by 2.4 mmol/L for every 5.5 mmol/L rise in glucose (100 mg/dL).",
+    "If there are severe neurological symptoms: 150 mL 3% hypertonic saline over 20 minutes, repeated until sodium rises 5 mmol/L in the first hour.",
+    "After a 5 mmol/L rise: stop the hypertonic saline, and measure sodium every 2 hours.",
+    "If symptoms improve: continue fluids/treat the cause with a maximum +10 mmol/L in the first 24 hours and +8 mmol/L every 24 hours after that.",
+    "If symptoms persist: continue 3% saline until symptoms improve or a further 5 mmol/L rise.",
+    "If correction exceeds the limit: stop the stimulus with desmopressin 2 ug IV plus 5% glucose to lower sodium.",
+    "SIADH without symptoms: fluid restriction is first line, with a target of +5 mmol/L/24 hours.",
+    "Treat the cause (drugs, hypothyroidism, adrenal insufficiency, fluid loss)."
+   ],
+   "pitfalls_en": [
+    "Rapid correction = osmotic demyelination.",
+    "Hypotonic fluids without calculation = deterioration.",
+    "Neglecting the glucose correction makes you diagnose wrongly.",
+    "No sodium check every 2 hours = silent overcorrection."
+   ],
+   "targets_en": [
+    "+5 mmol/L in the first hour (if severe symptoms)",
+    "Maximum +10 mmol/L in the first 24 hours",
+    "Maximum +8 mmol/L every 24 hours after that"
    ]
   },
   {
@@ -583,27 +792,27 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "PPI (esomeprazole/omeprazole/pantoprazole)",
-     "dose": "≥80 mg/day (جرعة تحميل ثم infusion أو جرعات متقطعة)",
+     "dose": ">=80 mg/day (loading dose then infusion or intermittent doses)",
      "route": "IV",
-     "freq": "لمدة ≥3 أيام ثم BID أسبوعين"
+     "freq": "for >=3 days then BID for two weeks"
     },
     {
      "name": "Terlipressin",
-     "dose": "الجرعة حسب SmPC — يُبدأ من أول الاشتباه ويتوقف بعد السيطرة أو 5 أيام",
+     "dose": "dose per SmPC - started at first suspicion, stopped after control or at 5 days",
      "route": "IV",
-     "freq": "حسب البروتوكول"
+     "freq": "per protocol"
     },
     {
      "name": "Erythromycin",
      "dose": "250 mg",
      "route": "IV infusion",
-     "freq": "قبل المنظار 20–90 دقيقة"
+     "freq": "20-90 minutes before endoscopy"
     },
     {
      "name": "Prophylactic antibiotic (variceal)",
-     "dose": "حسب سياسة الوحدة",
+     "dose": "per unit policy",
      "route": "IV",
-     "freq": "من أول التقديم"
+     "freq": "from first presentation"
     }
    ],
    "targets": [
@@ -632,6 +841,37 @@ window.PROTOCOLS = {
      "name": "ACG Clinical Guideline: Upper GI and Ulcer Bleeding 2021",
      "url": "https://med.emory.edu/departments/medicine/_documents/obineme-acg-clinical-guideline--ugib.pdf"
     }
+   ],
+   "purpose_en": "Resuscitate, stratify risk, scope at the right time, and stop the bleeding and prevent rebleeding.",
+   "criteria_en": [
+    "Glasgow-Blatchford score <=1 = a candidate for discharge and outpatient follow-up.",
+    "Full Rockall after endoscopy to define rebleeding risk.",
+    "Suspected variceal bleeding = a different pathway (terlipressin + antibiotic + band ligation)."
+   ],
+   "steps_en": [
+    "Resuscitation: two large lines, fluids, and restrictive transfusion.",
+    "Transfusion: target Hb <7 g/dL; in cardiac disease <8 g/dL; a hypotensive patient is transfused above 7.",
+    "Platelets: transfuse if active bleeding and platelets <50 x10^9/L; do not transfuse platelets in a stable non-bleeding patient.",
+    "Endoscopy: immediately after resuscitation if the patient is unstable, and within 24 hours for the rest.",
+    "No PPI before endoscopy in suspected non-variceal bleeding.",
+    "After endoscopy, if there are stigmata: high-dose PPI (>=80 mg/day) for >=3 days, then BID for two weeks.",
+    "Non-variceal: dual endoscopic therapy (injection + thermal or mechanical); adrenaline alone is contraindicated.",
+    "Variceal: terlipressin from first presentation, stopped after control or at 5 days, with prophylactic antibiotic and band ligation; and TIPS if uncontrolled.",
+    "Erythromycin 250 mg 20-90 minutes before endoscopy to improve views (limited benefit on outcomes).",
+    "Repeat endoscopy for rebleeding, then TAE or surgery."
+   ],
+   "pitfalls_en": [
+    "Over-transfusion harms as much as under-transfusion.",
+    "Adrenaline alone in non-variceal bleeding is contraindicated.",
+    "Delaying endoscopy in an unstable patient.",
+    "Forgetting the antibiotic in variceal bleeding.",
+    "Transfusing platelets in a non-bleeding patient."
+   ],
+   "targets_en": [
+    "Hb >=7 g/dL (>=8 in cardiac disease)",
+    "Endoscopic haemostasis",
+    "Prevent rebleeding",
+    "Endoscopy within 24 hours"
    ]
   },
   {
@@ -659,57 +899,57 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Lorazepam",
-     "dose": "0.1 mg/kg (أقصى 4 mg)، تُكرر مرة",
+     "dose": "0.1 mg/kg (maximum 4 mg), repeated once",
      "route": "IV",
-     "freq": "بعد 5–10 دقايق"
+     "freq": "after 5-10 minutes"
     },
     {
      "name": "Diazepam",
-     "dose": "0.15 mg/kg (أقصى 10 mg)",
+     "dose": "0.15 mg/kg (maximum 10 mg)",
      "route": "IV",
-     "freq": "تُكرر مرة بعد 5 دقايق"
+     "freq": "repeated once after 5 minutes"
     },
     {
      "name": "Midazolam",
-     "dose": "10 mg (أكثر من 40 kg)",
+     "dose": "10 mg (over 40 kg)",
      "route": "IM",
-     "freq": "جرعة واحدة لو مفيش IV"
+     "freq": "single dose if no IV access"
     },
     {
      "name": "Levetiracetam",
      "dose": "1000–3000 mg (2–5 mg/kg/min)",
      "route": "IV",
-     "freq": "جرعة تحميل"
+     "freq": "loading dose"
     },
     {
      "name": "Phenytoin",
-     "dose": "20 mg/kg بمعدل ≤50 mg/min",
+     "dose": "20 mg/kg at <=50 mg/min",
      "route": "IV",
-     "freq": "جرعة تحميل"
+     "freq": "loading dose"
     },
     {
      "name": "Valproate sodium",
      "dose": "20–40 mg/kg (3–6 mg/kg/min)",
      "route": "IV",
-     "freq": "جرعة تحميل"
+     "freq": "loading dose"
     },
     {
      "name": "Midazolam infusion (RSE)",
-     "dose": "0.2 mg/kg على 2 mg/min ثم 0.05–2 mg/kg/h",
+     "dose": "0.2 mg/kg at 2 mg/min then 0.05-2 mg/kg/h",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     },
     {
      "name": "Propofol (RSE)",
-     "dose": "1–2 mg/kg ثم 30–200 µg/kg/min",
+     "dose": "1-2 mg/kg then 30-200 ug/kg/min",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     },
     {
      "name": "Phenobarbital",
      "dose": "20 mg/kg (50–100 mg/min)",
      "route": "IV",
-     "freq": "جرعة تحميل"
+     "freq": "loading dose"
     }
    ],
    "targets": [
@@ -731,7 +971,7 @@ window.PROTOCOLS = {
    },
    "sources": [
     {
-     "name": "EHC Epilepsy in Egypt (مصري) — قسم SE",
+     "name": "EHC Epilepsy in Egypt (Egyptian) — SE section",
      "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=3945&id=631"
     },
     {
@@ -739,9 +979,39 @@ window.PROTOCOLS = {
      "url": "https://www.nice.org.uk/guidance/NG217/chapter/7-treating-status-epilepticus-repeated-or-cluster-seizures-and-prolonged-seizures"
     },
     {
-     "name": "NCS — Guidelines for the Evaluation and Management of Status Epilepticus (جرعات)",
+     "name": "NCS — Guidelines for the Evaluation and Management of Status Epilepticus (doses)",
      "url": "https://www.neurocriticalcare.org/Portals/0/Docs/Resources/SE_Guidelines_NCS_0412.pdf"
     }
+   ],
+   "purpose_en": "Stop the seizure fast: the right benzodiazepine early, then the second line immediately, then coma therapy if refractory.",
+   "criteria_en": [
+    "A seizure lasting >=5 minutes, or repeated seizures without regaining consciousness between them = status epilepticus.",
+    "Confirm glucose, hypoxia and hypotension, and consider eclampsia and alcohol withdrawal."
+   ],
+   "steps_en": [
+    "ABC, oxygen, monitor, glucose immediately, and IV access.",
+    "First line: IV lorazepam 0.1 mg/kg (maximum 4 mg) repeated once after 5-10 minutes; or diazepam 0.15 mg/kg (maximum 10 mg).",
+    "No IV access: IM midazolam 10 mg for adults (>40 kg) or buccal midazolam, with IV access sited at the same time.",
+    "Second line if the seizure continues after two benzodiazepine doses: levetiracetam, phenytoin or valproate - start the second line early and do not wait.",
+    "Phenytoin 20 mg/kg at a maximum rate of 50 mg/min with cardiac monitoring, or levetiracetam 1000-3000 mg, or valproate 20-40 mg/kg.",
+    "If it continues: refractory SE - midazolam infusion 0.2 mg/kg loading at 2 mg/min then 0.05-2 mg/kg/h, or propofol 1-2 mg/kg then 30-200 ug/kg/min, with EEG.",
+    "Target in RSE: burst suppression on EEG, started within the hour.",
+    "Phenobarbital 20 mg/kg if a third line is needed, and general anaesthesia under expert guidance.",
+    "Support the pressure: if SBP <90 or MAP <70 start a vasopressor.",
+    "Do an EEG if the patient does not regain consciousness - non-convulsive SE is possible."
+   ],
+   "pitfalls_en": [
+    "An inadequate benzodiazepine dose = first-line failure.",
+    "Delaying the second line until you see the benzo response.",
+    "Forgetting glucose.",
+    "Propofol infusion syndrome with high prolonged doses.",
+    "No EEG = undiagnosed non-convulsive SE."
+   ],
+   "targets_en": [
+    "Clinical seizure stopped",
+    "Burst suppression on EEG in RSE",
+    "SBP >=90 / MAP >=70",
+    "Normal glucose"
    ]
   },
   {
@@ -768,27 +1038,27 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Propofol",
-     "dose": "infusion — الجرعة حسب SmPC/بروتوكول الوحدة",
+     "dose": "infusion — dose per SmPC/unit protocol",
      "route": "IV infusion",
-     "freq": "مستمر مع titration"
+     "freq": "continuous with titration"
     },
     {
      "name": "Dexmedetomidine",
-     "dose": "infusion — الجرعة حسب SmPC/بروتوكول الوحدة",
+     "dose": "infusion — dose per SmPC/unit protocol",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     },
     {
      "name": "Fentanyl",
-     "dose": "bolus 2–3 µg/kg للتسكين الحاد (نفس جرعة ما قبل التنبيب)",
+     "dose": "bolus 2-3 ug/kg for acute analgesia (same dose as pre-intubation)",
      "route": "IV",
-     "freq": "حسب الحاجة"
+     "freq": "as needed"
     },
     {
      "name": "Midazolam",
-     "dose": "حسب SmPC — يُفضل تجنبه كـ infusion طويل",
+     "dose": "per SmPC — best avoided as a long infusion",
      "route": "IV",
-     "freq": "حسب الحاجة"
+     "freq": "as needed"
     }
    ],
    "targets": [
@@ -817,7 +1087,35 @@ window.PROTOCOLS = {
      "url": "https://www.neurocriticalcare.org/Portals/0/ENLS%205.0/ENLS%206.0/Protocol%20V6_0_Airway%20Breathing%20and%20Mechanical%20Ventilation.pdf"
     }
    ],
-   "needs_confirmation_ar": "جرعات infusions للـ propofol وdexmedetomidine وmidazolam محتاجة تأكيد من الـ SmPC/الفورمولاري المصري قبل النشر كأرقام."
+   "needs_confirmation_ar": "جرعات infusions للـ propofol وdexmedetomidine وmidazolam محتاجة تأكيد من الـ SmPC/الفورمولاري المصري قبل النشر كأرقام.",
+   "purpose_en": "A comfortable, settled patient on the least sedation possible, so they wake early and breathe alone.",
+   "criteria_en": [
+    "Assess pain first (analgesia-first) with a validated tool before considering a sedative.",
+    "Light sedation is the default; deep sedation has specific indications."
+   ],
+   "steps_en": [
+    "Relieve pain first - pain is a separate problem from anxiety.",
+    "Target RASS 0 to -2 (light sedation) unless there is a reason for depth: raised ICP, severe ARDS with NMBA, or status epilepticus.",
+    "Use short-acting drugs titrated frequently, not fixed doses.",
+    "Daily spontaneous awakening trial together with a spontaneous breathing trial.",
+    "Prefer propofol or dexmedetomidine over benzodiazepines in the ventilated patient.",
+    "Assess delirium every day (CAM-ICU) and address the cause (pain, withdrawal, restraint, drugs).",
+    "Do not use antipsychotics or statins to prevent delirium.",
+    "Dexmedetomidine helps when agitation prevents separation from the ventilator.",
+    "Review the doses every shift and stop drugs that are not needed."
+   ],
+   "pitfalls_en": [
+    "Routine deep sedation prolongs ventilation and ICU stay.",
+    "Benzodiazepine as a long infusion increases delirium.",
+    "Inadequate analgesia = agitation and tube dislodgement.",
+    "No delirium assessment = delayed diagnosis."
+   ],
+   "targets_en": [
+    "RASS 0 to -2 (unless depth is indicated)",
+    "Pain controlled",
+    "Daily SAT/SBT",
+    "Delirium assessed daily with CAM-ICU"
+   ]
   },
   {
    "id": "weaning_extubation",
@@ -841,10 +1139,10 @@ window.PROTOCOLS = {
    ],
    "drugs": [
     {
-     "name": "Systemic corticosteroid (لو فشل cuff leak test)",
-     "dose": "حسب SmPC — على الأقل 4 ساعات قبل الاستخراج",
+     "name": "Systemic corticosteroid (if the cuff leak test fails)",
+     "dose": "per SmPC - at least 4 hours before extubation",
      "route": "IV",
-     "freq": "جرعة/جرعات قبل الاستخراج"
+     "freq": "dose(s) before extubation"
     }
    ],
    "targets": [
@@ -867,6 +1165,32 @@ window.PROTOCOLS = {
      "name": "ATS/ACCP Liberation guideline (CHEST 2017)",
      "url": "https://journal.chestnet.org/article/S0012-3692(16)62325-5/fulltext"
     }
+   ],
+   "purpose_en": "Remove the tube at the first safe moment without re-intubation.",
+   "criteria_en": [
+    "Improvement or resolution of the cause of ventilation, low oxygen and PEEP requirement, stable pressure without high vasopressor doses, effective cough with controlled secretions, an awake and cooperative patient.",
+    "A patient ventilated >24 hours is assessed with a liberation protocol."
+   ],
+   "steps_en": [
+    "Assess readiness every day (daily readiness screen).",
+    "Spontaneous breathing trial (SBT) with pressure support 5-8 cmH2O - better than T-piece or CPAP.",
+    "If the SBT succeeds: assess the airway, and do a cuff leak test if the patient is at high risk of post-extubation stridor.",
+    "If the cuff leak test fails: systemic corticosteroid at least 4 hours before extubation (no need to repeat the test).",
+    "A patient at high risk of failure (hypercapnia, COPD, heart failure): extubate onto preventive NIV immediately after extubation.",
+    "Consider HFNC after extubation to reduce re-intubation.",
+    "Monitor the first 48 hours: stridor, distress, secretions - late re-intubation is more dangerous than early.",
+    "Reassess the cause of failure if re-intubation is needed."
+   ],
+   "pitfalls_en": [
+    "Routine T-piece SBT although pressure support is better.",
+    "Extubating a high-risk patient without preventive NIV.",
+    "Ignoring the cuff leak in a high-risk patient.",
+    "Late re-intubation after distress."
+   ],
+   "targets_en": [
+    "SBT at 5-8 cmH2O succeeded",
+    "Extubation without re-intubation",
+    "Preventive NIV ready for the high-risk patient"
    ]
   },
   {
@@ -891,21 +1215,21 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "LMWH (enoxaparin)",
-     "dose": "جرعة prophylaxis حسب SmPC — محتاجة تأكيد محلي",
+     "dose": "prophylaxis dose per SmPC - needs local confirmation",
      "route": "SC",
-     "freq": "مرة يوميًا"
+     "freq": "once daily"
     },
     {
      "name": "Unfractionated heparin",
-     "dose": "حسب بروتوكول الوحدة — محتاجة تأكيد محلي",
+     "dose": "per unit protocol — needs local confirmation",
      "route": "SC",
-     "freq": "2–3 مرات يوميًا"
+     "freq": "2–3 times daily"
     },
     {
      "name": "Intermittent pneumatic compression",
-     "dose": "جهاز ضغط متقطع",
+     "dose": "intermittent compression device",
      "route": "-",
-     "freq": "مستمر/حسب التحمل"
+     "freq": "continuous / as tolerated"
     }
    ],
    "targets": [
@@ -929,7 +1253,32 @@ window.PROTOCOLS = {
      "url": "https://ashpublications.org/bloodadvances/article/2/22/3198/16115/American-Society-of-Hematology-2018-guidelines-for"
     }
    ],
-   "needs_confirmation_ar": "جرعات LMWH/UFH الوقائية محتاجة تأكيد من الفورمولاري المصري/SmPC قبل النشر كأرقام."
+   "needs_confirmation_ar": "جرعات LMWH/UFH الوقائية محتاجة تأكيد من الفورمولاري المصري/SmPC قبل النشر كأرقام.",
+   "purpose_en": "Prevent DVT/PE in the critically ill without increasing bleeding.",
+   "criteria_en": [
+    "Assess bleeding risk and VTE risk for every patient on admission and daily.",
+    "Unacceptable bleeding risk = a mechanical pathway, not a pharmacological one."
+   ],
+   "steps_en": [
+    "Acceptable bleeding risk: start pharmacological prophylaxis - LMWH is better than UFH in the critically ill.",
+    "DOACs are not used in hospital for prophylaxis.",
+    "Unacceptable bleeding risk: mechanical prophylaxis - intermittent pneumatic compression or graduated compression stockings.",
+    "Do not combine pharmacological and mechanical routinely.",
+    "Do not give extended prophylaxis after discharge.",
+    "Reassess daily (new bleeding, surgery, renal function).",
+    "Adjust the dose/drug to renal function and weight."
+   ],
+   "pitfalls_en": [
+    "Forgetting to reassess after bleeding improves or worsens.",
+    "DOAC for in-hospital prophylaxis is contraindicated.",
+    "Using mechanical together with pharmacological routinely.",
+    "Extended prophylaxis after discharge without an indication."
+   ],
+   "targets_en": [
+    "VTE and bleeding risk assessment recorded within 24 hours",
+    ">=90% adherence to the appropriate prophylaxis",
+    "No hospital-acquired VTE"
+   ]
   },
   {
    "id": "glycemic_control",
@@ -952,15 +1301,15 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Insulin (soluble) infusion",
-     "dose": "titrate، هدف 144–180 mg/dL",
+     "dose": "titrate, target 144-180 mg/dL",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     },
     {
      "name": "Glucose 10% / 50%",
-     "dose": "حسب بروتوكول hypoglycemia",
+     "dose": "per the hypoglycaemia protocol",
      "route": "IV",
-     "freq": "عند الحاجة"
+     "freq": "when needed"
     }
    ],
    "targets": [
@@ -982,6 +1331,29 @@ window.PROTOCOLS = {
      "name": "SSC 2021 — glucose ≥180 initiate insulin، target 144–180",
      "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-guidelines-2021"
     }
+   ],
+   "purpose_en": "Prevent hyperglycaemia and hypoglycaemia - both increase mortality.",
+   "criteria_en": [
+    "Any critically ill patient, especially septic, ventilated and post-operative.",
+    "Measure with a calibrated device, and use venous/capillary blood as per protocol."
+   ],
+   "steps_en": [
+    "Start an insulin infusion when glucose >=180 mg/dL (10 mmol/L).",
+    "Target 144-180 mg/dL (8-10 mmol/L).",
+    "Measure glucose every hour until stable, then every 1-2 hours.",
+    "Treat hypoglycaemia (<70 mg/dL) immediately: stop the insulin and give glucose as per protocol.",
+    "Review the insulin rate with feeding (enteral/parenteral) and any change in it.",
+    "Do not use tight control (target <110) - it increases hypoglycaemia with no benefit."
+   ],
+   "pitfalls_en": [
+    "Tight control <110 is harmful.",
+    "Stopping feeding without adjusting insulin = hypoglycaemia.",
+    "Irregular measurement = undetected swings."
+   ],
+   "targets_en": [
+    "Glucose 144-180 mg/dL",
+    "No hypoglycaemia <70 mg/dL",
+    "Regular documented measurement"
    ]
   },
   {
@@ -1006,9 +1378,9 @@ window.PROTOCOLS = {
    "drugs": [
     {
      "name": "Packed RBCs",
-     "dose": "وحدة واحدة ثم إعادة تقييم",
+     "dose": "one unit then reassess",
      "route": "IV",
-     "freq": "حسب Hb والحالة"
+     "freq": "per Hb and clinical state"
     }
    ],
    "targets": [
@@ -1039,6 +1411,31 @@ window.PROTOCOLS = {
      "name": "ACG 2021 — transfusion threshold <7 g/dL، <8 مع CVD",
      "url": "https://med.emory.edu/departments/medicine/_documents/obineme-acg-clinical-guideline--ugib.pdf"
     }
+   ],
+   "purpose_en": "Transfuse when there is benefit, and restrictively - over-transfusion harms as much as under-transfusion.",
+   "criteria_en": [
+    "A restrictive strategy is the default in the critically ill and septic patient.",
+    "The decision to transfuse is clinical, not the Hb number alone."
+   ],
+   "steps_en": [
+    "RBC: trigger at Hb 70 g/L (7 g/dL) in sepsis and gastrointestinal bleeding.",
+    "In ischaemic heart disease: trigger at <8 g/dL.",
+    "If the patient is hypotensive with bleeding: transfuse above 7 g/dL according to the clinical picture.",
+    "Transfuse one unit then reassess (single-unit policy) instead of two units back to back.",
+    "Platelets: transfuse if active bleeding and <50 x10^9/L; do not transfuse platelets in a stable non-bleeding patient.",
+    "Follow the massive transfusion protocol in major haemorrhage with balanced components.",
+    "Watch for reactions: TACO, TRALI, haemolytic reaction, and fever."
+   ],
+   "pitfalls_en": [
+    "Open transfusion without a target.",
+    "Transfusing platelets in a stable non-bleeding patient.",
+    "Overlooking TACO in a fluid-overloaded patient.",
+    "No reassessment after the first unit."
+   ],
+   "targets_en": [
+    "Hb >=70 g/L (>=80 with cardiac disease)",
+    "Transfuse unit by unit",
+    "Record the reason for transfusion before each unit"
    ]
   },
   {
@@ -1068,7 +1465,7 @@ window.PROTOCOLS = {
      "name": "CRRT effluent dose",
      "dose": "20–25 mL/kg/h",
      "route": "CRRT",
-     "freq": "مستمر"
+     "freq": "continuous"
     }
    ],
    "targets": [
@@ -1092,6 +1489,35 @@ window.PROTOCOLS = {
      "name": "KDIGO AKI 2012",
      "url": "https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf"
     }
+   ],
+   "purpose_en": "Identify AKI early, prevent deterioration, and start RRT at the right time.",
+   "criteria_en": [
+    "AKI = SCr rise >=0.3 mg/dL (>=26.5 umol/L) within 48 hours, or SCr >=1.5 times baseline within 7 days, or urine output <0.5 mL/kg/h for 6 hours.",
+    "Stage 1: 1.5-1.9 times or +0.3 mg/dL, or UO <0.5 for 6-12 hours.",
+    "Stage 2: 2.0-2.9 times, or UO <0.5 for >=12 hours.",
+    "Stage 3: 3.0 times or SCr >=4.0 mg/dL or start of RRT, or UO <0.3 for >=24 hours or anuria >=12 hours."
+   ],
+   "steps_en": [
+    "Stop every avoidable nephrotoxin (NSAIDs, aminoglycosides, contrast if possible).",
+    "Optimise haemodynamics and volume status before any diuretic.",
+    "Monitor K, acidosis and volume overload every day.",
+    "RRT immediately for life-threatening fluid, electrolyte or acid-base changes (refractory hyperkalaemia, severe acidosis, refractory pulmonary oedema, dialysable drug poisoning).",
+    "CRRT: effluent volume 20-25 mL/kg/h.",
+    "Nutrition: protein 1.0-1.5 g/kg/day on RRT, and up to 1.7 g/kg/day on CRRT.",
+    "Stage 3: avoid a subclavian catheter if possible.",
+    "Adjust drug doses for renal function (especially antibiotics)."
+   ],
+   "pitfalls_en": [
+    "Delaying RRT in a life-threatening state.",
+    "Continuing nephrotoxins without an indication.",
+    "Antibiotic doses not adjusted for renal function.",
+    "Subclavian catheter in stage 3."
+   ],
+   "targets_en": [
+    "Prevent SCr deterioration",
+    "K, pH and volume controlled",
+    "Adequate urea/fluid balance",
+    "Drug doses adjusted for renal function"
    ]
   },
   {
@@ -1116,10 +1542,10 @@ window.PROTOCOLS = {
    ],
    "drugs": [
     {
-     "name": "Sedation + analgesia (أثناء TTM)",
-     "dose": "حسب بروتوكول التهدئة",
+     "name": "Sedation + analgesia (during TTM)",
+     "dose": "per the sedation protocol",
      "route": "IV infusion",
-     "freq": "مستمر"
+     "freq": "continuous"
     }
    ],
    "targets": [
@@ -1144,6 +1570,34 @@ window.PROTOCOLS = {
      "name": "ERC/ESICM 2021 post-resuscitation care",
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7993077/"
     }
+   ],
+   "purpose_en": "Protect the brain and heart after ROSC: oxygen, CO2, pressure and temperature within the right range.",
+   "criteria_en": [
+    "Every patient after ROSC who is not awake needs intubation and intensive care.",
+    "A patient who is fully awake and breathing spontaneously does not need intubation."
+   ],
+   "steps_en": [
+    "Oxygen: titrate FiO2 to SpO2 94-98% or PaO2 75-100 mmHg - do not leave hyperoxia.",
+    "Ventilation: PaCO2 35-45 mmHg (4.5-6.0 kPa) - check CO2 often under TTM because hypocapnia occurs.",
+    "Pressure: avoid hypotension <65 mmHg; target a MAP adequate for urine output >0.5 mL/kg/h and falling lactate.",
+    "Targeted temperature management: a steady temperature between 32 and 36 C for >=24 hours in the patient who is not awake.",
+    "Prevent fever >37.7 C for >=72 hours after ROSC.",
+    "Sugar: control it with the glycaemic control protocol.",
+    "Seizures: treat them and do an EEG if the patient does not regain consciousness.",
+    "Prognostication: not before 72 hours from ROSC, and with more than one modality (clinical exam, SSEP N20, EEG, NSE)."
+   ],
+   "pitfalls_en": [
+    "Hyperoxia after ROSC.",
+    "Incidental hypocapnia on the ventilator.",
+    "Hypotension in the first hours after ROSC.",
+    "Predicting a poor outcome before 72 hours."
+   ],
+   "targets_en": [
+    "SpO2 94-98% / PaO2 75-100 mmHg",
+    "PaCO2 35-45 mmHg",
+    "MAP >=65 mmHg with UO >0.5 mL/kg/h",
+    "Temperature 32-36 C for >=24 hours",
+    "No fever >37.7 C for 72 hours"
    ]
   }
  ],
@@ -1157,7 +1611,8 @@ window.PROTOCOLS = {
    "year": 2026,
    "tier": "egyptian",
    "covers_ar": "حزمة الساعة الأولى، السوائل، الفازوبريسر، الستيرويد، التحكم في المصدر، التهوية، ECMO",
-   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1462/mod_book/intro/Management%20of%20Sepsis%20and%20Septic%20Shock%202026.pdf"
+   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1462/mod_book/intro/Management%20of%20Sepsis%20and%20Septic%20Shock%202026.pdf",
+   "covers_en": "Hour-1 bundle, fluids, vasopressor, steroid, source control, ventilation, ECMO"
   },
   {
    "id": "ehc_vap",
@@ -1168,7 +1623,8 @@ window.PROTOCOLS = {
    "year": 2025,
    "tier": "egyptian",
    "covers_ar": "حزمة VAP للبالغين والأطفال (مبنية على SHEA/IDSA 2022)",
-   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1427/mod_book/intro/Prevention%20of%20Ventilator%20associated%20Pneumonia.pdf"
+   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1427/mod_book/intro/Prevention%20of%20Ventilator%20associated%20Pneumonia.pdf",
+   "covers_en": "Adult and paediatric VAP bundle (built on SHEA/IDSA 2022)"
   },
   {
    "id": "ehc_epilepsy",
@@ -1179,7 +1635,8 @@ window.PROTOCOLS = {
    "year": 2024,
    "tier": "egyptian",
    "covers_ar": "تعريف SE، البنزوديازيبين، الخط التاني، refractory وsuper-refractory SE بالجرعات",
-   "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=3945&id=631"
+   "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=3945&id=631",
+   "covers_en": "Definition of SE, benzodiazepines, second line, refractory and super-refractory SE with doses"
   },
   {
    "id": "ehc_icu_admission",
@@ -1190,7 +1647,8 @@ window.PROTOCOLS = {
    "year": 2024,
    "tier": "egyptian",
    "covers_ar": "معايير الدخول والخروج والفرز",
-   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1345/mod_book/intro/intensive%20care%20unit%20admission%2C%20discharge%2C%20and%20triage..pdf"
+   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1345/mod_book/intro/intensive%20care%20unit%20admission%2C%20discharge%2C%20and%20triage..pdf",
+   "covers_en": "Admission, discharge and triage criteria"
   },
   {
    "id": "ehc_dka",
@@ -1201,7 +1659,8 @@ window.PROTOCOLS = {
    "year": 2024,
    "tier": "egyptian",
    "covers_ar": "DKA عند الأطفال: سوائل، إنسولين، بوتاسيوم، bicarbonate — للمقارنة مع JBDS للبالغين",
-   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1261/mod_book/intro/Diabetic%20Ketoacidosis%20.pdf"
+   "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1261/mod_book/intro/Diabetic%20Ketoacidosis%20.pdf",
+   "covers_en": "Paediatric DKA: fluids, insulin, potassium, bicarbonate - for comparison with JBDS for adults"
   },
   {
    "id": "ehc_massive_bleeding",
@@ -1212,7 +1671,8 @@ window.PROTOCOLS = {
    "year": 2024,
    "tier": "egyptian",
    "covers_ar": "بروتوكول النزيف الجماعي ونقل المكونات",
-   "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=4986&id=724"
+   "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=4986&id=724",
+   "covers_en": "Massive bleeding protocol and component transfusion"
   },
   {
    "id": "ehc_icu_infection",
@@ -1223,7 +1683,8 @@ window.PROTOCOLS = {
    "year": 2024,
    "tier": "egyptian",
    "covers_ar": "حزمة منع العدوى المرتبطة بالعناية (CLABSI/CAUTI/VAP)",
-   "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?id=750"
+   "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?id=750",
+   "covers_en": "Bundle for preventing intensive-care-associated infection (CLABSI/CAUTI/VAP)"
   },
   {
    "id": "eda_antimicrobial_formulary",
@@ -1234,7 +1695,8 @@ window.PROTOCOLS = {
    "year": 2023,
    "tier": "egyptian",
    "covers_ar": "جرعات وتعديل الكلى للمضادات المتاحة في مصر + تصنيف AWaRe",
-   "url": "https://edaegypt.gov.eg/media/qzvhzsrl/egyptian-national-antimicrobial-formulary-2023-v1.pdf"
+   "url": "https://edaegypt.gov.eg/media/qzvhzsrl/egyptian-national-antimicrobial-formulary-2023-v1.pdf",
+   "covers_en": "Doses and renal adjustment of antimicrobials available in Egypt + AWaRe classification"
   },
   {
    "id": "eda_mdro",
@@ -1245,7 +1707,8 @@ window.PROTOCOLS = {
    "year": 2023,
    "tier": "egyptian",
    "covers_ar": "سياسة المضادات في العدوى المقاومة",
-   "url": "https://www.edaegypt.gov.eg/media/me5bwkal/guide-line-national-guidance-for-antimicrobial-use-in-infections-mdros.pdf"
+   "url": "https://www.edaegypt.gov.eg/media/me5bwkal/guide-line-national-guidance-for-antimicrobial-use-in-infections-mdros.pdf",
+   "covers_en": "Antimicrobial policy in resistant infections"
   },
   {
    "id": "eda_antibiogram",
@@ -1256,7 +1719,8 @@ window.PROTOCOLS = {
    "year": 2023,
    "tier": "egyptian",
    "covers_ar": "أنماط الحساسية المحلية",
-   "url": "https://edaegypt.gov.eg/media/joqnsv4i/guidance-final-antibiogram_-27-july.pdf"
+   "url": "https://edaegypt.gov.eg/media/joqnsv4i/guidance-final-antibiogram_-27-july.pdf",
+   "covers_en": "Local susceptibility patterns"
   },
   {
    "id": "eda_amr_monitoring",
@@ -1267,7 +1731,8 @@ window.PROTOCOLS = {
    "year": 2023,
    "tier": "egyptian",
    "covers_ar": "مراقبة الاستهلاك والاستخدام الرشيد",
-   "url": "https://edaegypt.gov.eg/media/2sbj3bqj/6-national-guidance-of-antimicrobial-monitoring_3.pdf"
+   "url": "https://edaegypt.gov.eg/media/2sbj3bqj/6-national-guidance-of-antimicrobial-monitoring_3.pdf",
+   "covers_en": "Consumption monitoring and rational use"
   },
   {
    "id": "eda_drug_formulary",
@@ -1278,7 +1743,8 @@ window.PROTOCOLS = {
    "year": 2025,
    "tier": "egyptian",
    "covers_ar": "جرعات الأدوية المتاحة في مصر — المرجع لجرعات التسكين والفازوبريسر",
-   "url": "https://dev.edaegypt.gov.eg/en/the-regulatory-reference-of-the-egyptian-drug-authority-eda/the-egyptian-drug-formulary/"
+   "url": "https://dev.edaegypt.gov.eg/en/the-regulatory-reference-of-the-egyptian-drug-authority-eda/the-egyptian-drug-formulary/",
+   "covers_en": "Doses of drugs available in Egypt - the reference for analgesia and vasopressor doses"
   },
   {
    "id": "ssc_2021",
@@ -1289,7 +1755,8 @@ window.PROTOCOLS = {
    "year": 2021,
    "tier": "international",
    "covers_ar": "مرجع الإنتان الأساسي: السوائل، الفازوبريسر، الستيرويد، النقل، السكر",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/"
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/",
+   "covers_en": "The primary sepsis reference: fluids, vasopressor, steroid, transfusion, glucose"
   },
   {
    "id": "ardsnet",
@@ -1300,7 +1767,8 @@ window.PROTOCOLS = {
    "year": 2008,
    "tier": "international",
    "covers_ar": "VT، Pplat، pH، جدول PEEP/FiO2",
-   "url": "https://www.ardsnet.org/files/ventilator_protocol_2008-07.pdf"
+   "url": "https://www.ardsnet.org/files/ventilator_protocol_2008-07.pdf",
+   "covers_en": "VT, Pplat, pH, PEEP/FiO2 table"
   },
   {
    "id": "kdigo_aki",
@@ -1311,7 +1779,8 @@ window.PROTOCOLS = {
    "year": 2012,
    "tier": "international",
    "covers_ar": "تعريف ومراحل AKI، بدء RRT، جرعة CRRT",
-   "url": "https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf"
+   "url": "https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf",
+   "covers_en": "AKI definition and stages, starting RRT, CRRT dose"
   },
   {
    "id": "ukka_hyperk",
@@ -1322,7 +1791,8 @@ window.PROTOCOLS = {
    "year": 2023,
    "tier": "international",
    "covers_ar": "كالسيوم، إنسولين-جلوكوز، سالبوتامول، binders، غسيل",
-   "url": "https://www.ukkidney.org/wp-content/uploads/drupal-archive/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223_0.pdf"
+   "url": "https://www.ukkidney.org/wp-content/uploads/drupal-archive/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223_0.pdf",
+   "covers_en": "Calcium, insulin-glucose, salbutamol, binders, dialysis"
   },
   {
    "id": "jbds_dka",
@@ -1333,7 +1803,8 @@ window.PROTOCOLS = {
    "year": 2023,
    "tier": "international",
    "covers_ar": "سوائل، FRIII، بوتاسيوم، معايير الشفاء",
-   "url": "https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_02_DKA_Guideline_with_QR_code_March_2023.pdf"
+   "url": "https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_02_DKA_Guideline_with_QR_code_March_2023.pdf",
+   "covers_en": "Fluids, FRIII, potassium, resolution criteria"
   },
   {
    "id": "erbp_hyponatremia",
@@ -1344,7 +1815,8 @@ window.PROTOCOLS = {
    "year": 2014,
    "tier": "international",
    "covers_ar": "3% saline، حدود التصحيح، desmopressin",
-   "url": "https://www.european-renal-best-practice.org/sites/default/files/u33/short%20version%20hyponatraemia%20English%20FINAL.pdf"
+   "url": "https://www.european-renal-best-practice.org/sites/default/files/u33/short%20version%20hyponatraemia%20English%20FINAL.pdf",
+   "covers_en": "3% saline, correction limits, desmopressin"
   },
   {
    "id": "nice_cg141",
@@ -1355,7 +1827,8 @@ window.PROTOCOLS = {
    "year": 2012,
    "tier": "international",
    "covers_ar": "المنظار، PPI، terlipressin، الصفائح",
-   "url": "https://www.nice.org.uk/guidance/CG141/chapter/recommendations"
+   "url": "https://www.nice.org.uk/guidance/CG141/chapter/recommendations",
+   "covers_en": "Endoscopy, PPI, terlipressin, platelets"
   },
   {
    "id": "acg_ugib",
@@ -1366,7 +1839,8 @@ window.PROTOCOLS = {
    "year": 2021,
    "tier": "international",
    "covers_ar": "نقل الدم، جرعة PPI، erythromycin",
-   "url": "https://med.emory.edu/departments/medicine/_documents/obineme-acg-clinical-guideline--ugib.pdf"
+   "url": "https://med.emory.edu/departments/medicine/_documents/obineme-acg-clinical-guideline--ugib.pdf",
+   "covers_en": "Transfusion, PPI dose, erythromycin"
   },
   {
    "id": "nice_ng217",
@@ -1377,7 +1851,8 @@ window.PROTOCOLS = {
    "year": 2022,
    "tier": "international",
    "covers_ar": "تعريف 5 دقايق، بنزوديازيبين، خط تاني، خط تالت",
-   "url": "https://www.nice.org.uk/guidance/NG217/chapter/7-treating-status-epilepticus-repeated-or-cluster-seizures-and-prolonged-seizures"
+   "url": "https://www.nice.org.uk/guidance/NG217/chapter/7-treating-status-epilepticus-repeated-or-cluster-seizures-and-prolonged-seizures",
+   "covers_en": "5-minute definition, benzodiazepines, second line, third line"
   },
   {
    "id": "ncs_se",
@@ -1388,7 +1863,8 @@ window.PROTOCOLS = {
    "year": 2012,
    "tier": "international",
    "covers_ar": "جدول جرعات كل مضادات الحالة الصرعية",
-   "url": "https://www.neurocriticalcare.org/Portals/0/Docs/Resources/SE_Guidelines_NCS_0412.pdf"
+   "url": "https://www.neurocriticalcare.org/Portals/0/Docs/Resources/SE_Guidelines_NCS_0412.pdf",
+   "covers_en": "Dose table for all status epilepticus drugs"
   },
   {
    "id": "padis_2018",
@@ -1399,7 +1875,8 @@ window.PROTOCOLS = {
    "year": 2018,
    "tier": "international",
    "covers_ar": "light sedation، اختيار الأدوية، delirium",
-   "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-prevention-and-management-of-pa"
+   "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-prevention-and-management-of-pa",
+   "covers_en": "Light sedation, drug choice, delirium"
   },
   {
    "id": "ats_accp_liberation",
@@ -1410,7 +1887,8 @@ window.PROTOCOLS = {
    "year": 2017,
    "tier": "international",
    "covers_ar": "SBT بالضغط الداعم، cuff leak، NIV وقائية",
-   "url": "https://journal.chestnet.org/article/S0012-3692(16)62325-5/fulltext"
+   "url": "https://journal.chestnet.org/article/S0012-3692(16)62325-5/fulltext",
+   "covers_en": "Pressure-support SBT, cuff leak, preventive NIV"
   },
   {
    "id": "ash_vte",
@@ -1421,7 +1899,8 @@ window.PROTOCOLS = {
    "year": 2018,
    "tier": "international",
    "covers_ar": "LMWH مقابل UFH، الميكانيكي، ممنوع DOAC",
-   "url": "https://ashpublications.org/bloodadvances/article/2/22/3198/16115/American-Society-of-Hematology-2018-guidelines-for"
+   "url": "https://ashpublications.org/bloodadvances/article/2/22/3198/16115/American-Society-of-Hematology-2018-guidelines-for",
+   "covers_en": "LMWH versus UFH, mechanical, DOAC contraindicated"
   },
   {
    "id": "shea_vap",
@@ -1432,7 +1911,8 @@ window.PROTOCOLS = {
    "year": 2022,
    "tier": "international",
    "covers_ar": "حزمة VAP الأساسية والإضافية",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10903147/"
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10903147/",
+   "covers_en": "Core and supplemental VAP bundle"
   },
   {
    "id": "erc_post_arrest",
@@ -1443,7 +1923,8 @@ window.PROTOCOLS = {
    "year": 2021,
    "tier": "international",
    "covers_ar": "أكسجين، CO2، ضغط، TTM، prognostication",
-   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7993077/"
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7993077/",
+   "covers_en": "Oxygen, CO2, pressure, TTM, prognostication"
   },
   {
    "id": "das_2015",
@@ -1454,7 +1935,8 @@ window.PROTOCOLS = {
    "year": 2015,
    "tier": "international",
    "covers_ar": "خطة A/B/C/D",
-   "url": "https://database.das.uk.com/files/das2015intubation_guidelines.pdf"
+   "url": "https://database.das.uk.com/files/das2015intubation_guidelines.pdf",
+   "covers_en": "Plan A/B/C/D"
   },
   {
    "id": "bja_icu_intubation",
@@ -1465,7 +1947,8 @@ window.PROTOCOLS = {
    "year": 2018,
    "tier": "international",
    "covers_ar": "preoxygenation، فيديو لارينجوسكوب، عدد المحاولات",
-   "url": "https://www.bjanaesthesia.org/article/S0007-0912(17)54060-X/fulltext"
+   "url": "https://www.bjanaesthesia.org/article/S0007-0912(17)54060-X/fulltext",
+   "covers_en": "Preoxygenation, videolaryngoscope, number of attempts"
   },
   {
    "id": "enls_airway",
@@ -1476,53 +1959,72 @@ window.PROTOCOLS = {
    "year": 2024,
    "tier": "international",
    "covers_ar": "جرعات RSI، RASS، PaCO2، cuff pressure",
-   "url": "https://www.neurocriticalcare.org/Portals/0/ENLS%205.0/ENLS%206.0/Protocol%20V6_0_Airway%20Breathing%20and%20Mechanical%20Ventilation.pdf"
+   "url": "https://www.neurocriticalcare.org/Portals/0/ENLS%205.0/ENLS%206.0/Protocol%20V6_0_Airway%20Breathing%20and%20Mechanical%20Ventilation.pdf",
+   "covers_en": "RSI doses, RASS, PaCO2, cuff pressure"
   }
  ],
  "needs_confirmation": [
   {
    "protocol_id": "sedation_analgesia",
    "item_ar": "جرعات infusions للـ propofol وdexmedetomidine وmidazolam",
-   "reason_ar": "PADIS بتحدد الاختيار والهدف (RASS 0 إلى −2) مش الجرعات؛ الجرعات الرقمية لازم تتأكد من الـ SmPC أو فصل الجهاز العصبي في الفورمولاري المصري قبل ما تتحول لأرقام في التطبيق."
+   "reason_ar": "PADIS بتحدد الاختيار والهدف (RASS 0 إلى −2) مش الجرعات؛ الجرعات الرقمية لازم تتأكد من الـ SmPC أو فصل الجهاز العصبي في الفورمولاري المصري قبل ما تتحول لأرقام في التطبيق.",
+   "item_en": "Infusion doses of propofol, dexmedetomidine and midazolam",
+   "reason_en": "PADIS defines the choice and target (RASS 0 to -2), not the doses; the numerical doses must be confirmed from the SmPC or the nervous-system chapter of the Egyptian formulary before they become numbers in the app."
   },
   {
    "protocol_id": "vte_prophylaxis",
    "item_ar": "جرعة enoxaparin الوقائية وUFH",
-   "reason_ar": "ASH 2018 بتحدد الاختيار (LMWH أفضل من UFH) مش الجرعة الرقمية؛ محتاجة تأكيد من الفورمولاري المصري."
+   "reason_ar": "ASH 2018 بتحدد الاختيار (LMWH أفضل من UFH) مش الجرعة الرقمية؛ محتاجة تأكيد من الفورمولاري المصري.",
+   "item_en": "Prophylactic enoxaparin and UFH dose",
+   "reason_en": "ASH 2018 defines the choice (LMWH better than UFH), not the numerical dose; it needs confirmation from the Egyptian formulary."
   },
   {
    "protocol_id": "upper_gi_bleed",
    "item_ar": "جرعة terlipressin",
-   "reason_ar": "NICE CG141 بتوصي بالبدء والتوقف بعد 5 أيام لكن مش بتحدد الجرعة؛ محتاجة SmPC/بروتوكول الوحدة."
+   "reason_ar": "NICE CG141 بتوصي بالبدء والتوقف بعد 5 أيام لكن مش بتحدد الجرعة؛ محتاجة SmPC/بروتوكول الوحدة.",
+   "item_en": "Terlipressin dose",
+   "reason_en": "NICE CG141 recommends starting it and stopping after 5 days but does not specify the dose; it needs the SmPC or the unit protocol."
   },
   {
    "protocol_id": "sepsis_septic_shock",
    "item_ar": "جرعة بدء norepinephrine",
-   "reason_ar": "المراجع بتحدد الهدف (MAP ≥65) ونقطة إضافة vasopressin (0.25–0.5 µg/kg/min) لكن مش جرعة بدء رقمية موحدة؛ تُترك لبروتوكول الوحدة."
+   "reason_ar": "المراجع بتحدد الهدف (MAP ≥65) ونقطة إضافة vasopressin (0.25–0.5 µg/kg/min) لكن مش جرعة بدء رقمية موحدة؛ تُترك لبروتوكول الوحدة.",
+   "item_en": "Norepinephrine starting dose",
+   "reason_en": "The references define the target (MAP >=65) and the point for adding vasopressin (0.25-0.5 ug/kg/min) but not a single numerical starting dose; this is left to the unit protocol."
   },
   {
    "protocol_id": "ards_ventilation",
    "item_ar": "جرعة الـ neuromuscular blocker",
-   "reason_ar": "التوصية (boluses متقطعة أفضل من infusion) متوفرة، لكن الجرعة الرقمية مش في الوثيقة المستخدمة."
+   "reason_ar": "التوصية (boluses متقطعة أفضل من infusion) متوفرة، لكن الجرعة الرقمية مش في الوثيقة المستخدمة.",
+   "item_en": "Neuromuscular blocker dose",
+   "reason_en": "The recommendation (intermittent boluses better than an infusion) is available, but the numerical dose is not in the document used."
   },
   {
    "protocol_id": "dka_adult",
    "item_ar": "نسخة الأطفال من DKA",
-   "reason_ar": "دليل EHC المصري للـ DKA نطاقه أطفال؛ بروتوكول البالغين هنا مبني على JBDS. لو التطبيق هيستخدم في عناية أطفال محتاج نسخة منفصلة من دليل EHC."
+   "reason_ar": "دليل EHC المصري للـ DKA نطاقه أطفال؛ بروتوكول البالغين هنا مبني على JBDS. لو التطبيق هيستخدم في عناية أطفال محتاج نسخة منفصلة من دليل EHC.",
+   "item_en": "Paediatric version of DKA",
+   "reason_en": "The Egyptian EHC DKA guideline is paediatric in scope; the adult protocol here is built on JBDS. If the app is used in paediatric intensive care it needs a separate version of the EHC guideline."
   }
  ],
  "left_out": [
   {
    "item_ar": "أنظمة المضادات الحيوية التفصيلية لكل عدوى",
-   "reason_ar": "بتتبني في تاب المضادات الحيوية (مهمة تانية) ومصدرها فورمولاري EDA — مكررهاش هنا عشان مفيش تعارض."
+   "reason_ar": "بتتبني في تاب المضادات الحيوية (مهمة تانية) ومصدرها فورمولاري EDA — مكررهاش هنا عشان مفيش تعارض.",
+   "item_en": "Detailed antibiotic regimens for each infection",
+   "reason_en": "They are built in the Antibiotics tab (a separate task) sourced from the EDA formulary - not repeated here so there is no conflict."
   },
   {
    "item_ar": "anticoagulation للـ CRRT",
-   "reason_ar": "مفيش وثيقة مصدر اتفحصت بتحدد البروتوكول الرقمي؛ محتاج مرجع مخصص قبل النشر."
+   "reason_ar": "مفيش وثيقة مصدر اتفحصت بتحدد البروتوكول الرقمي؛ محتاج مرجع مخصص قبل النشر.",
+   "item_en": "Anticoagulation for CRRT",
+   "reason_en": "No source document was reviewed that defines the numerical protocol; it needs a dedicated reference before publication."
   },
   {
    "item_ar": "بروتوكول النزيف الجماعي بالأرقام (نقل مكونات 1:1:1 إلخ)",
-   "reason_ar": "دليل EHC للنزيف الجماعي موجود ومتاح، لكن أرقامه محتاجة استخراج ومراجعة منفصلة."
+   "reason_ar": "دليل EHC للنزيف الجماعي موجود ومتاح، لكن أرقامه محتاجة استخراج ومراجعة منفصلة.",
+   "item_en": "Massive bleeding protocol with numbers (1:1:1 component transfusion etc.)",
+   "reason_en": "The EHC massive bleeding guideline exists and is available, but its numbers need separate extraction and review."
   }
  ]
 };

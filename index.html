@@ -961,7 +961,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='2637ad4';
+const APP_BUILD='16983c2';
 let __fromStorage=false;
 function persist(){
  try{
@@ -2000,7 +2000,7 @@ function gRefs(){ return (protoData().guidelines||[]); }
 function gNeeds(id){ return ((protoData().needs_confirmation||[]).filter(function(n){return n.protocol_id===id;})); }
 function gIsEg(x){ const n=String((x&&x.source&&x.source.name)||''); return /^(EHC|EDA|Egyptian)/i.test(n)||/مصري/.test(n); }
 const GCAT={sepsis:'الإنتان',respiratory:'التنفس',endocrine:'الغدد والهرمونات',electrolytes:'الكهارل',airway:'المجرى الهوائي',gi:'الجهاز الهضمي',neuro:'الأعصاب',sedation:'التهدئة والتسكين',weaning:'الفطام من المنفسة',prophylaxis:'الوقاية',hematology:'الدم',renal:'الكلى','post-arrest':'بعد الإنعاش'};
-function gCatLabel(k){ return GCAT[k]?GCAT[k]+' \\ '+k:k; }
+function gCatLabel(k){ return GCAT[k]?GCAT[k]:k; }
 function guidelinesView(){
  const list=protos(), refs=gRefs();
  const cats=[]; list.forEach(function(x){ if(x.category&&cats.indexOf(x.category)<0) cats.push(x.category); });
@@ -2014,18 +2014,18 @@ function guidelinesView(){
   const eg=gIsEg(x);
   const nc=gNeeds(x.id).length;
   return '<a class="citem gitem" href="#/guide?id='+esc(x.id)+'" data-cat="'+esc(x.category||'')+'" data-search="'+esc((x.title_en+' '+x.title_ar+' '+x.category+' '+(x.drugs||[]).map(function(d){return d.name;}).join(' ')+' '+(x.purpose_ar||'')).toLowerCase())+'">'+
-   '<div class="t"><b>'+esc(x.title_en)+'</b><span dir="rtl">'+esc(x.title_ar)+'</span>'+
-   '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?' <i class="gflag eg">مصري</i>':'')+(nc?' <i class="gflag nc">محتاج تأكيد</i>':'')+'</span></div><div class="ar">→</div></a>';
+   '<div class="t"><b>'+esc(x.title_en)+'</b>'+
+   '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?' <i class="gflag eg">Egyptian</i>':'')+(nc?' <i class="gflag nc">Needs confirmation</i>':'')+'</span></div><div class="ar">→</div></a>';
  }).join('')+'</div>';
- h+='<div class="sec" style="margin-top:14px"><h2>المراجع \\ Reference guidelines</h2><span>'+refs.length+'</span></div>';
+ h+='<div class="sec" style="margin-top:14px"><h2>Reference guidelines</h2><span>'+refs.length+'</span></div>';
  const egRefs=refs.filter(function(g){return g.tier==='egyptian';}), intl=refs.filter(function(g){return g.tier!=='egyptian';});
  const refRow=function(g){
   return '<a class="citem" href="'+esc(g.url||'#')+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(g.title_en)+'</b>'+
-   '<span dir="rtl">'+esc(g.title_ar)+'</span><span class="src2">'+esc(g.org)+' · '+esc(String(g.year))+(g.tier==='egyptian'?' · <b style="color:#12a07f">مصري</b>':'')+'</span></div><div class="ar">↗</div></a>';
+   '<span class="src2">'+esc(g.org)+' · '+esc(String(g.year))+(g.tier==='egyptian'?' · <b style="color:#12a07f">Egyptian</b>':'')+'</span></div><div class="ar">↗</div></a>';
  };
- h+='<div class="scard"><div class="scard-h"><b>مصري \\ Egyptian</b><span class="num">'+egRefs.length+'</span></div>'+egRefs.map(refRow).join('')+'</div>';
- h+='<div class="scard"><div class="scard-h"><b>دولي \\ International</b><span class="num">'+intl.length+'</span></div>'+intl.map(refRow).join('')+'</div>';
- h+='<p class="ref">مراجعة سريعة، مش بديل عن سياسة الوحدة \\ A quick reference, not a replacement for unit policy.</p>';
+ h+='<div class="scard"><div class="scard-h"><b>Egyptian</b><span class="num">'+egRefs.length+'</span></div>'+egRefs.map(refRow).join('')+'</div>';
+ h+='<div class="scard"><div class="scard-h"><b>International</b><span class="num">'+intl.length+'</span></div>'+intl.map(refRow).join('')+'</div>';
+ h+='<p class="ref">A quick reference, not a replacement for unit policy.</p>';
  return h;
 }
 function gFilter(q){
@@ -2051,38 +2051,40 @@ function guideView(id){
  if(!x) return h+hdr('Not found','','');
  const eg=gIsEg(x);
  const nc=gNeeds(x.id);
- h+=hdr(x.title_en,x.title_ar||'','');
- h+='<div class="chips" style="margin-bottom:9px"><span class="chip">'+esc(gCatLabel(x.category||''))+'</span>'+(eg?'<span class="chip" style="border-color:#12a07f;color:#a9f0dc">مصري \\ Egyptian</span>':'<span class="chip">مرجع عالمي \\ International</span>')+(nc.length?'<span class="chip" style="border-color:#7d5a2a;color:#f6d3a3">محتاج تأكيد</span>':'')+'</div>';
- if(x.purpose_ar) h+='<div class="scard"><div class="scard-h"><b>الغرض \\ Purpose</b></div><div class="inbox" style="margin:0" dir="rtl" style="text-align:right">'+esc(x.purpose_ar)+'</div></div>';
- if(x.criteria_ar&&x.criteria_ar.length) h+='<div class="scard"><div class="scard-h"><b>التعريف والمعايير \\ Criteria</b></div><ul class="glist" dir="rtl">'+x.criteria_ar.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ul></div>';
- h+='<div class="scard"><div class="scard-h"><b>الخطوات \\ Steps</b><span class="num">'+((x.steps_ar||[]).length)+'</span></div>'+
-  ((x.steps_ar&&x.steps_ar.length)?'<ol class="gsteps" dir="rtl">'+x.steps_ar.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="empty">—</div>')+'</div>';
+ h+=hdr(x.title_en,'','');
+ h+='<div class="chips" style="margin-bottom:9px"><span class="chip">'+esc(gCatLabel(x.category||''))+'</span>'+(eg?'<span class="chip" style="border-color:#12a07f;color:#a9f0dc">Egyptian</span>':'<span class="chip">International</span>')+(nc.length?'<span class="chip" style="border-color:#7d5a2a;color:#f6d3a3">Needs confirmation</span>':'')+'</div>';
+ if(x.purpose_en) h+='<div class="scard"><div class="scard-h"><b>Purpose</b></div><div class="inbox" style="margin:0">'+esc(x.purpose_en)+'</div></div>';
+ if(x.criteria_en&&x.criteria_en.length) h+='<div class="scard"><div class="scard-h"><b>Definition & criteria</b></div><ul class="glist">'+x.criteria_en.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div>';
+ h+='<div class="scard"><div class="scard-h"><b>Steps</b><span class="num">'+((x.steps_en||[]).length)+'</span></div>'+
+  ((x.steps_en&&x.steps_en.length)?'<ol class="gsteps">'+x.steps_en.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="empty">—</div>')+'</div>';
  if(nc.length){
-  h+='<div class="scard" style="border-color:#7d5a2a"><div class="scard-h"><b>محتاج تأكيد \\ Needs confirmation</b><span class="num">'+nc.length+'</span></div>'+
-   nc.map(function(n){ return '<div class="rrow" style="display:block"><b style="color:#f6d3a3">'+esc(n.item_ar)+'</b><div style="font-size:11.5px;color:var(--dim);margin-top:3px" dir="rtl">'+esc(n.reason_ar)+'</div></div>'; }).join('')+'</div>';
+  h+='<div class="scard" style="border-color:#7d5a2a"><div class="scard-h"><b>Needs confirmation</b><span class="num">'+nc.length+'</span></div>'+
+   nc.map(function(n){ return '<div class="rrow" style="display:block"><b style="color:#f6d3a3">'+esc(n.item_en||n.item_ar)+'</b><div style="font-size:11.5px;color:var(--dim);margin-top:3px">'+esc(n.reason_en||n.reason_ar)+'</div></div>'; }).join('')+'</div>';
  }
- h+='<div class="scard"><div class="scard-h"><b>الأدوية \\ Drugs</b>'+((x.drugs&&x.drugs.length)?'<span class="num">'+x.drugs.length+'</span>':'')+'</div>'+
+ h+='<div class="scard"><div class="scard-h"><b>Drugs</b>'+((x.drugs&&x.drugs.length)?'<span class="num">'+x.drugs.length+'</span>':'')+'</div>'+
   ((x.drugs&&x.drugs.length)?x.drugs.map(function(d){
     const dose=String(d.dose||'');
     const unknown=!dose||/SmPC|حسب|تأكيد/i.test(dose)||!/\d/.test(dose);
     return '<div class="rrow"><span class="k">'+esc(d.name)+'</span><span class="v">'+
-      (unknown?'<span style="color:#f6b17a">الجرعة محتاجة تأكيد من الدكتور</span><br><span style="font-size:11px;color:var(--dim)">'+esc(dose||'—')+'</span>':esc(dose))+
+      (unknown?'<span style="color:#f6b17a">Dose needs confirmation from the doctor</span><br><span style="font-size:11px;color:var(--dim)">'+esc(dose||'—')+'</span>':esc(dose))+
       (d.route?' · '+esc(d.route):'')+(d.freq?' · '+esc(d.freq):'')+'</span></div>';
    }).join(''):'<div class="empty">—</div>')+'</div>';
- h+='<div class="scard"><div class="scard-h"><b>الأهداف \\ Targets</b></div>'+
-  ((x.targets&&x.targets.length)?'<ul class="glist" dir="rtl">'+x.targets.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
- h+='<div class="scard"><div class="scard-h"><b>الأخطاء الشائعة \\ Common pitfalls</b></div>'+
-  ((x.pitfalls&&x.pitfalls.length)?'<ul class="glist" dir="rtl">'+x.pitfalls.map(function(t){return '<li style="text-align:right">'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
+ const tg=(x.targets_en&&x.targets_en.length)?x.targets_en:(x.targets||[]);
+ h+='<div class="scard"><div class="scard-h"><b>Targets</b></div>'+
+  (tg.length?'<ul class="glist">'+tg.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
+ const pf=(x.pitfalls_en&&x.pitfalls_en.length)?x.pitfalls_en:(x.pitfalls||[]);
+ h+='<div class="scard"><div class="scard-h"><b>Common pitfalls</b></div>'+
+  (pf.length?'<ul class="glist">'+pf.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'<div class="empty">—</div>')+'</div>';
  const srcAll=[];
  if(x.source&&x.source.name) srcAll.push(x.source);
  (x.sources||[]).forEach(function(s){ if(s&&s.url&&!srcAll.some(function(z){return z.url===s.url;})) srcAll.push(s); });
  const isEgSrc=function(s){ return /^(EHC|EDA|Egyptian)/i.test(String(s.name||''))||/مصري/.test(String(s.name||'')); };
  srcAll.sort(function(a,b){ return (isEgSrc(b)?1:0)-(isEgSrc(a)?1:0); });
- h+='<div class="scard"><div class="scard-h"><b>المصادر \\ Sources</b><span class="num">'+srcAll.length+'</span></div>'+
+ h+='<div class="scard"><div class="scard-h"><b>Sources</b><span class="num">'+srcAll.length+'</span></div>'+
   (srcAll.length?srcAll.map(function(s){
-   return '<a class="citem" href="'+esc(s.url)+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(s.name)+'</b>'+(isEgSrc(s)?'<span class="src2" style="color:#12a07f">مصري</span>':'')+'</div><div class="ar">↗</div></a>';
+   return '<a class="citem" href="'+esc(s.url)+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(s.name)+'</b>'+(isEgSrc(s)?'<span class="src2" style="color:#12a07f">Egyptian</span>':'')+'</div><div class="ar">↗</div></a>';
   }).join(''):'<div class="empty">—</div>')+'</div>';
- h+='<p class="ref">مراجعة سريعة، مش بديل عن سياسة الوحدة \\ A quick reference, not a replacement for unit policy.</p>';
+ h+='<p class="ref">A quick reference, not a replacement for unit policy.</p>';
  h+='<button class="btn green" data-act="openguidefile" style="margin:calc(6px * var(--sc)) 0 calc(20px * var(--sc))">افتح في ملف العيان \\ Open in patient file</button>';
  return h;
 }
