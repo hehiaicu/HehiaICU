@@ -3044,6 +3044,7 @@ if('serviceWorker' in navigator){
 }
 
 /* ---- calculators: run + auto-fill from the patient file ---- */
+function calcById(id){ const L=(typeof CALCS!=='undefined'&&CALCS)||[]; for(var i=0;i<L.length;i++){ if(L[i].id===id) return L[i]; } return null; }
 function calcPatient(){
  try{
   const id=UI.lastPid||localStorage.getItem('icu-last-pid');
