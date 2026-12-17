@@ -107,7 +107,8 @@ h1,h2,h3,b{font-weight:600}
 .fitem .frow{margin-bottom:0}
 .fitem .in{min-width:72px}
 .fitem .frow+.frow{margin-top:6px}
-.fauto{font-size:9.5px;color:#5fe0bd;border:1px solid var(--green);border-radius:6px;padding:1px 5px;text-transform:uppercase;letter-spacing:.4px}
+.fitem .dlab{font-size:9px;gap:3px}
+.fauto{font-size:8px;padding:0 3px;color:#5fe0bd;border:1px solid var(--green);border-radius:6px;padding:1px 5px;text-transform:uppercase;letter-spacing:.4px}
 .railbtn .r-ar{font-size:10.5px}
 .railbtn.long .r-ar{font-size:9.5px;line-height:1.3}
 /* labs grid */
@@ -732,10 +733,10 @@ function sectionBody(p,sec,bed){
      '<span class="fkind '+(it.kind==='in'?'fkin':'fkout')+'">'+(it.kind==='in'?'in':'out')+'</span>'+
      '<button class="mini" data-act="delfitem" data-fid="'+d.id+'" data-iid="'+it.id+'">✕</button></div>'+
      '<div class="frow">'+
-     '<label class="dlab">معدل \\ Rate<input class="lin" style="width:56px;font-size:13px" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'" placeholder="mL/h"></label>'+
-     '<label class="dlab">ساعات \\ Hours<input class="lin" style="width:48px;font-size:13px" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"></label>'+
+     '<label class="dlab">معدل \\ Rate<input class="lin" style="width:40px;font-size:12px" inputmode="decimal" data-f="fluid.rate" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.rate||'')+'" placeholder="mL/h"></label>'+
+     '<label class="dlab">ساعات \\ Hours<input class="lin" style="width:36px;font-size:12px" inputmode="numeric" data-f="fluid.hours" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(it.hours||'24')+'"></label>'+
      (auto?'<span class="fauto">auto</span>':'')+
-     '<input class="lin big" style="width:78px;margin-left:auto'+(auto?';opacity:.75':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'" placeholder="0"'+(auto?' readonly':'')+'>'+
+     '<input class="lin big" style="width:62px;margin-left:auto;font-size:15px'+(auto?';border-color:var(--green)':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'" placeholder="0"'+(auto?' readonly':'')+'>'+
      '</div></div>';
    }).join('');
    h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="in">+ In</button>';
