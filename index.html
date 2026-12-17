@@ -311,6 +311,11 @@ details.old>summary::-webkit-details-marker{display:none}
 .citem .t b{display:block;font-size:calc(13.5px * var(--sc));font-weight:600}
 .citem .t span{display:block;font-size:calc(11px * var(--sc));color:var(--dim);margin-top:calc(1px * var(--sc));line-height:1.4}
 .citem .t .src2{font-size:calc(10px * var(--sc));color:#5f7488}
+.citem .t .gflag{display:inline-block;font-style:normal;font-size:calc(9.5px * var(--sc));font-weight:600;padding:0 calc(5px * var(--sc));border-radius:calc(5px * var(--sc));border:calc(1px * var(--sc)) solid;margin:0 calc(4px * var(--sc)) 0 0;vertical-align:middle}
+.citem .t .gflag.eg{color:#12a07f;border-color:#1d6f5c}
+.citem .t .gflag.nc{color:#f6b17a;border-color:#7d5a2a}
+.chips.hscroll{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding-bottom:calc(3px * var(--sc));-webkit-overflow-scrolling:touch}
+.chips.hscroll::-webkit-scrollbar{height:0}
 .citem .ar{color:var(--green);font-size:calc(12px * var(--sc))}
 .sheet{background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(14px * var(--sc));padding:calc(11px * var(--sc)) calc(12px * var(--sc));margin-bottom:calc(10px * var(--sc))}
 .krow{display:flex;align-items:center;justify-content:space-between;padding:calc(9px * var(--sc)) 0;border-bottom:calc(1px * var(--sc)) solid #1d3850;font-size:calc(13.5px * var(--sc));gap:calc(9px * var(--sc));line-height:1.5}
@@ -1607,16 +1612,16 @@ function gCatLabel(k){ return GCAT[k]?GCAT[k]+' \\ '+k:k; }
 function guidelinesView(){
  const list=protos(), refs=gRefs();
  const cats=[]; list.forEach(function(x){ if(x.category&&cats.indexOf(x.category)<0) cats.push(x.category); });
- let h=hdr('البروتوكولات \\ Protocols & guidelines',list.length+' بروتوكول · '+refs.length+' مرجع','');
+ let h=hdr('البروتوكولات \\ Protocols',list.length+' بروتوكول · '+refs.length+' مرجع','');
  h+='<div class="search"><input id="gq" placeholder="ابحث باسم البروتوكول أو التصنيف أو الدواء \\ Search" oninput="gFilter(this.value)"></div>';
- h+='<div class="chips" id="gcats" style="margin-bottom:9px"><button class="chip on" data-gcat="all" onclick="gSetCat(\'all\')">الكل \\ All</button>'+
+ h+='<div class="chips hscroll" id="gcats" style="margin-bottom:9px"><button class="chip on" data-gcat="all" onclick="gSetCat(\'all\')">الكل \\ All</button>'+
    cats.map(function(c){ return '<button class="chip" data-gcat="'+esc(c)+'" onclick="gSetCat(\''+esc(c)+'\')">'+esc(gCatLabel(c))+'</button>'; }).join('')+'</div>';
  h+='<div id="glist">'+list.map(function(x){
   const eg=gIsEg(x);
   const nc=gNeeds(x.id).length;
   return '<a class="citem gitem" href="#/guide?id='+esc(x.id)+'" data-cat="'+esc(x.category||'')+'" data-search="'+esc((x.title_en+' '+x.title_ar+' '+x.category+' '+(x.drugs||[]).map(function(d){return d.name;}).join(' ')+' '+(x.purpose_ar||'')).toLowerCase())+'">'+
    '<div class="t"><b>'+esc(x.title_en)+'</b><span dir="rtl">'+esc(x.title_ar)+'</span>'+
-   '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?' · <b style="color:#12a07f">مصري</b>':'')+(nc?' · <b style="color:#f6b17a">محتاج تأكيد</b>':'')+'</span></div><div class="ar">→</div></a>';
+   '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?'<i class="gflag eg">مصري</i>':'')+(nc?'<i class="gflag nc">محتاج تأكيد</i>':'')+'</span></div><div class="ar">→</div></a>';
  }).join('')+'</div>';
  h+='<div class="sec" style="margin-top:14px"><h2>المراجع \\ Reference guidelines</h2><span>'+refs.length+'</span></div>';
  const egRefs=refs.filter(function(g){return g.tier==='egyptian';}), intl=refs.filter(function(g){return g.tier!=='egyptian';});
