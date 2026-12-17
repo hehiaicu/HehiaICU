@@ -269,6 +269,14 @@ details.old>summary::-webkit-details-marker{display:none}
 .nav a.on{color:var(--green)}
 .nav svg{width:calc(21px * var(--sc));height:calc(21px * var(--sc));stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* modal + toast */
+.dlist{max-height:calc(46vh);overflow:auto;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(11px * var(--sc));padding:calc(4px * var(--sc))}
+.dclass{font-size:calc(11px * var(--sc));font-weight:700;color:#7fb2d8;padding:calc(6px * var(--sc)) calc(4px * var(--sc)) calc(3px * var(--sc));text-transform:uppercase;letter-spacing:.04em}
+.dres{display:flex;align-items:baseline;justify-content:space-between;gap:calc(8px * var(--sc));width:100%;background:transparent;border:0;border-bottom:calc(1px * var(--sc)) solid #1e3a52;color:var(--text);font:inherit;font-size:calc(14px * var(--sc));padding:calc(7px * var(--sc)) calc(4px * var(--sc));text-align:left;cursor:pointer}
+.dres.on{background:rgba(18,160,127,.16);color:#7cf0cb}
+.dres-en{font-weight:600}
+.dres-ar{color:var(--muted);font-size:calc(12.5px * var(--sc))}
+.dres.on .dres-ar{color:#5fe0bd}
+.drugbtn{text-align:left;max-width:100%}
 .modal{position:fixed;inset:0;background:rgba(4,12,20,.75);display:flex;align-items:flex-end;z-index:20}
 .modal .box{background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(20px * var(--sc)) calc(20px * var(--sc)) 0 0;padding:calc(16px * var(--sc)) calc(14px * var(--sc)) calc(24px * var(--sc));max-width:calc(440px * var(--sc));margin:0 auto;width:100%;max-height:88vh;overflow:auto}
 .modal h3{margin:calc(2px * var(--sc)) 0 calc(10px * var(--sc));font-size:calc(16px * var(--sc))}
@@ -687,6 +695,10 @@ return {
 };
 }
 
+function splitMeds(txt){
+ return String(txt||'').split(/[·,;\n]+/).map(function(x){ return x.trim(); }).filter(function(x){ return x.length>0; })
+  .map(function(x){ return {id:uid('cd'), name:x}; });
+}
 function normP(p){
  if(!p) return p;
  p.vitals=p.vitals||{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:'',day:''};
@@ -705,6 +717,8 @@ function normP(p){
  p.events=p.events||[]; p.rad=p.rad||[]; p.plans=p.plans||[]; p.labs=p.labs||[]; p.fluids=p.fluids||[];
  p.labcustom=(p.labcustom||[]).map(function(c){ return {key:c.key||('c'+uid('x')),label:c.label||''}; });
  p.meds=(p.meds||[]).map(function(m){ return {id:m.id||uid('m'),name:m.name||'',dose:m.dose||'',start:m.start||'',end:m.end||'',status:(m.status==='stopped'||(m.end&&m.end!==''))?'stopped':'active'}; });
+ p.history=p.history||{chronic:[],meds:''};
+ if(!p.history.drugs) p.history.drugs=splitMeds(p.history.meds);
  p.slots=p.slots||{x1:'',x2:''};
  if(!p.tasks) p.tasks=(p.pending||[]).map(function(q){ return {id:q.id||uid('q'),text:q.text,owner:'',status:q.done?'done':'open',created:todayISO()}; });
  delete p.pending;
@@ -872,6 +886,11 @@ function render(){
  if(path==='/calc'){ const id=params.get('id'); if(id){ const c=calcById(id); if(c){ const box=$('#calcres'); if(box){ try{ calcRun(c); }catch(e){} } } } }
  window.scrollTo(0,0);
 }
+const DRUGDB=[{"n":"Noradrenaline","a":"نورأدرينالين","c":"Vasopressors & inotropes"},{"n":"Adrenaline","a":"أدرينالين","c":"Vasopressors & inotropes"},{"n":"Dopamine","a":"دوبامين","c":"Vasopressors & inotropes"},{"n":"Dobutamine","a":"دوبوتامين","c":"Vasopressors & inotropes"},{"n":"Vasopressin","a":"فازوبريسين","c":"Vasopressors & inotropes"},{"n":"Phenylephrine","a":"فينيل إفرين","c":"Vasopressors & inotropes"},{"n":"Milrinone","a":"ميلرينون","c":"Vasopressors & inotropes"},{"n":"Isoprenaline","a":"أيزوبرينالين","c":"Vasopressors & inotropes"},{"n":"Propofol","a":"بروبوفول","c":"Sedation & analgesia"},{"n":"Midazolam","a":"ميدازولام","c":"Sedation & analgesia"},{"n":"Dexmedetomidine","a":"ديكسميديتوميدين","c":"Sedation & analgesia"},{"n":"Fentanyl","a":"فنتانيل","c":"Sedation & analgesia"},{"n":"Remifentanil","a":"ريميفنتانيل","c":"Sedation & analgesia"},{"n":"Morphine","a":"مورفين","c":"Sedation & analgesia"},{"n":"Ketamine","a":"كيتامين","c":"Sedation & analgesia"},{"n":"Paracetamol","a":"باراسيتامول","c":"Sedation & analgesia"},{"n":"Tramadol","a":"ترامادول","c":"Sedation & analgesia"},{"n":"Pethidine","a":"بيثيدين","c":"Sedation & analgesia"},{"n":"Naloxone","a":"نالوكسون","c":"Sedation & analgesia"},{"n":"Flumazenil","a":"فلومازينيل","c":"Sedation & analgesia"},{"n":"Cisatracurium","a":"سيساتراكوريوم","c":"Muscle relaxants"},{"n":"Atracurium","a":"أتراكوريوم","c":"Muscle relaxants"},{"n":"Rocuronium","a":"روكورونيوم","c":"Muscle relaxants"},{"n":"Vecuronium","a":"فيكورونيوم","c":"Muscle relaxants"},{"n":"Suxamethonium","a":"سكساميثونيوم","c":"Muscle relaxants"},{"n":"Neostigmine","a":"نيوستجمين","c":"Muscle relaxants"},{"n":"Meropenem","a":"ميروبينيم","c":"Antibiotics"},{"n":"Imipenem-cilastatin","a":"إيميبينيم-سيلاستاتين","c":"Antibiotics"},{"n":"Ertapenem","a":"إيرتابينيم","c":"Antibiotics"},{"n":"Piperacillin-tazobactam","a":"بيبراسيلين-تازوباكتام","c":"Antibiotics"},{"n":"Amoxicillin-clavulanate","a":"أموكسيسيلين-كلافولانيك","c":"Antibiotics"},{"n":"Ampicillin-sulbactam","a":"أمبيسيلين-سولباكتام","c":"Antibiotics"},{"n":"Ceftriaxone","a":"سيفترياكسون","c":"Antibiotics"},{"n":"Cefotaxime","a":"سيفوتاكسيم","c":"Antibiotics"},{"n":"Cefepime","a":"سيفيبيم","c":"Antibiotics"},{"n":"Ceftazidime-avibactam","a":"سيفتازيديم-أفيباكتام","c":"Antibiotics"},{"n":"Cefazolin","a":"سيفازولين","c":"Antibiotics"},{"n":"Vancomycin","a":"فانكومايسين","c":"Antibiotics"},{"n":"Teicoplanin","a":"تيكوبلانين","c":"Antibiotics"},{"n":"Linezolid","a":"لينيزوليد","c":"Antibiotics"},{"n":"Daptomycin","a":"دابتوميسين","c":"Antibiotics"},{"n":"Colistin","a":"كوليستين","c":"Antibiotics"},{"n":"Polymyxin B","a":"بوليميكسين ب","c":"Antibiotics"},{"n":"Tigecycline","a":"تيجيسيكلين","c":"Antibiotics"},{"n":"Azithromycin","a":"أزيثرومايسين","c":"Antibiotics"},{"n":"Clarithromycin","a":"كلاريثرومايسين","c":"Antibiotics"},{"n":"Levofloxacin","a":"ليفوفلوكساسين","c":"Antibiotics"},{"n":"Ciprofloxacin","a":"سيبروفلوكساسين","c":"Antibiotics"},{"n":"Moxifloxacin","a":"موكسيفلوكساسين","c":"Antibiotics"},{"n":"Gentamicin","a":"جنتاميسين","c":"Antibiotics"},{"n":"Amikacin","a":"أميكاسين","c":"Antibiotics"},{"n":"Metronidazole","a":"ميترونيدازول","c":"Antibiotics"},{"n":"Clindamycin","a":"كليندامايسين","c":"Antibiotics"},{"n":"Doxycycline","a":"دوكسيسيكلين","c":"Antibiotics"},{"n":"Aztreonam","a":"أزتريونام","c":"Antibiotics"},{"n":"Cotrimoxazole","a":"كوتريموكسازول","c":"Antibiotics"},{"n":"Nitrofurantoin","a":"نيتروفورانتوين","c":"Antibiotics"},{"n":"Fosfomycin","a":"فوسفوميسين","c":"Antibiotics"},{"n":"Rifampicin","a":"ريفامبيسين","c":"Antibiotics"},{"n":"Fluconazole","a":"فلوكونازول","c":"Antifungals & antivirals"},{"n":"Voriconazole","a":"فوريكونازول","c":"Antifungals & antivirals"},{"n":"Caspofungin","a":"كاسبوفنجين","c":"Antifungals & antivirals"},{"n":"Amphotericin B","a":"أمفوتريسين ب","c":"Antifungals & antivirals"},{"n":"Acyclovir","a":"أسيكلوفير","c":"Antifungals & antivirals"},{"n":"Oseltamivir","a":"أوسيلتاميفير","c":"Antifungals & antivirals"},{"n":"Unfractionated heparin","a":"هيبارين","c":"Anticoagulants & antiplatelets"},{"n":"Enoxaparin","a":"إينوكسابارين","c":"Anticoagulants & antiplatelets"},{"n":"Fondaparinux","a":"فوندا بارينوكس","c":"Anticoagulants & antiplatelets"},{"n":"Warfarin","a":"وارفارين","c":"Anticoagulants & antiplatelets"},{"n":"Apixaban","a":"أبيكسابان","c":"Anticoagulants & antiplatelets"},{"n":"Rivaroxaban","a":"ريفاروكسابان","c":"Anticoagulants & antiplatelets"},{"n":"Aspirin","a":"أسبرين","c":"Anticoagulants & antiplatelets"},{"n":"Clopidogrel","a":"كلوبيدوجريل","c":"Anticoagulants & antiplatelets"},{"n":"Ticagrelor","a":"تيكاجريلور","c":"Anticoagulants & antiplatelets"},{"n":"Alteplase","a":"ألتيبلاز","c":"Anticoagulants & antiplatelets"},{"n":"Tranexamic acid","a":"ترانيكساميك أسيد","c":"Anticoagulants & antiplatelets"},{"n":"Amiodarone","a":"أميودارون","c":"Heart rate & rhythm"},{"n":"Digoxin","a":"ديكوكسين","c":"Heart rate & rhythm"},{"n":"Adenosine","a":"أدينوزين","c":"Heart rate & rhythm"},{"n":"Atropine","a":"أتروبين","c":"Heart rate & rhythm"},{"n":"Ivabradine","a":"إيفابرادين","c":"Heart rate & rhythm"},{"n":"Isoprenaline (rate)","a":"أيزوبرينالين","c":"Heart rate & rhythm"},{"n":"Amlodipine","a":"أملوديبين","c":"Blood pressure"},{"n":"Bisoprolol","a":"بيسوبرولول","c":"Blood pressure"},{"n":"Metoprolol","a":"ميتوبرولول","c":"Blood pressure"},{"n":"Carvedilol","a":"كارفيديلول","c":"Blood pressure"},{"n":"Atenolol","a":"أتينولول","c":"Blood pressure"},{"n":"Labetalol","a":"لابيتالول","c":"Blood pressure"},{"n":"Hydralazine","a":"هيدرالازين","c":"Blood pressure"},{"n":"Nitroglycerin","a":"نيتروجليسرين","c":"Blood pressure"},{"n":"Isosorbide dinitrate","a":"إيزوسوربيد دينايترات","c":"Blood pressure"},{"n":"Nicardipine","a":"نيكارديبين","c":"Blood pressure"},{"n":"Enalapril","a":"إينالابريل","c":"Blood pressure"},{"n":"Captopril","a":"كابتوبريل","c":"Blood pressure"},{"n":"Losartan","a":"لوسارتان","c":"Blood pressure"},{"n":"Valsartan","a":"فالسارتان","c":"Blood pressure"},{"n":"Sacubitril-valsartan","a":"ساكوبيتريل-فالسارتان","c":"Blood pressure"},{"n":"Methyldopa","a":"ميثيلدوبا","c":"Blood pressure"},{"n":"Furosemide","a":"فوروسيميد","c":"Diuretics"},{"n":"Spironolactone","a":"سبيرونولاكتون","c":"Diuretics"},{"n":"Hydrochlorothiazide","a":"هيدروكلوروثيازيد","c":"Diuretics"},{"n":"Acetazolamide","a":"أسيتازولاميد","c":"Diuretics"},{"n":"Insulin regular","a":"إنسولين عادي","c":"Diabetes"},{"n":"Insulin aspart","a":"إنسولين أسبارت","c":"Diabetes"},{"n":"Insulin glargine","a":"إنسولين جلارجين","c":"Diabetes"},{"n":"Insulin degludec","a":"إنسولين ديجلوديك","c":"Diabetes"},{"n":"Metformin","a":"ميتفورمين","c":"Diabetes"},{"n":"Gliclazide","a":"جليكلازيد","c":"Diabetes"},{"n":"Glimepiride","a":"جليميبيريد","c":"Diabetes"},{"n":"Sitagliptin","a":"سيتاجليبتين","c":"Diabetes"},{"n":"Empagliflozin","a":"إمباجليفلوزين","c":"Diabetes"},{"n":"Dapagliflozin","a":"داباجليفلوزين","c":"Diabetes"},{"n":"Pioglitazone","a":"بيوجليتازون","c":"Diabetes"},{"n":"Liraglutide","a":"ليراجلوتيد","c":"Diabetes"},{"n":"Dextrose 10%","a":"دكستروز ١٠٪","c":"Diabetes"},{"n":"Dextrose 25%","a":"دكستروز ٢٥٪","c":"Diabetes"},{"n":"Dextrose 50%","a":"دكستروز ٥٠٪","c":"Diabetes"},{"n":"Hydrocortisone","a":"هيدروكورتيزون","c":"Steroids"},{"n":"Dexamethasone","a":"ديكساميثازون","c":"Steroids"},{"n":"Methylprednisolone","a":"ميثيل بريدنيزولون","c":"Steroids"},{"n":"Prednisolone","a":"بريدنيزولون","c":"Steroids"},{"n":"Fludrocortisone","a":"فلودروكورتيزون","c":"Steroids"},{"n":"Pantoprazole","a":"بانتوبرازول","c":"GI & antiemetics"},{"n":"Omeprazole","a":"أوميبرازول","c":"GI & antiemetics"},{"n":"Ranitidine","a":"رانيتيدين","c":"GI & antiemetics"},{"n":"Ondansetron","a":"أوندانسيترون","c":"GI & antiemetics"},{"n":"Metoclopramide","a":"ميتوكلوبراميد","c":"GI & antiemetics"},{"n":"Domperidone","a":"دومبيريدون","c":"GI & antiemetics"},{"n":"Lactulose","a":"لاكتيولوز","c":"GI & antiemetics"},{"n":"Bisacodyl","a":"بيساكوديل","c":"GI & antiemetics"},{"n":"Sucralfate","a":"سكرالفات","c":"GI & antiemetics"},{"n":"Octreotide","a":"أوكتريوتيد","c":"GI & antiemetics"},{"n":"Ursodeoxycholic acid","a":"حمض أورسوديوكسيكوليك","c":"GI & antiemetics"},{"n":"Levetiracetam","a":"ليفيتيراسيتام","c":"Neuro"},{"n":"Phenytoin","a":"فينيتوين","c":"Neuro"},{"n":"Sodium valproate","a":"فالبروات صوديوم","c":"Neuro"},{"n":"Carbamazepine","a":"كاربامازيبين","c":"Neuro"},{"n":"Lacosamide","a":"لاكوساميد","c":"Neuro"},{"n":"Mannitol","a":"مانيتول","c":"Neuro"},{"n":"Hypertonic saline 3%","a":"سالين مركز ٣٪","c":"Neuro"},{"n":"Thiamine","a":"ثيامين","c":"Neuro"},{"n":"Baclofen","a":"باكلوفين","c":"Neuro"},{"n":"Sumatriptan","a":"سوماتريبتان","c":"Neuro"},{"n":"Salbutamol","a":"سالبوتامول","c":"Respiratory"},{"n":"Ipratropium","a":"إبراتروبيوم","c":"Respiratory"},{"n":"Budesonide","a":"بوديسونيد","c":"Respiratory"},{"n":"Aminophylline","a":"أمينوفيلين","c":"Respiratory"},{"n":"Montelukast","a":"مونتيلوكاست","c":"Respiratory"},{"n":"Acetylcysteine","a":"أسيتيل سيستين","c":"Respiratory"},{"n":"Sodium chloride 0.9%","a":"سالين ٠.٩٪","c":"Electrolytes & fluids"},{"n":"Ringer's lactate","a":"رينجر لاكتات","c":"Electrolytes & fluids"},{"n":"Potassium chloride","a":"كلوريد بوتاسيوم","c":"Electrolytes & fluids"},{"n":"Calcium gluconate","a":"جلوكونات كالسيوم","c":"Electrolytes & fluids"},{"n":"Magnesium sulphate","a":"كبريتات ماغنسيوم","c":"Electrolytes & fluids"},{"n":"Sodium bicarbonate 8.4%","a":"بيكربونات صوديوم ٨.٤٪","c":"Electrolytes & fluids"},{"n":"Potassium phosphate","a":"فوسفات بوتاسيوم","c":"Electrolytes & fluids"},{"n":"Human albumin 20%","a":"ألبيومين بشري ٢٠٪","c":"Electrolytes & fluids"},{"n":"Vitamin K","a":"فيتامين ك","c":"Electrolytes & fluids"},{"n":"Levothyroxine","a":"ليفوثيروكسين","c":"Other chronic"},{"n":"Allopurinol","a":"ألوبيورينول","c":"Other chronic"},{"n":"Febuxostat","a":"فيبوكسوستات","c":"Other chronic"},{"n":"Colchicine","a":"كولشيسين","c":"Other chronic"},{"n":"Chlorpheniramine","a":"كلورفينيرامين","c":"Other chronic"},{"n":"Cetirizine","a":"سيتريزين","c":"Other chronic"},{"n":"Diphenhydramine","a":"ديفينهيدرامين","c":"Other chronic"},{"n":"Ferrous sulphate","a":"سلفات حديدوز","c":"Other chronic"},{"n":"Folic acid","a":"حمض فوليك","c":"Other chronic"},{"n":"Vitamin D3","a":"فيتامين د٣","c":"Other chronic"},{"n":"Calcium carbonate","a":"كربونات كالسيوم","c":"Other chronic"},{"n":"Filgrastim","a":"فيلجراستيم","c":"Other chronic"},{"n":"Erythropoietin","a":"إريثروبويتين","c":"Other chronic"},{"n":"Iron sucrose","a":"حديد سكروز","c":"Other chronic"},{"n":"Immunoglobulin IV","a":"إمنيوجلوبيولين وريدي","c":"Other chronic"}];
+function drugNorm(s){ return String(s||'').toLowerCase().replace(/[أإآا]/g,'ا').replace(/[ىي]/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').trim(); }
+function drugClasses(){ const out=[]; DRUGDB.forEach(function(d){ if(out.indexOf(d.c)<0) out.push(d.c); }); return out; }
+function drugFind(q){ const k=drugNorm(q); if(!k) return DRUGDB.slice(); return DRUGDB.filter(function(d){ return drugNorm(d.n).indexOf(k)>=0 || drugNorm(d.a).indexOf(k)>=0; }); }
+function drugByName(nm){ const k=drugNorm(nm); return DRUGDB.filter(function(d){ return drugNorm(d.n)===k; })[0]||null; }
 /* ================= views ================= */
 const GEAR='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
 function hdr(title,sub,action){
@@ -1108,7 +1127,9 @@ function sectionBody(p,sec,bed){
     '<div class="row2" style="margin-top:6px"><input class="in sm2" style="width:82px;flex:none" data-f="chronic.since" data-cid="'+c.id+'" value="'+esc(c.since)+'" placeholder="Since"><input class="in sm2" style="flex:1" data-f="chronic.tx" data-cid="'+c.id+'" value="'+esc(c.tx)+'" placeholder="Treatment"></div></div>';
   });
   h+='<button class="addbtn" data-act="addchronic">+ Add condition</button>';
-  h+='<span class="lbl">Current treatment</span><textarea class="ta" data-f="meds" placeholder="Regular medication…">'+esc(p.history.meds)+'</textarea></div>';
+  h+='<span class="lbl">الأدوية المزمنة \\ Chronic meds</span><div class="chips">'+((p.history.drugs||[]).map(function(d){
+   return '<button class="chip" data-act="delcdrug" data-did="'+d.id+'">'+esc(d.name)+' ✕</button>'; }).join('')||'<span class="psub">مفيش أدوية مزمنة مسجلة \\ none recorded</span>')+'</div>';
+  h+='<button class="addbtn" data-act="addcdrug">+ دواء من القائمة \\ Drug from list</button></div>';
   return h;
  }
  if(sec==='presentation'){
@@ -1169,7 +1190,7 @@ function sectionBody(p,sec,bed){
   let h='<div class="scard"><div class="scard-h"><b>العلاج \\ Medications</b><span>'+actM.length+' active</span></div>';
   h+=actM.map(function(m){
    return '<div class="mrow"><div class="mrow1">'+
-    '<input class="in sm2" style="flex:1" data-f="med.name" data-mid="'+m.id+'" value="'+esc(m.name)+'" placeholder="Drug">'+
+    '<button class="chip drugbtn" data-act="pickmed" data-mid="'+m.id+'">'+esc(m.name||'دواء \\ Drug')+' ▾</button>'+
     '<button class="stopbtn" data-act="stopmed" data-mid="'+m.id+'">إيقاف \\ Stop</button></div>'+
     '<div class="mrow2">'+
     '<input class="in sm2" style="flex:1" data-f="med.dose" data-mid="'+m.id+'" value="'+esc(m.dose)+'" placeholder="Dose e.g. 1 g q8h">'+
@@ -1182,7 +1203,7 @@ function sectionBody(p,sec,bed){
   if(stopM.length){
    h+='<div class="stopsec"><div class="stophead">موقوف \\ Stopped · '+stopM.length+'</div>';
    h+=stopM.map(function(m){
-    return '<div class="srow"><div class="srow-n"><input class="in sm2" style="width:100%" data-f="med.name" data-mid="'+m.id+'" value="'+esc(m.name)+'" placeholder="Drug"></div>'+
+    return '<div class="srow"><div class="srow-n"><button class="chip drugbtn" style="width:100%" data-act="pickmed" data-mid="'+m.id+'">'+esc(m.name||'دواء \\ Drug')+' ▾</button></div>'+
      '<div class="srow-n"><input class="in sm2" style="width:100%" data-f="med.dose" data-mid="'+m.id+'" value="'+esc(m.dose)+'" placeholder="Dose"></div>'+
      '<div class="srow-dates"><label class="dlab">من \\ From<input type="date" class="rd" data-f="med.start" data-mid="'+m.id+'" value="'+esc(m.start)+'"></label>'+
      '<label class="dlab">إلى \\ To<input type="date" class="rd" data-f="med.end" data-mid="'+m.id+'" value="'+esc(m.end)+'"></label></div>'+
@@ -2076,6 +2097,22 @@ document.addEventListener('click', function(e){
   DB.beds.forEach(function(b){ if(b.pid===old) b.pid=nv; });
   persist(); render(); toast('Code: '+nv); return; }
  if(act==='editcode'&&p){ openCode(p); return; }
+ if(act==='addcdrug'&&p){ openDrugPick('chronic'); return; }
+ if(act==='pickmed'&&p){ openDrugPick('med',ds.mid); return; }
+ if(act==='delcdrug'&&p){ p.history.drugs=(p.history.drugs||[]).filter(function(d){return d.id!==ds.did;}); persist(); render(); return; }
+ if(act==='pickdrug'&&p){
+  if(UI.pickMode==='chronic'){
+   p.history.drugs=p.history.drugs||[];
+   const hit=p.history.drugs.filter(function(d){return d.name===ds.n;})[0];
+   if(hit){ p.history.drugs=p.history.drugs.filter(function(d){return d.name!==ds.n;}); }
+   else { p.history.drugs.push({id:uid('cd'),name:ds.n,ar:ds.a}); }
+   persist(); drugListRefresh(); return;
+  }
+  const m=(p.meds||[]).filter(function(x){return x.id===UI.pickMid;})[0];
+  if(!m) return;
+  m.name=ds.n; persist(); closeModal(); render(); return;
+ }
+ if(act==='closedrug'){ closeModal(); render(); return; }
  if(act==='editpfloor'&&p){ openPickFloor(p); return; }
  if(act==='editpgrp'&&p){ openPickGroup(p); return; }
  if(act==='setpfloor'&&p){ p.floor=ds.v||''; persist(); closeModal(); render(); return; }
@@ -2353,6 +2390,37 @@ function refreshFlag(p,si,k){
  box.innerHTML=flagHtml(k,val,labPrev(p,si,k));
 }
 /* ================= modals ================= */
+function openDrugPick(mode, mid){
+ UI.pickMode=mode; UI.pickMid=mid||''; UI.pickQ='';
+ openModal('<h3>الأدوية \\ Drugs</h3><input class="in" id="dsearch" placeholder="ابحث بالاسم \\ Search drug" autocomplete="off" style="margin-bottom:calc(9px * var(--sc))">'+
+  '<div id="dlist" class="dlist"></div>'+
+  (mode==='chronic'?'<button class="btn green" data-act="closedrug" style="margin-top:calc(9px * var(--sc))">تم \\ Done</button>':'')+
+  '<button class="btn ghost" data-act="closemodal" style="margin-top:calc(7px * var(--sc))">إلغاء \\ Cancel</button>');
+ drugListRefresh();
+ const inp=$('#dsearch');
+ if(inp){ inp.addEventListener('input', function(){ UI.pickQ=inp.value; drugListRefresh(true); }); inp.focus(); }
+}
+function drugRowHtml(d){
+ const p=curP();
+ let on=false;
+ if(UI.pickMode==='chronic'){ on=!!((p&&p.history&&p.history.drugs||[]).filter(function(x){return x.name===d.n;})[0]); }
+ else { const m=((p&&p.meds)||[]).filter(function(x){return x.id===UI.pickMid;})[0]; on=!!(m&&m.name===d.n); }
+ return '<button class="dres'+(on?' on':'')+'" data-act="pickdrug" data-n="'+esc(d.n)+'" data-a="'+esc(d.a)+'"><span class="dres-en">'+esc(d.n)+(on?' ✓':'')+'</span><span class="dres-ar" dir="rtl">'+esc(d.a)+'</span></button>';
+}
+function drugListRefresh(keepScroll){
+ const box=$('#dlist'); if(!box) return;
+ const res=drugFind(UI.pickQ||'');
+ let h='';
+ if(UI.pickQ){ h=res.map(drugRowHtml).join('')||'<div class="empty">مفيش نتيجة \\ No match</div>'; }
+ else {
+  drugClasses().forEach(function(c){
+   const items=res.filter(function(d){return d.c===c;});
+   if(!items.length) return;
+   h+='<div class="dclass">'+esc(c)+'</div>'+items.map(drugRowHtml).join('');
+  });
+ }
+ box.innerHTML=h;
+}
 function openPickFloor(p){
  const cur=String(p.floor||'').trim();
  openModal('<h3>الدور \\ Floor</h3><div class="chips">'+
