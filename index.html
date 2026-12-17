@@ -965,7 +965,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='bd9075f';
+const APP_BUILD='50fa581';
 let __fromStorage=false;
 function persist(){
  try{
@@ -2339,11 +2339,14 @@ function reportView(bedId){
  const sMic=rptSec('Micro and antibiotics',mi);
  const sImg=rptSec('Imaging',M.img.length?M.img.map(function(r){
    return '<div class="rpt-item"><div class="rpt-k">'+esc(r.k)+'</div><p>'+esc(r.text)+'</p></div>';}).join(''):'<div class="rpt-empty">—</div>');
- let fn='<div class="rpt-grid rpt-grid4">'+
+ let fn='';
+ if(M.fluid.in||M.fluid.out||M.fluid.cum){
+  fn+='<div class="rpt-grid rpt-grid4">'+
   '<div class="rpt-tile"><div class="rpt-k">In</div><div class="rpt-v">'+esc(String(M.fluid.in))+'</div></div>'+
   '<div class="rpt-tile"><div class="rpt-k">Out</div><div class="rpt-v">'+esc(String(M.fluid.out))+'</div></div>'+
   '<div class="rpt-tile"><div class="rpt-k">Net 24 h</div><div class="rpt-v">'+(M.fluid.net>0?'+':'')+esc(String(M.fluid.net))+'</div></div>'+
   '<div class="rpt-tile"><div class="rpt-k">Cum</div><div class="rpt-v">'+(M.fluid.cum>0?'+':'')+esc(String(M.fluid.cum))+'</div></div></div>';
+ }
  fn+='<div class="rpt-sub">Nutrition</div>';
  fn+=M.nutrition?('<div class="rpt-line">'+esc(M.nutrition.type||'—')+(M.nutrition.amount?' — '+esc(M.nutrition.amount):'')+'</div>'):'<div class="rpt-empty">—</div>';
  fn+='<div class="rpt-sub">Blood sugar</div><div class="rpt-p">'+(M.sugar?esc(M.sugar)+' mg/dL':'—')+'</div>';
