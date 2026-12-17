@@ -35,6 +35,8 @@ h1,h2,h3,b{font-weight:600}
 .pillbtn.gold{background:transparent;border:calc(1px * var(--sc)) solid var(--gold);color:var(--gold)}
 .iconbtn{flex:none;width:calc(36px * var(--sc));height:calc(36px * var(--sc));border-radius:calc(10px * var(--sc));border:calc(1px * var(--sc)) solid var(--line);background:var(--card);color:#b9c9d8;display:grid;place-items:center;cursor:pointer}
 .iconbtn svg{width:calc(17px * var(--sc));height:calc(17px * var(--sc));stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.archlink{display:inline-flex;align-items:center;gap:calc(6px * var(--sc));font-size:calc(11.5px * var(--sc));color:#9fd8ff;text-decoration:none;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(8px * var(--sc));padding:calc(4px * var(--sc)) calc(8px * var(--sc));margin:0 0 calc(8px * var(--sc))}
+.archlink svg{width:calc(13px * var(--sc));height:calc(13px * var(--sc));stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .backlink{display:inline-flex;align-items:center;gap:calc(5px * var(--sc));margin:0 0 calc(6px * var(--sc));color:var(--muted);text-decoration:none;font-size:calc(12.5px * var(--sc));background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
 /* bed card */
 .bed{display:block;width:100%;text-align:left;font-family:inherit;color:inherit;background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(20px * var(--sc));padding:calc(14px * var(--sc));margin-bottom:calc(11px * var(--sc));cursor:pointer}
@@ -1231,10 +1233,10 @@ function careView(){
  const grid=!!UI.bedGrid;
  let h=hdr('تسليم العناية','ICU Handover · '+occ.length+' of '+beds.length+' beds in use',
   '<button class="pillbtn" data-act="addbed2">+ Bed</button>'+
-  '<a class="iconbtn" href="#/archive" title="الأرشيف \\ Archive'+((DB.archive||[]).length?' ('+(DB.archive||[]).length+')':'')+'" style="text-decoration:none;position:relative">'+ARCHIVE+((DB.archive||[]).length?'<span style="position:absolute;top:-4px;right:-4px;background:#12a07f;color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:1px 4px">'+(DB.archive||[]).length+'</span>':'')+'</a>'+
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
   '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
  h+=DEMO;
+ h+='<a class="archlink" href="#/archive">'+ARCHIVE+'<span>الأرشيف \\ Archive'+((DB.archive||[]).length?' · '+(DB.archive||[]).length:'')+'</span></a>';
  const grps=[];
  beds.forEach(function(b){ const p=pOfBed(b); const g=String((p&&p.grp)||b.grp||'').trim(); if(g&&grps.indexOf(g)<0) grps.push(g); });
  const F=UI.bedFilter||{};
