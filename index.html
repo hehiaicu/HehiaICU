@@ -85,12 +85,12 @@ h1,h2,h3,b{font-weight:600}
 .lset-sub input{flex:1;min-width:0;background:#0f2437;border:1px solid var(--line);border-radius:8px;padding:6px;color:var(--text);font:inherit;font-size:12px;color-scheme:dark}
 /* side rail */
 .pwrap{display:flex;gap:10px;align-items:flex-start}
-.rail{order:2;flex:none;width:92px;display:flex;flex-direction:column;gap:5px;position:sticky;top:6px}
+.rail{order:1;flex:none;width:92px;display:flex;flex-direction:column;gap:5px;position:sticky;top:6px}
 .railbtn{font-size:10.5px;padding:8px 3px;line-height:1.25;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#b9c9d8;text-align:center;line-height:1.2;font-family:inherit;cursor:pointer}
 .railbtn.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .railbtn .r-ar{display:block;font-family:"Noto Sans Arabic","Segoe UI",sans-serif;font-size:11px}
 .railbtn .r-en{display:block;font-size:8.5px;opacity:.7;letter-spacing:.2px}
-.pbody{order:1;flex:1;min-width:0}
+.pbody{order:2;flex:1;min-width:0}
 /* section cards */
 .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:11px}
 .scard-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
@@ -249,7 +249,6 @@ details.old>summary::-webkit-details-marker{display:none}
 <div id="modal"></div>
 <script src="abx.js"></script>
 <script>
-
 /* ================= helpers ================= */
 const esc = s => String(s==null?'':s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const $ = s => document.querySelector(s);
@@ -485,7 +484,6 @@ function render(){
  if(path==='/calc'){ const id=params.get('id'); if(id){ const c=calcById(id); if(c){ const box=$('#calcres'); if(box){ try{ calcRun(c); }catch(e){} } } } }
  window.scrollTo(0,0);
 }
-
 /* ================= views ================= */
 const GEAR='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
 function hdr(title,sub,action){
@@ -824,7 +822,6 @@ function calcFilter(q){
   el.style.display=(!q||s.indexOf(q)>=0)?'':'none';
  });
 }
-
 const CALC_GROUPS=["ABG / acid–base","Respiratory","Cardiovascular","Renal & electrolytes","Neuro","General severity","Hepatic/GI","Nutrition & dosing"];
 const yesno=(k,l)=>[{k,l,type:"choice",opts:[["لأ",0],["أيوه",1]]}];
 const CALCS=[
@@ -1388,7 +1385,6 @@ if(r && typeof r.val==="number" && !isFinite(r.val)) return {val:"—",unit:"",l
 return r;
 };
 });
-
 /* ================= interactions ================= */
 function curBed(){ const r=currentRoute(); return r.indexOf('/bed/')===0?bedById(r.slice(5)):(r.indexOf('/report/')===0?bedById(r.slice(8)):null); }
 function curP(){ return pOfBed(curBed()); }
@@ -1843,7 +1839,6 @@ loadDB();
 if(!location.hash) location.hash='#/';
 render();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
-
 
 </script>
 </body>
