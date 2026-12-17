@@ -1273,7 +1273,7 @@ function sectionBody(p,sec,bed){
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
   h+='<div class="fsum"><div class="fc"><span>In</span><b>'+vIn+'</b></div><div class="fc"><span>Out</span><b>'+vOut+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(vNet<0?'neg':'pos')+'">'+(vNet>0?'+':'')+vNet+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(vCum<0?'neg':'pos')+'">'+(vCum>0?'+':'')+vCum+'</b></div></div>';
   h+='<div class="lnote" style="margin:0 0 7px">'+(hasFluids?'Totals from the fluids log for '+esc(fd0.date)+'.':'No fluids logged yet — showing the snapshot figures.')+'</div>';
-  if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'+renalAlert(p); }
+  if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'+renalAlert(p)+fluidTrend(p); }
   const gridW=Math.round((40+sets.length*54+42)*curScale());
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
   const dcount={}; sets.forEach(function(s){ dcount[s.date]=(dcount[s.date]||0)+1; });
@@ -1307,6 +1307,7 @@ function sectionBody(p,sec,bed){
   h+='<button class="addbtn" data-act="newlab">+ set</button>';
   h+='<p class="lnote">Trend compares the newest value with the previous column that has a value: ↑ up · ↓ down · = stable. Amber "check" = big change (urea/creatinine down &gt; 50%, Hb up &gt;= 2 g/dL, platelets down &gt;= 30%) — means check, not wrong.<br>Red = critical value (K &gt;= 6 or &lt;= 2.5 · Na &gt;= 155 or &lt;= 120 · Hb &lt;= 7 · Plt &lt;= 20 · pH &lt;= 7.2).</p></div>';
   h+=renalAlert(p);
+  h+=fluidTrend(p);
   return h;
  }
  if(sec==='fluids'){
@@ -1343,7 +1344,6 @@ function sectionBody(p,sec,bed){
   const cum=fluidCum(p);
   h+='<div class="scard"><div class="scard-h"><b>السوائل \\ Fluids</b><span>in / out / cumulative</span></div>';
   h+=urineAlert(p);
-  h+=fluidTrend(p);
   if(!days.length) h+='<div class="empty">No fluid chart yet</div>';
   h+='<button class="addbtn" data-act="addfday">+ Add day</button></div>';
   days.forEach(function(d){
