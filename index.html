@@ -675,6 +675,9 @@ html,body{font-size:calc(17px * var(--sc))}
 .cchip.worsening{background:#e05555}
 .cchip.steady{background:#7e93a8}
 .cchip.bad{background:#8e2b23}
+.cchip.unset{background:#1d3145;color:#8ba4bb;border:calc(1px * var(--sc)) solid #2a4257}
+.brow-c{margin-top:calc(4px * var(--sc))}
+.brow-c .cchip{cursor:pointer;margin-inline-start:0;border:0;font-family:inherit}
 </style>
 </head>
 <body>
@@ -961,7 +964,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='f316d61';
+const APP_BUILD='0dc9b68';
 let __fromStorage=false;
 function persist(){
  try{
@@ -1494,7 +1497,8 @@ function bedCard(bed){
  return '<div class="bed" data-act="open" data-bed="'+bed.id+'">'+
  '<div class="btop"><div class="bname">'+esc(p.name||'Unnamed')+'</div>'+(bg?'<span class="gchip" title="group">'+esc(bg)+'</span>':'')+'<button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div>'+
  '<div class="bmeta">'+esc(p.age||'—')+' y · ICU day '+icuDay(p)+' · adm '+fmtDate(p.adm)+'</div>'+
- (p.pres.dx?'<div class="bdx">'+esc(p.pres.dx)+((function(){var c=courseInfo(p);return c?' <span class="cchip '+c.key+'">'+esc(c.label)+'</span>':'';})())+'</div>':'')+
+ (p.pres.dx?'<div class="bdx">'+esc(p.pres.dx)+'</div>':'')+
+ '<div class="brow-c">'+(function(){ var c=courseInfo(p); return '<button class="cchip '+(c?c.key:'unset')+'" data-act="setcourse" data-bed="'+bed.id+'">'+(c?esc(c.label):'— set status —')+'</button>'; })()+'</div>'+
  '<div class="ksum">'+
   '<div class="krow"><span>GCS</span><b>'+esc(v.gcs||'—')+'</b></div>'+
   '<div class="krow"><span>Resp</span><b>'+esc(respLine(p))+'</b></div>'+
@@ -2983,6 +2987,21 @@ document.addEventListener('click', function(e){
  if(act==='openguidefile'){ const pid=UI.lastPid||localStorage.getItem('icu-last-pid'); const beds=(DB.beds||[]); const b=beds.filter(function(x){return x.pid===pid;})[0]||beds.filter(function(x){return x.id===localStorage.getItem('icu-last-bed');})[0]; if(b){ go('#/bed/'+b.id); } else { toast('افتح ملف عيان الأول \ Open a patient first'); } return; }
  if(act==='settings'){ openSettings(); return; }
  if(act==='gview'){ UI.gview=ds.v; render(); return; }
+ if(act==='setcourse'){
+  const b=bedById(ds.bed), pp=pOfBed(b);
+  if(!pp) return;
+  let m='<h3>حالة العيان \\ Status</h3>';
+  m+='<div class="chips" style="flex-wrap:wrap;gap:calc(7px * var(--sc))">';
+  Object.keys(COURSE).forEach(function(k){ m+='<button class="chip'+((pp.course||'')===k?' on':'')+'" data-act="pickcourse" data-bed="'+ds.bed+'" data-v="'+k+'">'+esc(COURSE[k])+'</button>'; });
+  m+='<button class="chip" data-act="pickcourse" data-bed="'+ds.bed+'" data-v="">— clear —</button>';
+  m+='</div><button class="btn ghost" data-act="closemodal" style="margin-top:calc(11px * var(--sc))">إلغاء \\ Cancel</button>';
+  openModal(m); return;
+ }
+ if(act==='pickcourse'){
+  const b=bedById(ds.bed), pp=pOfBed(b);
+  if(pp){ pp.course=ds.v||''; pp.updatedAt=fmtDate(todayISO())+' '+nowTime(); persist(); }
+  closeModal(); render(); return;
+ }
  if(act==='fillprev'){ const p=curP(); if(!p||!p.vitalsPrev) return; const pv=p.vitalsPrev; ['sbp','dbp','hr','spo2','temp','gcs','urine'].forEach(function(k){ if(!String(p.vitals[k]||'').trim()&&String(pv[k]||'').trim()) p.vitals[k]=pv[k]; }); p.vitals.ts=nowTime(); p.updatedAt=fmtDate(todayISO())+' '+nowTime(); persist(); render(); toast('Filled from the last round'); return; }
  if(act==='dismissrem'){ try{ localStorage.setItem(ds.key,'1'); }catch(e){} render(); return; }
  if(act==='enablenotif'){ try{ Notification.requestPermission().then(function(){ render(); }); }catch(e){} return; }
