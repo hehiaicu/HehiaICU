@@ -1157,10 +1157,9 @@ function sectionBody(p,sec,bed){
   '</div><div class="sgrid3" style="margin-top:7px">'+
   '<div class="fld'+(onNor?'':' off')+'"><span>Nor trend</span><select data-f="nor.trend"'+(onNor?'':' disabled')+'><option value="">—</option>'+['up','flat','down'].map(function(o){return '<option value="'+o+'"'+(p.nor.trend===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
   fld('FiO2 %','vent.fio2',p.vent.fio2,onVent)+fld('PEEP','vent.peep',p.vent.peep,onVent)+
-  '</div><div class="sgrid3" style="margin-top:7px">'+
+  '</div><div class="sgrid3" style="margin-top:7px;grid-template-columns:1fr 1fr">'+
   '<div class="fld"><span>Resp support</span><select data-f="vent.mode">'+['','MV','NIV','O2','None'].map(function(o){return '<option value="'+o+'"'+(String(p.vent.mode||'')===o?' selected':'')+'>'+(o||'—')+'</option>';}).join('')+'</select></div>'+
   fld('Dob mcg/kg/min','dob.dose',p.dob.dose)+
-  '<div class="fld"><span>&nbsp;</span><div class="in ro">—</div></div>'+
   '</div><div class="sgrid3" style="margin-top:7px">'+
   fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',p.bal.cum)+
   '</div>';
