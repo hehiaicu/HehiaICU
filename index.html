@@ -228,6 +228,7 @@ h1,h2,h3,b{font-weight:600}
 .lin{background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(9px * var(--sc));color:var(--text);font:inherit;text-align:center;outline:none}
 .lin.big{width:calc(96px * var(--sc));font-size:calc(16px * var(--sc));font-weight:700;padding:calc(5px * var(--sc)) calc(3px * var(--sc))}
 .lin.big.crit{border-color:var(--red);color:#ff9d9d;background:rgba(224,85,85,.12)}
+.lin.big.autov{border-color:rgba(18,160,127,.55);color:#5fe0bd}
 .lin.pv{width:calc(64px * var(--sc));font-size:calc(13px * var(--sc));padding:calc(5px * var(--sc)) calc(3px * var(--sc));color:var(--muted);border-color:#1d3850;background:transparent}
 .lpv{display:flex;align-items:center;gap:calc(5px * var(--sc));font-size:calc(11px * var(--sc));color:var(--dim)}
 .flag{display:inline-block;margin-top:calc(5px * var(--sc));font-size:calc(11.5px * var(--sc));color:#f6b17a;background:rgba(179,84,30,.18);border:calc(1px * var(--sc)) solid var(--orange);border-radius:calc(7px * var(--sc));padding:calc(2px * var(--sc)) calc(8px * var(--sc))}
@@ -1381,7 +1382,7 @@ function sectionBody(p,sec,bed){
        '</div>';
     return '<div class="fitem">'+row1+valBlock+
      '<div class="frow fval">'+
-     '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' crit':'')+'" style="'+(auto?';border-color:var(--green)':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'"></label>'+
+     '<label class="dlab">الكمية \\ Volume<input class="lin big'+(auto?' autov':'')+'" inputmode="numeric" data-f="fluid.vol" data-fid="'+d.id+'" data-iid="'+it.id+'" value="'+esc(itemVol(it))+'"></label>'+
      (auto?'<span class="fauto">auto</span>':'')+
      '</div></div>';
    }).join('');
