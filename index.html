@@ -204,6 +204,7 @@ details.old>summary::-webkit-details-marker{display:none}
 .citem .t{flex:1;min-width:0}
 .citem .t b{display:block;font-size:13.5px;font-weight:600}
 .citem .t span{display:block;font-size:11px;color:var(--dim);margin-top:1px;line-height:1.4}
+.citem .t .src2{font-size:10px;color:#5f7488}
 .citem .ar{color:var(--green);font-size:12px}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:10px}
 .krow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1d3850;font-size:13.5px;gap:9px;line-height:1.5}
@@ -790,14 +791,14 @@ function calcView(){
    if(!items.length) return;
    h+='<div class="sec"><h2>'+esc(g)+'</h2><span>'+items.length+'</span></div>';
    items.forEach(function(c){
-    h+='<a class="citem" href="#/calc?id='+c.id+'" data-search="'+esc((c.name+' '+c.id).toLowerCase())+'"><div class="t"><b>'+esc(c.name)+'</b><span>'+esc(c.src)+'</span></div><div class="ar">→</div></a>';
+    h+='<a class="citem" href="#/calc?id='+c.id+'" data-search="'+esc((c.name+' '+c.ar+' '+c.id).toLowerCase())+'"><div class="t"><b>'+esc(c.name)+'</b><span dir="rtl">'+esc(c.ar)+'</span><span class="src2">'+esc(c.src)+'</span></div><div class="ar">→</div></a>';
    });
   });
   return h;
  }
  const c=calcById(id);
  if(!c) return '<a class="backlink" href="#/calc">← Calculators</a>'+hdr('Not found','','');
- let h='<a class="backlink" href="#/calc">← Calculators</a>'+hdr(c.name,c.src,'');
+ let h='<a class="backlink" href="#/calc">← Calculators</a>'+hdr(c.name,c.ar+' · '+c.src,'');
  h+='<div class="sheet" style="margin-bottom:10px">'+c.f.map(function(f){
   if(f.type==='choice'){
    return '<div class="krow"><span>'+esc(f.l)+'</span><select data-k="'+f.k+'" onchange="calcRun(calcById(\''+c.id+'\'))"><option value="">—</option>'+f.opts.map(function(o){return '<option value="'+o[1]+'">'+esc(o[0])+'</option>';}).join('')+'</select></div>';
