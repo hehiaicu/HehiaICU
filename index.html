@@ -598,6 +598,13 @@ html,body{font-size:calc(17px * var(--sc))}
 .btasks{display:flex;flex-wrap:wrap;gap:calc(5px * var(--sc));align-items:center;margin-top:calc(4px * var(--sc))}
 .btk{font-size:calc(10.5px * var(--sc));font-weight:700;color:#f0b45a;border:calc(1px * var(--sc)) solid #5c4a2c;border-radius:calc(6px * var(--sc));padding:0 calc(5px * var(--sc))}
 .btkt{font-size:calc(10.5px * var(--sc));color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.bpts{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.bpt{display:flex;align-items:flex-start;gap:6px;font-size:13px;line-height:1.5;color:#dbe7f2}
+.bpm{flex:none;color:#f0b45a;font-weight:700}
+.bptx{flex:1;min-width:0}
+.bpw{flex:none;color:#c8a86a;font-size:10.5px;white-space:nowrap;font-weight:600;padding-top:2px}
+.bpost .bptx{color:#e6d3ae}
+.bpc{margin-top:7px;font-size:10.5px;color:#5f7488}
 .gtk{position:absolute;top:calc(5px * var(--sc));right:calc(5px * var(--sc));font-size:calc(9.5px * var(--sc));font-weight:700;color:#f0b45a}
 .task .tt{flex:1;min-width:0}
 .tacts{display:flex;gap:calc(4px * var(--sc));flex:none}
@@ -1854,8 +1861,25 @@ function plansView(){
  if(!occ.length) h+='<div class="empty">No occupied beds'+(F.grp?(' in group '+esc(F.grp)):'')+'</div>';
  occ.forEach(function(b){
   const p=DB.patients[b.pid], lp=latestPlan(p), nt=openTasks(p);
+  const ot=(p.tasks||[]).filter(taskOpen).sort(function(a,b){
+   const pa=(a.status==='postponed')?1:0, pb=(b.status==='postponed')?1:0;
+   if(pa!==pb) return pa-pb;
+   return String(b.ts||'').localeCompare(String(a.ts||''));
+  });
+  const dn=(p.tasks||[]).filter(function(q){ return q.status==='done'; }).length;
+  const cn=(p.tasks||[]).filter(function(q){ return q.status==='cancelled'; }).length;
+  let tb='';
+  if(ot.length){
+   tb+='<div class="bpts">'+ot.map(function(q){
+    const post=(q.status==='postponed');
+    return '<div class="bpt'+(post?' bpost':'')+'"><span class="bpm">'+(post?'⏱':'•')+'</span><span class="bptx">'+esc(q.text)+'</span>'+(post?'<span class="bpw">'+esc(snoozeLabel(q))+'</span>':'')+'</div>';
+   }).join('')+'</div>';
+  }
+  if(dn||cn){
+   tb+='<div class="bpc">'+(dn?'✓ '+dn+' تم \\ done':'')+(dn&&cn?' · ':'')+(cn?'⊘ '+cn+' لاغي \\ cancelled':'')+'</div>';
+  }
   h+='<div class="bal" data-act="open" data-bed="'+b.id+'"><div class="bh"><div class="bn">Bed '+esc(b.no)+' — '+esc(p.name)+'</div>'+(nt?'<span class="badge">'+nt+' task'+(nt>1?'s':'')+'</span>':'')+'</div>'+
-   (lp&&lp.text?'<div class="bp">'+esc(lp.text)+'</div>':'<div class="bp muted">مفيش خطة \\ No plan</div>')+'</div>';
+   (lp&&lp.text?'<div class="bp">'+esc(lp.text)+'</div>':'<div class="bp muted">مفيش خطة \\ No plan</div>')+tb+'</div>';
  });
  return h;
 }
