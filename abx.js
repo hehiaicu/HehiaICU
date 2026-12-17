@@ -399,13 +399,13 @@ function cardRen(x){
 /* ---------- patient context: weight + Cockcroft-Gault CrCl ---------- */
 function abxPatient(){
  try{
-  const id=(window.UI&&UI.lastPid)||localStorage.getItem('icu-last-pid');
-  if(id&&window.DB&&DB.patients&&DB.patients[id]) return DB.patients[id];
+  const id=((typeof UI!=='undefined'&&UI.lastPid)||localStorage.getItem('icu-last-pid'));
+  if(id&&typeof DB!=='undefined'&&DB&&DB.patients&&DB.patients[id]) return DB.patients[id];
  }catch(e){}
  return null;
 }
 function abxBedNo(p){
- try{ const b=(DB.beds||[]).filter(function(x){return x.pid===p.id;})[0]; return b?b.no:''; }catch(e){ return ''; }
+ try{ const b=(typeof DB!=='undefined'&&(DB.beds||[])||[]).filter(function(x){return x.pid===p.id;})[0]; return b?b.no:''; }catch(e){ return ''; }
 }
 function abxNums(){
  const p=abxPatient(); if(!p) return {p:null};
