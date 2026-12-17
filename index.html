@@ -937,7 +937,7 @@ function scheduleMidnight(){
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) dayTick(); });
 window.addEventListener('focus', dayTick);
 window.addEventListener('pageshow', dayTick);
-function growTA(el){ if(!el||el.tagName!=='TEXTAREA') return; el.style.height='auto'; const h=Math.max(el.scrollHeight, 40); el.style.height=h+'px'; }
+function growTA(el){ if(!el||el.tagName!=='TEXTAREA') return; el.style.height='auto'; const h=Math.max(el.scrollHeight, 40); el.style.height=(h+4)+'px'; }
 function growTAs(root){ (root||document).querySelectorAll('textarea.ta').forEach(function(t){ growTA(t); }); }
 function render(){
  rollDays(); maybeNotify();
