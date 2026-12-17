@@ -2874,6 +2874,7 @@ c.run=function(v){
 v=v||{};
 const missing=[];
 (c.f||[]).forEach(f=>{
+if(f.type==="ro") return;
 const x=v[f.k];
 const empty = x===undefined||x===null||x===""||(typeof x==="number"&&!isFinite(x))||(typeof x==="string"&&x.trim()==="");
 if(empty){ if(!f.opt) missing.push(f.l); return; }
