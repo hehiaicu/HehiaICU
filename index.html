@@ -441,6 +441,12 @@ html,body{font-size:calc(17px * var(--sc))}
 .scalefix{position:fixed;top:calc(6px * var(--sc));right:calc(6px * var(--sc));z-index:40;display:flex;align-items:center;gap:calc(4px * var(--sc));background:rgba(11,24,38,.94);border:1px solid var(--line);border-radius:999px;padding:calc(3px * var(--sc)) calc(5px * var(--sc));box-shadow:0 calc(2px * var(--sc)) calc(9px * var(--sc)) rgba(0,0,0,.45)}
 .scalefix button{width:calc(34px * var(--sc));height:calc(30px * var(--sc));border-radius:999px;border:0;background:var(--card2);color:var(--text);font:inherit;font-size:calc(13px * var(--sc));font-weight:700;cursor:pointer;line-height:1;padding:0}
 .scalefix b{font-size:calc(11px * var(--sc));color:var(--muted);min-width:calc(32px * var(--sc));text-align:center;font-weight:600}
+.row2{flex-wrap:wrap;align-items:center}
+.nav a{font-size:min(calc(12px * var(--sc)),12px);white-space:nowrap}
+.nav .nv-en{font-size:min(calc(9.5px * var(--sc)),9.5px)}
+.nav svg{width:min(calc(25px * var(--sc)),26px);height:min(calc(25px * var(--sc)),26px)}
+.nav a>span{overflow:hidden;text-overflow:clip;max-width:100%}
+.hd .t b{font-size:min(calc(26px * var(--sc)),30px)}
 .labgrid thead .tagd{font-size:calc(8.5px * var(--sc));border:calc(1px * var(--sc)) solid var(--green);color:#5fe0bd;border-radius:calc(5px * var(--sc));padding:0 calc(3px * var(--sc));display:inline-block;line-height:1.35;letter-spacing:0}
 </style>
 </head>
@@ -799,7 +805,7 @@ function patientView(bedId){
  const sec=params.get('s')||'today';
  const pbw=pbwOf(p);
  let h='<a class="backlink" href="#/">← Patients</a>';
- h+='<div class="hd"><div class="t"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:64px;flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:88px;flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
+ h+='<div class="hd"><div class="t"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed '+esc(bed.no)+' · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
  h+='<div class="chips">';
  if(p.safety.allergy) h+='<button class="chip alert" data-act="editallergy">⚠ '+esc(p.safety.allergy)+'</button>';
