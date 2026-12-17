@@ -621,39 +621,47 @@ html,body{font-size:calc(17px * var(--sc))}
 .plan .ph2 .rd{width:100%!important;background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(8px * var(--sc));padding:calc(5px * var(--sc)) calc(7px * var(--sc));color:var(--text);font:inherit;font-size:calc(12px * var(--sc));color-scheme:dark}
 
 /* ---- final report layout ---- */
-.rpt-sec{margin:0 0 calc(14px * var(--sc))}
-.rpt-h{display:flex;align-items:baseline;gap:calc(6px * var(--sc));font-size:calc(15px * var(--sc));font-weight:700;color:var(--text);margin:0 0 calc(8px * var(--sc));padding-bottom:calc(6px * var(--sc));border-bottom:calc(1px * var(--sc)) solid var(--line)}
-.rpt-sub{font-size:calc(10.5px * var(--sc));letter-spacing:.05em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:calc(10px * var(--sc)) 0 calc(6px * var(--sc))}
-.rpt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(7px * var(--sc))}
-.rpt-tile{background:#0f2437;border:calc(1px * var(--sc)) solid #1d3850;border-radius:calc(8px * var(--sc));padding:calc(6px * var(--sc)) calc(7px * var(--sc));min-width:0}
+.rpt-sec{margin:0 0 calc(12px * var(--sc))}
+.rpt-h{display:flex;align-items:baseline;gap:calc(6px * var(--sc));font-size:calc(14px * var(--sc));font-weight:700;color:var(--text);margin:0 0 calc(6px * var(--sc));padding-bottom:calc(4px * var(--sc));border-bottom:calc(1px * var(--sc)) solid var(--line)}
+.rpt-sub{font-size:calc(9.5px * var(--sc));letter-spacing:.05em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:calc(8px * var(--sc)) 0 calc(4px * var(--sc))}
+.rpt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6px * var(--sc))}
+.rpt-grid4{grid-template-columns:repeat(4,1fr)}
+.rpt-tile{background:#0f2437;border:calc(1px * var(--sc)) solid #1d3850;border-radius:calc(7px * var(--sc));padding:calc(4px * var(--sc)) calc(6px * var(--sc));min-width:0}
 .rpt-tile.wide{grid-column:1 / -1}
-.rpt-k{font-size:calc(9.5px * var(--sc));letter-spacing:.04em;text-transform:uppercase;color:var(--dim);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rpt-v{font-size:calc(15px * var(--sc));font-weight:700;color:var(--text);margin-top:calc(1px * var(--sc));white-space:nowrap}
-.rpt-v small{font-size:calc(10px * var(--sc));font-weight:600;color:var(--dim);margin-inline-start:calc(4px * var(--sc))}
-.rpt-p{font-size:calc(13.5px * var(--sc));line-height:1.6;color:var(--text)}
-.rpt-line{font-size:calc(13px * var(--sc));line-height:1.6;color:var(--text);margin-bottom:calc(5px * var(--sc));padding-inline-start:calc(9px * var(--sc));border-inline-start:calc(2px * var(--sc)) solid #1d3850}
+.rpt-k{font-size:calc(9px * var(--sc));letter-spacing:.04em;text-transform:uppercase;color:var(--dim);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpt-v{font-size:calc(14px * var(--sc));font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpt-v small{font-size:calc(9.5px * var(--sc));font-weight:600;color:var(--dim);margin-inline-start:calc(3px * var(--sc))}
+.rpt-p{font-size:calc(12.5px * var(--sc));line-height:1.45;color:var(--text)}
+.rpt-line{font-size:calc(12.5px * var(--sc));line-height:1.45;color:var(--text);margin-bottom:calc(3px * var(--sc));padding-inline-start:calc(8px * var(--sc));border-inline-start:calc(2px * var(--sc)) solid #1d3850}
 .rpt-line.dim{color:var(--dim)}
-.rpt-tag{font-size:calc(9.5px * var(--sc));color:var(--dim);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(5px * var(--sc));padding:0 calc(4px * var(--sc));margin-inline-start:calc(4px * var(--sc))}
-.rpt-table{width:100%;border-collapse:collapse;font-size:calc(12.5px * var(--sc))}
-.rpt-table th{font-size:calc(9.5px * var(--sc));letter-spacing:.03em;text-transform:uppercase;color:var(--dim);font-weight:700;text-align:right;padding:0 0 calc(5px * var(--sc));white-space:nowrap}
+.rpt-tag{font-size:calc(9px * var(--sc));color:var(--dim);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(5px * var(--sc));padding:0 calc(4px * var(--sc));margin-inline-start:calc(4px * var(--sc));white-space:nowrap}
+.rpt-chips{display:flex;flex-wrap:wrap;gap:calc(5px * var(--sc))}
+.rpt-chip{background:#0f2437;border:calc(1px * var(--sc)) solid #1d3850;border-radius:calc(6px * var(--sc));padding:calc(2px * var(--sc)) calc(6px * var(--sc));font-size:calc(11.5px * var(--sc));color:var(--text);white-space:nowrap}
+.rpt-note{font-size:calc(10.5px * var(--sc));color:var(--dim);margin:0 0 calc(5px * var(--sc))}
+.rpt-table{width:100%;border-collapse:collapse;font-size:calc(12px * var(--sc));table-layout:fixed}
+.rpt-table th{font-size:calc(9px * var(--sc));letter-spacing:.03em;text-transform:uppercase;color:var(--dim);font-weight:700;text-align:right;padding:0 0 calc(4px * var(--sc));white-space:nowrap}
 .rpt-table th:first-child{text-align:left}
-.rpt-table td{padding:calc(4px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #16293a;vertical-align:top}
-.rpt-table td.n{color:var(--text);font-weight:600;white-space:nowrap}
+.rpt-table td{padding:calc(2.5px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #16293a}
+.rpt-table td.n{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rpt-table td.v{text-align:right;font-variant-numeric:tabular-nums;color:#dce8f3;white-space:nowrap}
 .rpt-table td.v.crit{color:#ff6b5e;font-weight:700}
 .rpt-table td.v.emp{color:#54677a}
-.rpt-item{margin:0 0 calc(10px * var(--sc))}
-.rpt-item p{margin:0;font-size:calc(13px * var(--sc));line-height:1.55;color:var(--text)}
-.rpt-tl{position:relative;padding-inline-start:calc(14px * var(--sc))}
-.rpt-tl:before{content:'';position:absolute;inset-inline-start:calc(3px * var(--sc));top:calc(6px * var(--sc));bottom:calc(8px * var(--sc));width:calc(2px * var(--sc));background:#1d3850}
-.rpt-ev{position:relative;margin:0 0 calc(11px * var(--sc))}
-.rpt-ev:before{content:'';position:absolute;inset-inline-start:calc(-14px * var(--sc));top:calc(4px * var(--sc));width:calc(8px * var(--sc));height:calc(8px * var(--sc));border-radius:50%;background:#12a07f}
-.rpt-ev .t{font-size:calc(10.5px * var(--sc));color:var(--dim);font-weight:700}
-.rpt-ev .x{font-size:calc(13px * var(--sc));line-height:1.5;color:var(--text);margin-top:calc(1px * var(--sc))}
+.rpt-table td.d{text-align:right;font-size:calc(10.5px * var(--sc));color:var(--dim);white-space:nowrap}
+.rpt-table td.d.up{color:#c8a86a}
+.rpt-table td.d.down{color:#6fb3d2}
+.rpt-4 th:first-child,.rpt-4 td.n{width:40%}
+.rpt-item{margin:0 0 calc(8px * var(--sc))}
+.rpt-item p{margin:0;font-size:calc(12.5px * var(--sc));line-height:1.45;color:var(--text)}
+.rpt-tl{position:relative;padding-inline-start:calc(13px * var(--sc))}
+.rpt-tl:before{content:'';position:absolute;inset-inline-start:calc(3px * var(--sc));top:calc(5px * var(--sc));bottom:calc(6px * var(--sc));width:calc(2px * var(--sc));background:#1d3850}
+.rpt-ev{position:relative;margin:0 0 calc(8px * var(--sc))}
+.rpt-ev:before{content:'';position:absolute;inset-inline-start:calc(-13px * var(--sc));top:calc(4px * var(--sc));width:calc(7px * var(--sc));height:calc(7px * var(--sc));border-radius:50%;background:#12a07f}
+.rpt-ev .t{font-size:calc(10px * var(--sc));color:var(--dim);font-weight:700}
+.rpt-ev .x{font-size:calc(12.5px * var(--sc));line-height:1.4;color:var(--text)}
 .rpt-num{margin:0;padding:0;list-style:none;counter-reset:rptn}
-.rpt-num li{counter-increment:rptn;position:relative;padding-inline-start:calc(22px * var(--sc));font-size:calc(13px * var(--sc));line-height:1.6;margin-bottom:calc(7px * var(--sc));color:var(--text)}
+.rpt-num li{counter-increment:rptn;position:relative;padding-inline-start:calc(20px * var(--sc));font-size:calc(12.5px * var(--sc));line-height:1.45;margin-bottom:calc(4px * var(--sc));color:var(--text)}
 .rpt-num li:before{content:counter(rptn) '.';position:absolute;inset-inline-start:0;color:#12a07f;font-weight:700}
-.rpt-empty{font-size:calc(12.5px * var(--sc));color:var(--dim)}
+.rpt-empty{font-size:calc(12px * var(--sc));color:var(--dim)}
 </style>
 </head>
 <body>
@@ -693,7 +701,7 @@ const LAB_PANEL=[
  {g:'وظائف الكبد \\ LFT', items:[['tp','TP','g/dL','Total protein'],['alb','Alb','g/dL','Albumin'],['tbil','TBil','mg/dL','Total bilirubin'],['dbil','DBil','mg/dL','Direct bilirubin'],['alt','ALT','U/L','Alanine aminotransferase (SGPT)'],['ast','AST','U/L','Aspartate aminotransferase (SGOT)'],['alp','ALP','U/L','Alkaline phosphatase']]},
  {g:'التجلط \\ Coagulation', items:[['pt','PT','sec','Prothrombin time'],['pc','PC','%','Prothrombin concentration'],['inr','INR','','International normalised ratio'],['ptt','PTT','sec','Partial thromboplastin time']]},
  {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L','Creatine phosphokinase'],['cpkmb','CK-MB','U/L','CK-MB fraction'],['ldh','LDH','U/L','Lactate dehydrogenase'],['trop','Trop','ng/mL','Troponin']]},
- {g:'الباقي \\ Others', items:[['ca','Ca','mg/dL','Calcium'],['mg','Mg','mg/dL','Magnesium'],['po4','PO4','mg/dL','Phosphate'],['crp','CRP','mg/L','C-reactive protein']]}
+ {g:'الباقي \\ Others', items:[['glu','Glu','mg/dL','Blood glucose'],['ca','Ca','mg/dL','Calcium'],['mg','Mg','mg/dL','Magnesium'],['po4','PO4','mg/dL','Phosphate'],['crp','CRP','mg/L','C-reactive protein']]}
 ];
 const CRIT={k:[6,2.5],na:[155,120],hb:[null,7],plt:[null,20],ph:[null,7.2]};
 function isCrit(key,val){
@@ -720,7 +728,8 @@ const P=(o)=>Object.assign({
  safety:{allergy:'',code:'Full',isolation:'',height:''},floor:'',grp:'',
  history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
  labs:[],rad:[],events:[],plans:[],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
- slots:{x1:'',x2:''},status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:''
+ slots:{x1:'',x2:''},status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:'',
+ source:'',devices:[],cultures:[],abx:{name:'',start:''},nutrition:{type:'',amount:''},proph:{dvt:'',ulcer:'',sedation:''}
 },o);
 const bed=(no,pid,pl)=>Object.assign({id:'bed-'+no,no:String(no),pid:pid||null},pl||{});
 const pts={}; const add=p=>{pts[p.enc]=p;};
@@ -734,7 +743,7 @@ add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Pos
  labs:[
   {id:uid('l'),date:'2026-12-15',time:'06:30',vals:{wbc:'14.2',hb:'8.0',plt:'310',urea:'96',creat:'1.9',na:'134',k:'4.6',crp:'120',ph:'7.31',pco2:'46',hco3:'22',o2sat:'92',trop:'0.8',po2:'68',lac:'3.2'},prev:{}},
   {id:uid('l'),date:'2026-12-16',time:'07:00',vals:{wbc:'12.8',hb:'9.1',plt:'292',urea:'68',creat:'1.5',na:'136',k:'4.4',crp:'96',ph:'7.34',pco2:'43',hco3:'23',o2sat:'94',po2:'76',lac:'2.1'},prev:{}},
-  {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'11.4',hb:'10.2',plt:'268',urea:'42',creat:'1.1',na:'137',k:'4.1',crp:'74',ph:'7.38',pco2:'40',hco3:'24',o2sat:'96',po2:'88',lac:'1.4'},prev:{}}
+  {id:uid('l'),date:'2026-12-17',time:'07:00',vals:{wbc:'11.4',hb:'10.2',plt:'268',urea:'42',creat:'1.1',na:'137',k:'4.1',crp:'74',ph:'7.38',pco2:'40',hco3:'24',o2sat:'96',po2:'88',lac:'1.4',glu:'168'},prev:{}}
  ],
  rad:[{id:uid('r'),name:'CT chest',date:'2026-12-15',text:'Bilateral basal atelectasis. No pleural effusion, no pneumothorax.'},
       {id:uid('r'),name:'Echo',date:'2026-12-15',text:'EF 40% · mild MR · no pericardial effusion · IVC 1.8 cm.'},
@@ -814,7 +823,47 @@ add(P({enc:'ENC-5J8E',name:'Mahmoud O.',age:'45',sex:'Male',weight:'76',basic:'I
  today:{changed:'First ICU day · BP 190/105 to 158/92',p1:'Repeat CT in 6 h',p2:'Hourly GCS',p3:'SBP target 140-160'}
 }));
 
-return {
+ /* demo extras for the final report (fictional) */
+ const putx=function(enc,o){ const q=pts[enc]; if(!q) return; Object.keys(o).forEach(function(k){ q[k]=o[k]; }); };
+ putx('ENC-7K2A',{source:'Transferred from another hospital · post-op CABG',
+  devices:[{id:uid('dv'),name:'CVC right IJ',date:'2026-12-15'},{id:uid('dv'),name:'Arterial line left radial',date:'2026-12-15'},
+           {id:uid('dv'),name:'Urinary catheter',date:'2026-12-15'},{id:uid('dv'),name:'ETT',date:'2026-12-15'},
+           {id:uid('dv'),name:'Chest drain x2',date:'2026-12-15'}],
+  cultures:[{id:uid('cu'),specimen:'Blood culture',date:'2026-12-15',result:'No growth at 48 h'},
+            {id:uid('cu'),specimen:'Sputum',date:'2026-12-16',result:''},
+            {id:uid('cu'),specimen:'Urine',date:'2026-12-15',result:'E. coli · sensitive to pip-tazo'}],
+  abx:{name:'Piperacillin-tazobactam 4.5 g q6h',start:'2026-12-13'},
+  nutrition:{type:'Enteral feed (NG)',amount:'30 ml/h'},
+  proph:{dvt:'Enoxaparin 40 mg OD',ulcer:'Pantoprazole 40 mg IV OD',sedation:'Propofol · daily hold'}});
+ putx('ENC-4M9B',{source:'ER',
+  devices:[{id:uid('dv'),name:'CVC right IJ',date:'2026-12-16'},{id:uid('dv'),name:'Arterial line right radial',date:'2026-12-16'},{id:uid('dv'),name:'Urinary catheter',date:'2026-12-16'}],
+  cultures:[{id:uid('cu'),specimen:'Blood culture',date:'2026-12-16',result:'No growth at 48 h'}],
+  abx:{name:'',start:''},nutrition:{type:'Nil orally · IV fluids',amount:'0.45% saline 60 ml/h'},
+  proph:{dvt:'Enoxaparin 40 mg OD',ulcer:'Pantoprazole 40 mg OD',sedation:'—'}});
+ putx('ENC-8T3C',{source:'ER',
+  devices:[{id:uid('dv'),name:'ETT',date:'2026-12-14'},{id:uid('dv'),name:'CVC right subclavian',date:'2026-12-14'},
+           {id:uid('dv'),name:'Arterial line left radial',date:'2026-12-14'},{id:uid('dv'),name:'Urinary catheter',date:'2026-12-14'}],
+  cultures:[{id:uid('cu'),specimen:'Sputum',date:'2026-12-14',result:'Gram negative bacilli · ID pending'},
+            {id:uid('cu'),specimen:'Blood culture',date:'2026-12-14',result:'No growth at 5 days'}],
+  abx:{name:'Meropenem 1 g q8h + azithromycin 500 mg OD',start:'2026-12-14'},
+  nutrition:{type:'Enteral feed (NG)',amount:'40 ml/h'},
+  proph:{dvt:'Enoxaparin 40 mg OD',ulcer:'Pantoprazole 40 mg IV OD',sedation:'Propofol + morphine'}});
+ putx('ENC-2W6D',{source:'ER · taken to theatre from ER',
+  devices:[{id:uid('dv'),name:'CVC left IJ',date:'2026-12-15'},{id:uid('dv'),name:'Arterial line right radial',date:'2026-12-15'},
+           {id:uid('dv'),name:'Urinary catheter',date:'2026-12-15'},{id:uid('dv'),name:'Pelvic drain',date:'2026-12-14'}],
+  cultures:[{id:uid('cu'),specimen:'Intra-operative swab',date:'2026-12-14',result:'E. coli · sensitive to pip-tazo'},
+            {id:uid('cu'),specimen:'Blood culture',date:'2026-12-15',result:'No growth at 48 h'}],
+  abx:{name:'Piperacillin-tazobactam 4.5 g q6h',start:'2026-12-14'},
+  nutrition:{type:'Enteral feed (NJ)',amount:'30 ml/h'},
+  proph:{dvt:'Enoxaparin 40 mg OD',ulcer:'Pantoprazole 40 mg IV OD',sedation:'—'}});
+ putx('ENC-5J8E',{source:'ER',
+  devices:[{id:uid('dv'),name:'Arterial line right radial',date:'2026-12-17'},{id:uid('dv'),name:'Urinary catheter',date:'2026-12-17'},
+           {id:uid('dv'),name:'Peripheral IV',date:'2026-12-17'}],
+  cultures:[{id:uid('cu'),specimen:'Blood culture',date:'2026-12-17',result:''}],
+  abx:{name:'',start:''},nutrition:{type:'Nil orally',amount:''},
+  proph:{dvt:'Mechanical · SCDs',ulcer:'Pantoprazole 40 mg OD',sedation:'—'}});
+
+ return {
  v:1,
  beds:[bed(1,'ENC-7K2A',{floor:'دور أول',section:'A',grp:'A'}),bed(2,'ENC-4M9B',{floor:'دور أول',section:'A',grp:'B'}),bed(3,'ENC-8T3C',{floor:'دور أول',section:'B',grp:'A'}),bed(4,'ENC-2W6D',{floor:'دور أول',section:'B',grp:'B'}),bed(5,'ENC-5J8E',{floor:'دور تاني',section:'A',grp:'A'}),bed(6,null,{floor:'دور تاني',section:'A',grp:'B'}),bed(7,null,{floor:'دور تاني',section:'B',grp:'A'}),bed(8,null,{floor:'دور تاني',section:'B',grp:'B'})],
  patients:pts, archive:[]
@@ -844,6 +893,12 @@ function normP(p){
  p.events=p.events||[]; p.rad=p.rad||[]; p.plans=p.plans||[]; p.labs=p.labs||[]; p.fluids=p.fluids||[];
  p.labcustom=(p.labcustom||[]).map(function(c){ return {key:c.key||('c'+uid('x')),label:c.label||''}; });
  p.meds=(p.meds||[]).map(function(m){ return {id:m.id||uid('m'),name:m.name||'',dose:m.dose||'',start:m.start||'',end:m.end||'',status:(m.status==='stopped'||(m.end&&m.end!==''))?'stopped':'active'}; });
+ p.source=p.source||'';
+ p.devices=(p.devices||[]).map(function(d){ return {id:d.id||uid('dv'),name:d.name||'',date:d.date||''}; });
+ p.cultures=(p.cultures||[]).map(function(c){ return {id:c.id||uid('cu'),specimen:c.specimen||'',date:c.date||'',result:c.result||''}; });
+ p.abx=p.abx||{name:'',start:''}; p.abx.name=p.abx.name||''; p.abx.start=p.abx.start||'';
+ p.nutrition=p.nutrition||{type:'',amount:''}; p.nutrition.type=p.nutrition.type||''; p.nutrition.amount=p.nutrition.amount||'';
+ p.proph=p.proph||{dvt:'',ulcer:'',sedation:''};
  p.history=p.history||{chronic:[],meds:''};
  if(!p.history.drugs) p.history.drugs=splitMeds(p.history.meds);
  p.slots=p.slots||{x1:'',x2:''};
@@ -1405,6 +1460,46 @@ function patientView(bedId){
  h+='<div style="height:16px"></div>';
  return h;
 }
+function culturesCard(p){
+ let h='<div class="scard"><div class="scard-h"><b>المزارع \\ Cultures</b><span>specimen · date · result</span></div>';
+ (p.cultures||[]).forEach(function(c){
+  h+='<div class="crow" style="background:var(--card2);border-radius:11px;padding:8px;margin-bottom:7px">'+
+   '<div class="row2" style="gap:6px"><input class="in" style="flex:1" data-f="culture.specimen" data-cid="'+c.id+'" value="'+esc(c.specimen)+'" placeholder="Specimen e.g. Sputum">'+
+   '<input type="date" class="rd" style="width:118px;flex:none" data-f="culture.date" data-cid="'+c.id+'" value="'+esc(c.date)+'">'+
+   '<button class="mini" data-act="delculture" data-cid="'+c.id+'">✕</button></div>'+
+   '<input class="in" style="margin-top:6px" data-f="culture.result" data-cid="'+c.id+'" value="'+esc(c.result)+'" placeholder="Result (leave empty = pending)"></div>';
+ });
+ h+='<button class="addbtn" data-act="addculture">+ مزرعة \\ Culture</button></div>';
+ return h;
+}
+function devicesCard(p){
+ let h='<div class="scard"><div class="scard-h"><b>الأجهزة والخطوط \\ Lines &amp; devices</b><span>day count from the date</span></div>';
+ (p.devices||[]).forEach(function(d){
+  const dn=rptDayNo(d.date);
+  h+='<div class="row2" style="gap:6px;margin-bottom:6px"><input class="in" style="flex:1" data-f="device.name" data-did="'+d.id+'" value="'+esc(d.name)+'" placeholder="CVC right IJ">'+
+   '<input type="date" class="rd" style="width:118px;flex:none" data-f="device.date" data-did="'+d.id+'" value="'+esc(d.date)+'">'+
+   '<span class="chip" style="flex:none">'+(dn?('d'+dn):'—')+'</span>'+
+   '<button class="mini" data-act="deldevice" data-did="'+d.id+'">✕</button></div>';
+ });
+ h+='<button class="addbtn" data-act="adddevice">+ خط / جهاز \\ Device</button></div>';
+ return h;
+}
+function careCard(p){
+ let h='<div class="scard"><div class="scard-h"><b>المضاد الحيوي الحالي \\ Current antibiotic</b><span>day count from the start date</span></div>'+
+  '<div class="row2" style="gap:6px"><input class="in" style="flex:1" data-f="abx.name" value="'+esc(p.abx.name)+'" placeholder="Piperacillin-tazobactam 4.5 g q6h">'+
+  '<input type="date" class="rd" style="width:118px;flex:none" data-f="abx.start" value="'+esc(p.abx.start)+'"></div>';
+ const ad=rptDayNo(p.abx.start);
+ if(ad) h+='<div class="lnote" style="margin:6px 0 0">Day '+ad+'</div>';
+ h+='</div>';
+ h+='<div class="scard"><div class="scard-h"><b>التغذية \\ Nutrition</b><span>what + how much</span></div>'+
+  '<div class="row2" style="gap:6px"><input class="in" style="flex:1" data-f="nutrition.type" value="'+esc(p.nutrition.type)+'" placeholder="Enteral feed (NG)">'+
+  '<input class="in" style="width:112px;flex:none" data-f="nutrition.amount" value="'+esc(p.nutrition.amount)+'" placeholder="30 ml/h"></div></div>';
+ h+='<div class="scard"><div class="scard-h"><b>الوقاية \\ Prophylaxis</b></div>'+
+  '<span class="lbl">DVT</span><input class="in" data-f="proph.dvt" value="'+esc(p.proph.dvt)+'" placeholder="Enoxaparin 40 mg OD">'+
+  '<span class="lbl">Stress ulcer</span><input class="in" data-f="proph.ulcer" value="'+esc(p.proph.ulcer)+'" placeholder="Pantoprazole 40 mg IV OD">'+
+  '<span class="lbl">Sedation</span><input class="in" data-f="proph.sedation" value="'+esc(p.proph.sedation)+'" placeholder="Propofol · daily hold"></div>';
+ return h;
+}
 function sectionBody(p,sec,bed){
  if(sec==='history'){
   let h='<div class="scard"><div class="scard-h"><b>التاريخ المرضي \\ History</b><span>chronic + current treatment</span></div>';
@@ -1422,7 +1517,8 @@ function sectionBody(p,sec,bed){
  if(sec==='presentation'){
   return '<div class="scard"><div class="scard-h"><b>الشكوى والتشخيص \\ Presentation</b><span>complaint + provisional diagnosis</span></div>'+
    '<span class="lbl">Complaint</span><textarea class="ta" data-f="complaint" placeholder="Presenting complaint…">'+esc(p.pres.complaint)+'</textarea>'+
-   '<span class="lbl">Provisional diagnosis</span><input class="in" data-f="dx" value="'+esc(p.pres.dx)+'" placeholder="Provisional diagnosis"></div>';
+   '<span class="lbl">Provisional diagnosis</span><input class="in" data-f="dx" value="'+esc(p.pres.dx)+'" placeholder="Provisional diagnosis">'+
+   '<span class="lbl">مصدر الدخول \\ Came from</span><input class="in" data-f="source" value="'+esc(p.source||'')+'" placeholder="ER · post-op · transferred from…"></div>';
  }
  if(sec==='labs'){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
@@ -1435,7 +1531,7 @@ function sectionBody(p,sec,bed){
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
   h+='<div class="fsum"><div class="fc"><span>In</span><b>'+vIn+'</b></div><div class="fc"><span>Out</span><b>'+vOut+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(vNet<0?'neg':'pos')+'">'+(vNet>0?'+':'')+vNet+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(vCum<0?'neg':'pos')+'">'+(vCum>0?'+':'')+vCum+'</b></div></div>';
   h+='<div class="lnote" style="margin:0 0 7px">'+(hasFluids?'Totals from the fluids log for '+esc(fd0.date)+'.':'No fluids logged yet — showing the snapshot figures.')+'</div>';
-  if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'+renalAlert(p)+fluidTrend(p); }
+  if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'+culturesCard(p)+renalAlert(p)+fluidTrend(p); }
   const gridW=Math.round((40+sets.length*54+42)*curScale());
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
   const dcount={}; sets.forEach(function(s){ dcount[s.date]=(dcount[s.date]||0)+1; });
@@ -1468,6 +1564,7 @@ function sectionBody(p,sec,bed){
   h+='</tbody></table></div>';
   h+='<button class="addbtn" data-act="newlab">+ set</button>';
   h+='<p class="lnote">Trend compares the newest value with the previous column that has a value: ↑ up · ↓ down · = stable. Amber "check" = big change (urea/creatinine down &gt; 50%, Hb up &gt;= 2 g/dL, platelets down &gt;= 30%) — means check, not wrong.<br>Red = critical value (K &gt;= 6 or &lt;= 2.5 · Na &gt;= 155 or &lt;= 120 · Hb &lt;= 7 · Plt &lt;= 20 · pH &lt;= 7.2).</p></div>';
+  h+=culturesCard(p);
   h+=renalAlert(p);
   h+=fluidTrend(p);
   return h;
@@ -1548,6 +1645,8 @@ function sectionBody(p,sec,bed){
    h+='<button class="addbtn" data-act="addfitem" data-fid="'+d.id+'" data-kind="out">+ Out</button>';
    h+='</div>';
   });
+  h+=devicesCard(p);
+  h+=careCard(p);
   return h;
  }
  if(sec==='radiology'){
@@ -1834,13 +1933,20 @@ function guideView(id){
  return h;
 }
 /* ---- final report: one model feeds the screen and the export ---- */
+function rptDayNo(d){
+ if(!d) return '';
+ const a=new Date(d+'T00:00:00'), b=new Date(todayISO()+'T00:00:00');
+ const n=Math.round((b-a)/86400000)+1;
+ return (isFinite(n)&&n>0)?String(n):'';
+}
 function reportModel(p,bedNo){
- const v=p.vitals||{};
+ const v=p.vitals||{}, vt=p.vent||{};
  const id=[
   {k:'Age',v:p.age?(p.age+' y'):'—'},
   {k:'Bed',v:String(bedNo||'—')},
-  {k:'ICU day',v:String(icuDay(p)||'—')},
-  {k:'Admitted',v:p.adm?fmtDate(p.adm):'—',wide:true}
+  {k:'ICU day',v:String(icuDay(p))},
+  {k:'Admitted',v:p.adm?fmtDate(p.adm):'—',wide:true},
+  {k:'Came from',v:p.source||'—',wide:true}
  ];
  const vit=[
   {k:'BP',v:(v.sbp||'—')+'/'+(v.dbp||'—'),s:'MAP '+mapOf(p)},
@@ -1849,19 +1955,20 @@ function reportModel(p,bedNo){
   {k:'Temp',v:v.temp||'—'},
   {k:'GCS',v:v.gcs||'—'}
  ];
- if(p.vent&&p.vent.fio2) vit.push({k:'FiO2 / PEEP',v:p.vent.fio2+'% / '+(p.vent.peep||'—')});
- if(p.nor&&p.nor.dose) vit.push({k:'Noradrenaline',v:p.nor.dose,s:'mcg/kg/min',wide:true});
- const hist=((p.history&&p.history.chronic)||[]).map(function(c){
-  return {name:c.name||'',tx:(c.tx&&c.tx!=='—')?c.tx:'',since:(c.since&&c.since!=='—')?c.since:''};
+ if(vt.fio2) vit.push({k:'FiO2 / PEEP',v:vt.fio2+'% / '+(vt.peep||'—')});
+ if(p.nor&&p.nor.dose) vit.push({k:'Noradrenaline',v:p.nor.dose,s:'mcg/kg/min'+(p.nor.rate?(' · '+p.nor.rate+' ml/hr'):''),wide:true});
+ if(p.dob&&p.dob.dose) vit.push({k:'Dobutamine',v:p.dob.dose,s:'mcg/kg/min'+(p.dob.rate?(' · '+p.dob.rate+' ml/hr'):''),wide:true});
+ const vent=[vt.mode,vt.fio2?('FiO2 '+vt.fio2+'%'):'',vt.peep?('PEEP '+vt.peep):'',vt.rate?('Rate '+vt.rate):''].filter(Boolean).join(' · ')||'—';
+ const inf=[];
+ if(p.nor&&p.nor.dose) inf.push({name:'Noradrenaline',dose:p.nor.dose+' mcg/kg/min'+(p.nor.rate?(' · '+p.nor.rate+' ml/hr'):'')});
+ if(p.dob&&p.dob.dose) inf.push({name:'Dobutamine',dose:p.dob.dose+' mcg/kg/min'+(p.dob.rate?(' · '+p.dob.rate+' ml/hr'):'')});
+ (p.meds||[]).filter(function(m){return m.status!=='stopped';}).forEach(function(m){
+  if(/noradrenaline|norepinephrine|dobutamine/i.test(m.name||'')) return;
+  inf.push({name:m.name||'',dose:m.dose||''});
  });
- const allMeds=(p.meds||[]);
- const on=allMeds.filter(function(m){return m.status!=='stopped';}).map(function(m){
-  return {name:m.name||'',dose:m.dose||'',since:m.start?fmtDate(m.start):''};});
- const off=allMeds.filter(function(m){return m.status==='stopped';}).map(function(m){
-  return {name:m.name||'',dose:m.dose||'',until:m.end?fmtDate(m.end):''};});
- const home=String((p.history&&p.history.meds)||'').split('·').map(function(s){return s.trim();}).filter(Boolean);
- const known=on.map(function(m){return m.name.toLowerCase();}).join(' ')+' '+hist.map(function(h){return h.tx.toLowerCase();}).join(' ');
- const extra=home.filter(function(d){ var w=d.split(/\s+/)[0].toLowerCase(); return w&&known.indexOf(w)<0; });
+ const devices=(p.devices||[]).filter(function(d){return d.name||d.date;}).map(function(d){
+  return {name:d.name||'—',since:d.date?fmtDate(d.date):'',day:rptDayNo(d.date)};
+ });
  const first=p.labs[0], last=p.labs[p.labs.length-1], two=p.labs.length>1;
  const labRows=[];
  LAB_PANEL.forEach(function(g){g.items.forEach(function(it){
@@ -1870,65 +1977,145 @@ function reportModel(p,bedNo){
   const bv=(b===undefined||b===null||String(b).trim()==='')?'':String(b);
   if(!av&&!bv) return;
   const nm=(it[0]==='x1'||it[0]==='x2')?(((p.slots||{})[it[0]])||it[1]):it[1];
-  labRows.push({name:nm,adm:av,latest:bv,critA:!!av&&isCrit(it[0],av),critL:!!bv&&isCrit(it[0],bv)});
+  let delta='',dir='';
+  const na=parseFloat(av), nb=parseFloat(bv);
+  if(av&&bv&&isFinite(na)&&isFinite(nb)&&na!==nb){
+   const d=Math.round((nb-na)*100)/100;
+   dir=d>0?'up':'down';
+   delta=(d>0?'↑ ':'↓ ')+Math.abs(d);
+  } else if(av&&bv) { delta='='; dir='same'; }
+  labRows.push({name:nm,adm:av,latest:bv,delta:delta,dir:dir,critA:!!av&&isCrit(it[0],av),critL:!!bv&&isCrit(it[0],bv)});
  });});
- const img=(p.rad||[]).filter(function(r){return r.text;}).map(function(r){
-  return {k:(r.name||'')+(r.date?(' · '+fmtDate(r.date)):''),text:r.text};});
+ const TRK=[['creat','Cr'],['hb','Hb'],['plt','Plt'],['crp','CRP'],['lac','Lac'],['wbc','WBC']];
+ const sortedLabs=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
+ const trends=[];
+ TRK.forEach(function(t){
+  const vals=sortedLabs.map(function(s){ const x=s.vals?s.vals[t[0]]:''; return (x===undefined||x===null||String(x).trim()==='')?null:String(x); }).filter(function(x){return x!==null;});
+  if(vals.length>1) trends.push({k:t[1],text:vals.join('  →  ')});
+ });
+ const glu=(function(){ for(var i=sortedLabs.length-1;i>=0;i--){ const g=sortedLabs[i].vals&&sortedLabs[i].vals.glu; if(g!==undefined&&g!==null&&String(g).trim()!=='') return String(g); } return ''; })();
+ const fd=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+ const fd0=fd[0];
+ const hasFluids=!!(fd0&&(fd0.items||[]).length);
+ const ft=hasFluids?fluidTotals(fd0):{in:0,out:0,net:0};
+ const bal=p.bal||{};
+ const bIn=hasFluids?ft.in:(+normDigits(bal.in)||0), bOut=hasFluids?ft.out:(+normDigits(bal.out)||0);
+ const bNet=hasFluids?ft.net:(bIn-bOut);
+ const bCum=hasFluids?fluidCum(p):(bal.cum===''||bal.cum==null?bNet:(+normDigits(bal.cum)||0));
+ const cultures=(p.cultures||[]).filter(function(c){return c.specimen||c.result;}).map(function(c){
+  return {when:c.date?fmtDate(c.date):'',text:(c.specimen||'—')+(c.result?(' — '+c.result):' — pending')};});
+ const pending=(p.cultures||[]).filter(function(c){return !c.result&&c.specimen;}).map(function(c){return c.specimen;});
+ const abx=(p.abx&&p.abx.name)?{name:p.abx.name,since:p.abx.start?fmtDate(p.abx.start):'',day:rptDayNo(p.abx.start)}:null;
+ const hist=((p.history&&p.history.chronic)||[]).map(function(c){
+  return {name:c.name||'',tx:(c.tx&&c.tx!=='—')?c.tx:'',since:(c.since&&c.since!=='—')?c.since:''};});
+ const allMeds=(p.meds||[]);
+ const on=allMeds.filter(function(m){return m.status!=='stopped';}).map(function(m){
+  return {name:m.name||'',dose:m.dose||'',since:m.start?fmtDate(m.start):''};});
+ const off=allMeds.filter(function(m){return m.status==='stopped';}).map(function(m){
+  return {name:m.name||'',dose:m.dose||'',until:m.end?fmtDate(m.end):''};});
+ const home=String((p.history&&p.history.meds)||'').split('·').map(function(s){return s.trim();}).filter(Boolean);
+ const known=on.map(function(m){return m.name.toLowerCase();}).join(' ')+' '+hist.map(function(h){return h.tx.toLowerCase();}).join(' ');
+ const extra=home.filter(function(d){ var w=d.split(/\s+/)[0].toLowerCase(); return w&&known.indexOf(w)<0; });
+ const img=(p.rad||[]).filter(function(r){return r.text||r.name;}).map(function(r){
+  return {k:(r.name||'Imaging')+(r.date?(' · '+fmtDate(r.date)):''),text:r.text||'—'};});
  const evs=(p.events||[]).slice().sort(function(a,b){return ((b.date||'')+' '+(b.time||'')).localeCompare((a.date||'')+' '+(a.time||''));}).map(function(e){
   return {when:fmtDate(e.date)+(e.time?(' '+e.time):''),text:e.text};});
+ if(p.adm) evs.push({when:fmtDate(p.adm),text:'Admitted to ICU'+(p.source?(' · '+p.source):'')});
+ const proph=[
+  {k:'DVT prophylaxis',v:(p.proph&&p.proph.dvt)||'—'},
+  {k:'Stress ulcer',v:(p.proph&&p.proph.ulcer)||'—'},
+  {k:'Sedation',v:(p.proph&&p.proph.sedation)||'—'}
+ ];
  const lp=latestPlan(p);
  const plan=lp?String(lp.text||'').split('\n').map(function(s){return s.trim();}).filter(Boolean):[];
- return {id:id, dx:p.pres.dx||'', hist:hist, on:on, off:off, extra:extra, vit:vit,
-  labs:{rows:labRows, adm:first?fmtDate(first.date):'', latest:last?fmtDate(last.date):'', two:two},
-  img:img, evs:evs, plan:plan, planDate:lp?fmtDate(lp.date):''};
+ return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', vit:vit, vent:vent, inf:inf, devices:devices,
+  labs:{rows:labRows, trends:trends, adm:first?fmtDate(first.date):'', latest:last?fmtDate(last.date):'', two:two},
+  cultures:cultures, pending:pending, abx:abx, img:img, timeline:evs,
+  fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:fd0?fmtDate(fd0.date):''},
+  nutrition:(p.nutrition&&(p.nutrition.type||p.nutrition.amount))?{type:p.nutrition.type||'',amount:p.nutrition.amount||''}:null,
+  sugar:glu, proph:proph, hist:hist, on:on, off:off, extra:extra, plan:plan, planDate:lp?fmtDate(lp.date):''};
 }
 function rptTiles(items){
  return '<div class="rpt-grid">'+items.map(function(t){
   return '<div class="rpt-tile'+(t.wide?' wide':'')+'"><div class="rpt-k">'+esc(t.k)+'</div><div class="rpt-v">'+esc(t.v)+(t.s?' <small>'+esc(t.s)+'</small>':'')+'</div></div>';
  }).join('')+'</div>';
 }
+function rptChips(items){
+ return '<div class="rpt-chips">'+items.map(function(t){
+  return '<span class="rpt-chip"'+(t.title?' title="'+esc(t.title)+'"':'')+'>'+esc(t.text)+'</span>';
+ }).join('')+'</div>';
+}
+function rptSec(title,body){ return '<div class="rpt-sec"><div class="rpt-h">'+esc(title)+'</div>'+body+'</div>'; }
 function reportView(bedId){
  const bed=bedById(bedId), p=pOfBed(bed);
  if(!p) return '<a class="backlink" href="#/">← Patients</a>'+hdr('Final report','No patient on this bed','');
  const M=reportModel(p,bed.no);
  let h='<a class="backlink" href="#/bed/'+bed.id+'">← Patient file</a>';
  h+=hdr('التقرير النهائي \\ Final report',esc(p.name||'')+' · Bed '+bed.no,'<button class="pillbtn" data-act="exportrep">Export</button>');
- h+='<div class="rpt-sec"><div class="rpt-h">Patient</div>'+rptTiles(M.id)+'</div>';
- h+='<div class="rpt-sec"><div class="rpt-h">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+'</div></div>';
- h+='<div class="rpt-sec"><div class="rpt-h">History</div>';
- h+=M.hist.length?M.hist.map(function(c){
-   return '<div class="rpt-line">'+esc(c.name)+(c.tx?' — '+esc(c.tx):'')+(c.since?' — since '+esc(c.since):'')+'</div>';
-  }).join(''):'<div class="rpt-empty">—</div>';
- h+='</div>';
- h+='<div class="rpt-sec"><div class="rpt-h">Latest medicine patient on</div>';
- const ml=[];
- M.on.forEach(function(m){ ml.push('<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+(m.since?' — since '+esc(m.since):'')+'</div>'); });
- M.extra.forEach(function(d){ ml.push('<div class="rpt-line">'+esc(d)+' <span class="rpt-tag">home</span></div>'); });
- h+=ml.length?ml.join(''):'<div class="rpt-empty">—</div>';
- if(M.off.length){
-  h+='<div class="rpt-sub">Stopped</div>';
-  M.off.forEach(function(m){ h+='<div class="rpt-line dim">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+(m.until?' — until '+esc(m.until):'')+'</div>'; });
- }
- h+='</div>';
- h+='<div class="rpt-sec"><div class="rpt-h">Current condition</div>';
- h+='<div class="rpt-sub">Vitals</div>'+rptTiles(M.vit);
- h+='<div class="rpt-sub">Labs</div>';
+ h+=rptSec('Patient',rptTiles(M.id));
+ h+=rptSec('Admission','<div class="rpt-k">Reason</div><div class="rpt-p">'+(M.reason?esc(M.reason):'—')+'</div>'+
+  '<div class="rpt-k" style="margin-top:calc(6px * var(--sc))">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+'</div>');
+ h+=rptSec('Timeline',M.timeline.length?'<div class="rpt-tl">'+M.timeline.map(function(e){
+   return '<div class="rpt-ev"><div class="t">'+esc(e.when)+'</div><div class="x">'+esc(e.text)+'</div></div>';}).join('')+'</div>':'<div class="rpt-empty">—</div>');
+ let cs='<div class="rpt-sub">Vitals</div>'+rptTiles(M.vit);
+ cs+='<div class="rpt-sub">Ventilation</div><div class="rpt-p">'+esc(M.vent)+'</div>';
+ cs+='<div class="rpt-sub">Infusions</div>';
+ cs+=M.inf.length?M.inf.map(function(m){ return '<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+'</div>'; }).join(''):'<div class="rpt-empty">—</div>';
+ h+=rptSec('Current status',cs);
+ h+=rptSec('Lines and devices',M.devices.length?rptChips(M.devices.map(function(d){
+   return {text:d.name+(d.day?(' · d'+d.day):''),title:(d.since?('since '+d.since):'')};})):'<div class="rpt-empty">—</div>');
+ let ls='';
  if(M.labs.rows.length){
-  h+='<table class="rpt-table"><thead><tr><th>Lab</th><th>Adm '+(M.labs.adm||'—')+'</th>'+(M.labs.two?'<th>Latest '+(M.labs.latest||'—')+'</th>':'')+'</tr></thead><tbody>';
+  ls+='<div class="rpt-note">Admission '+esc(M.labs.adm||'—')+(M.labs.two?(' · Latest '+esc(M.labs.latest)):'')+'</div>';
+  ls+='<table class="rpt-table rpt-4"><thead><tr><th>Lab</th><th>Adm</th>'+(M.labs.two?'<th>Latest</th><th>Δ</th>':'<th>Value</th>')+'</tr></thead><tbody>';
   M.labs.rows.forEach(function(r){
-   h+='<tr><td class="n">'+esc(r.name)+'</td><td class="v'+(r.critA?' crit':'')+(r.adm?'':' emp')+'">'+(r.adm?esc(r.adm):'—')+'</td>'+
-      (M.labs.two?'<td class="v'+(r.critL?' crit':'')+(r.latest?'':' emp')+'">'+(r.latest?esc(r.latest):'—')+'</td>':'')+'</tr>';
+   if(M.labs.two){
+    ls+='<tr><td class="n">'+esc(r.name)+'</td><td class="v'+(r.critA?' crit':'')+(r.adm?'':' emp')+'">'+(r.adm?esc(r.adm):'—')+'</td>'+
+      '<td class="v'+(r.critL?' crit':'')+(r.latest?'':' emp')+'">'+(r.latest?esc(r.latest):'—')+'</td>'+
+      '<td class="d '+esc(r.dir)+'">'+(r.delta?esc(r.delta):'')+'</td></tr>';
+   } else {
+    ls+='<tr><td class="n">'+esc(r.name)+'</td><td class="v'+(r.critA?' crit':'')+(r.adm?'':' emp')+'" colspan="2">'+(r.adm?esc(r.adm):'—')+'</td></tr>';
+   }
   });
-  h+='</tbody></table>';
- } else h+='<div class="rpt-empty">—</div>';
- h+='<div class="rpt-sub">Imaging</div>';
- h+=M.img.length?M.img.map(function(r){ return '<div class="rpt-item"><div class="rpt-k">'+esc(r.k)+'</div><p>'+esc(r.text)+'</p></div>'; }).join(''):'<div class="rpt-empty">—</div>';
- h+='<div class="rpt-sub">Major events</div>';
- h+=M.evs.length?'<div class="rpt-tl">'+M.evs.map(function(e){ return '<div class="rpt-ev"><div class="t">'+esc(e.when)+'</div><div class="x">'+esc(e.text)+'</div></div>'; }).join('')+'</div>':'<div class="rpt-empty">—</div>';
- h+='</div>';
- h+='<div class="rpt-sec"><div class="rpt-h">Current plan</div>';
- h+=M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>';
- h+='</div>';
+  ls+='</tbody></table>';
+ } else ls+='<div class="rpt-empty">—</div>';
+ if(M.labs.trends.length){
+  ls+='<div class="rpt-sub">Trends</div>';
+  ls+=M.labs.trends.map(function(t){ return '<div class="rpt-line">'+esc(t.k)+'  '+esc(t.text)+'</div>'; }).join('');
+ }
+ h+=rptSec('Labs',ls);
+ let mi='<div class="rpt-sub">Current antibiotic</div>';
+ mi+=M.abx?('<div class="rpt-line">'+esc(M.abx.name)+(M.abx.day?' — day '+esc(M.abx.day):'')+(M.abx.since?' — since '+esc(M.abx.since):'')+'</div>'):'<div class="rpt-empty">—</div>';
+ if(M.pending.length) mi+='<div class="rpt-line">Waiting result: '+esc(M.pending.join(' · '))+'</div>';
+ mi+='<div class="rpt-sub">Cultures</div>';
+ mi+=M.cultures.length?M.cultures.map(function(c){
+   return '<div class="rpt-line">'+esc(c.text)+(c.when?(' <span class="rpt-tag">'+esc(c.when)+'</span>'):'')+'</div>';}).join(''):'<div class="rpt-empty">—</div>';
+ h+=rptSec('Micro and antibiotics',mi);
+ h+=rptSec('Imaging',M.img.length?M.img.map(function(r){
+   return '<div class="rpt-item"><div class="rpt-k">'+esc(r.k)+'</div><p>'+esc(r.text)+'</p></div>';}).join(''):'<div class="rpt-empty">—</div>');
+ let fn='<div class="rpt-grid rpt-grid4">'+
+  '<div class="rpt-tile"><div class="rpt-k">In</div><div class="rpt-v">'+esc(String(M.fluid.in))+'</div></div>'+
+  '<div class="rpt-tile"><div class="rpt-k">Out</div><div class="rpt-v">'+esc(String(M.fluid.out))+'</div></div>'+
+  '<div class="rpt-tile"><div class="rpt-k">Net 24 h</div><div class="rpt-v">'+(M.fluid.net>0?'+':'')+esc(String(M.fluid.net))+'</div></div>'+
+  '<div class="rpt-tile"><div class="rpt-k">Cum</div><div class="rpt-v">'+(M.fluid.cum>0?'+':'')+esc(String(M.fluid.cum))+'</div></div></div>';
+ fn+='<div class="rpt-sub">Nutrition</div>';
+ fn+=M.nutrition?('<div class="rpt-line">'+esc(M.nutrition.type||'—')+(M.nutrition.amount?' — '+esc(M.nutrition.amount):'')+'</div>'):'<div class="rpt-empty">—</div>';
+ fn+='<div class="rpt-sub">Blood sugar</div><div class="rpt-p">'+(M.sugar?esc(M.sugar)+' mg/dL':'—')+'</div>';
+ h+=rptSec('Fluids and nutrition',fn);
+ h+=rptSec('Prophylaxis',rptChips(M.proph.map(function(x){
+   return {text:x.k+': '+x.v,title:''};})));
+ h+=rptSec('History',M.hist.length?M.hist.map(function(c){
+   return '<div class="rpt-line">'+esc(c.name)+(c.tx?' — '+esc(c.tx):'')+(c.since?' — since '+esc(c.since):'')+'</div>';}).join(''):'<div class="rpt-empty">—</div>');
+ let ms=[];
+ M.on.forEach(function(m){ ms.push('<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+(m.since?' — since '+esc(m.since):'')+'</div>'); });
+ M.extra.forEach(function(d){ ms.push('<div class="rpt-line">'+esc(d)+' <span class="rpt-tag">home</span></div>'); });
+ if(!ms.length) ms.push('<div class="rpt-empty">—</div>');
+ if(M.off.length){
+  ms.push('<div class="rpt-sub">Stopped</div>');
+  ms.push(rptChips(M.off.map(function(m){ return {text:m.name+(m.until?(' · '+m.until):''),title:m.dose||''}; })));
+ }
+ h+=rptSec('Latest medicine patient on',ms.join(''));
+ h+=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
  h+='<div class="pactions"><button class="act" data-act="reppdf">Download PDF</button><button class="act" data-act="repimg">Download image</button></div>';
  return h;
 }
@@ -2723,6 +2910,10 @@ document.addEventListener('click', function(e){
  if(act==='exportjson'){ exportJSON(); return; }
  if(act==='importjson'){ importJSON(); return; }
  if(act==='resetdemo'){ if(confirm('Reset to demo data? Your edits will be lost.')){ DB=seed(); persist(); closeModal(); render(); toast('Demo data restored'); } return; }
+ if(act==='adddevice'&&p){ p.devices=p.devices||[]; p.devices.push({id:uid('dv'),name:'',date:todayISO()}); persist(); render(); return; }
+ if(act==='deldevice'&&p){ p.devices=(p.devices||[]).filter(function(x){return x.id!==ds.did;}); persist(); render(); return; }
+ if(act==='addculture'&&p){ p.cultures=p.cultures||[]; p.cultures.push({id:uid('cu'),specimen:'',date:todayISO(),result:''}); persist(); render(); return; }
+ if(act==='delculture'&&p){ p.cultures=(p.cultures||[]).filter(function(x){return x.id!==ds.cid;}); persist(); render(); return; }
  if(act==='archive'){ openArchive(); return; }
  if(act==='gcat'){ gSetCat(ds.c||'all'); return; }
  if(act==='restore'){ restorePatient(ds.enc); return; }
@@ -2771,6 +2962,8 @@ document.addEventListener('input', function(e){
   }
   return;
  }
+ if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; persist(); render(); } return; }
+ if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; persist(); render(); } return; }
  if(f.indexOf('consult.')===0){
   const c=(p.consults||[]).find(function(x){return x.id===el.getAttribute('data-kid');});
   if(c){ c[f.split('.')[1]]=v; saveSoon(); }
@@ -2891,6 +3084,8 @@ document.addEventListener('change', function(e){
  }
  if(f==='fluid.rate'||f==='fluid.hours'||f==='fluid.vol'){ persist(); render(); return; }
  if(f==='med.start'||f==='med.end'){ persist(); render(); return; }
+ if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; persist(); render(); } return; }
+ if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; persist(); render(); } return; }
  if(f.indexOf('consult.')===0){ const c=(p.consults||[]).find(function(x){return x.id===el.getAttribute('data-kid');}); if(c) c[f.split('.')[1]]=el.value; persist(); render(); return; }
  if(f==='safety.code'){ p.safety.code=el.value; saveSoon(); return; }
  if(f==='nor.trend'){ p.nor.trend=el.value; p.updatedAt=fmtDate(todayISO())+' '+nowTime(); saveSoon(); return; }
@@ -3328,30 +3523,46 @@ function finalBlocks(p,bedNo){
  B.push({t:'hero',bed:bedNo,name:p.name||'—',sub:[p.age?p.age+' y':'',p.sex,'ICU day '+icuDay(p)].filter(Boolean).join(' · '),enc:p.enc,basic:p.pres.dx||'',date:fmtDate(todayISO())});
  B.push({t:'h',text:'Patient'});
  B.push({t:'tiles',items:M.id});
- B.push({t:'h',text:'Diagnosis'});
- B.push({t:'p',text:M.dx||'—'});
+ B.push({t:'h',text:'Admission'});
+ B.push({t:'lab',text:'Reason'}); B.push({t:'p',text:M.reason||'—'});
+ B.push({t:'lab',text:'Diagnosis'}); B.push({t:'p',text:M.dx||'—'});
+ B.push({t:'h',text:'Timeline'});
+ if(M.timeline.length) B.push({t:'tl',items:M.timeline}); else B.push({t:'p',text:'—'});
+ B.push({t:'h',text:'Current status'});
+ B.push({t:'sub',text:'Vitals'}); B.push({t:'tiles',items:M.vit});
+ B.push({t:'sub',text:'Ventilation'}); B.push({t:'p',text:M.vent});
+ B.push({t:'sub',text:'Infusions'});
+ if(M.inf.length) M.inf.forEach(function(m){ B.push({t:'line',text:m.name+(m.dose?' — '+m.dose:'')}); }); else B.push({t:'p',text:'—'});
+ B.push({t:'h',text:'Lines and devices'});
+ if(M.devices.length) B.push({t:'chips',items:M.devices.map(function(d){ return d.name+(d.day?(' · d'+d.day):''); })}); else B.push({t:'p',text:'—'});
+ B.push({t:'h',text:'Labs'});
+ if(M.labs.rows.length){
+  B.push({t:'labhead',text:'Admission '+(M.labs.adm||'—')+(M.labs.two?(' · Latest '+M.labs.latest):'')});
+  B.push({t:'labtbl',two:M.labs.two,rows:M.labs.rows});
+ } else B.push({t:'p',text:'—'});
+ if(M.labs.trends.length){ B.push({t:'sub',text:'Trends'}); M.labs.trends.forEach(function(t){ B.push({t:'line',text:t.k+'  '+t.text}); }); }
+ B.push({t:'h',text:'Micro and antibiotics'});
+ B.push({t:'sub',text:'Current antibiotic'});
+ B.push({t:'line',text:M.abx?(M.abx.name+(M.abx.day?(' — day '+M.abx.day):'')+(M.abx.since?(' — since '+M.abx.since):'')):'—'});
+ if(M.pending.length) B.push({t:'line',text:'Waiting result: '+M.pending.join(' · ')});
+ B.push({t:'sub',text:'Cultures'});
+ if(M.cultures.length) M.cultures.forEach(function(c){ B.push({t:'line',text:c.text+(c.when?('  ('+c.when+')'):'')}); }); else B.push({t:'p',text:'—'});
+ B.push({t:'h',text:'Imaging'});
+ if(M.img.length) M.img.forEach(function(r){ B.push({t:'kvtop',k:r.k,v:r.text}); }); else B.push({t:'p',text:'—'});
+ B.push({t:'h',text:'Fluids and nutrition'});
+ B.push({t:'tiles',cols:4,items:[{k:'In',v:String(M.fluid.in)},{k:'Out',v:String(M.fluid.out)},{k:'Net 24 h',v:(M.fluid.net>0?'+':'')+M.fluid.net},{k:'Cum',v:(M.fluid.cum>0?'+':'')+M.fluid.cum}]});
+ B.push({t:'sub',text:'Nutrition'});
+ B.push({t:'line',text:M.nutrition?((M.nutrition.type||'—')+(M.nutrition.amount?(' — '+M.nutrition.amount):'')):'—'});
+ B.push({t:'sub',text:'Blood sugar'}); B.push({t:'line',text:M.sugar?(M.sugar+' mg/dL'):'—'});
+ B.push({t:'h',text:'Prophylaxis'});
+ B.push({t:'chips',items:M.proph.map(function(x){ return x.k+': '+x.v; })});
  B.push({t:'h',text:'History'});
- if(M.hist.length) M.hist.forEach(function(c){ B.push({t:'line',text:c.name+(c.tx?' — '+c.tx:'')+(c.since?' — since '+c.since:'')}); });
- else B.push({t:'p',text:'—'});
+ if(M.hist.length) M.hist.forEach(function(c){ B.push({t:'line',text:c.name+(c.tx?' — '+c.tx:'')+(c.since?' — since '+c.since:'')}); }); else B.push({t:'p',text:'—'});
  B.push({t:'h',text:'Latest medicine patient on'});
  if(M.on.length) M.on.forEach(function(m){ B.push({t:'line',text:m.name+(m.dose?' — '+m.dose:'')+(m.since?' — since '+m.since:'')}); });
  M.extra.forEach(function(d){ B.push({t:'line',text:d+' (home)'}); });
  if(!M.on.length&&!M.extra.length) B.push({t:'p',text:'—'});
- if(M.off.length){
-  B.push({t:'sub',text:'Stopped'});
-  M.off.forEach(function(m){ B.push({t:'line',dim:true,text:m.name+(m.dose?' — '+m.dose:'')+(m.until?' — until '+m.until:'')}); });
- }
- B.push({t:'h',text:'Current condition'});
- B.push({t:'sub',text:'Vitals'});
- B.push({t:'tiles',items:M.vit});
- B.push({t:'sub',text:'Labs'});
- if(M.labs.rows.length) B.push({t:'labtbl',two:M.labs.two,adm:M.labs.adm,latest:M.labs.latest,rows:M.labs.rows});
- else B.push({t:'p',text:'—'});
- B.push({t:'sub',text:'Imaging'});
- if(M.img.length) M.img.forEach(function(r){ B.push({t:'kvtop',k:r.k,v:r.text}); });
- else B.push({t:'p',text:'—'});
- B.push({t:'sub',text:'Major events'});
- if(M.evs.length) B.push({t:'tl',items:M.evs}); else B.push({t:'p',text:'—'});
+ if(M.off.length){ B.push({t:'sub',text:'Stopped'}); B.push({t:'chips',items:M.off.map(function(m){ return m.name+(m.until?(' · '+m.until):''); })}); }
  B.push({t:'h',text:'Current plan'});
  if(M.plan.length) B.push({t:'num',items:M.plan}); else B.push({t:'p',text:'—'});
  return B;
@@ -3368,28 +3579,43 @@ function drawCard(blocks){
  const ops=[]; let H=0;
  blocks.forEach(function(b){
   if(b.t==='hero'){ ops.push({t:'hero',b:b,h:150}); H+=150; return; }
-  if(b.t==='h'){ ops.push({t:'h',b:b,h:54}); H+=54; return; }
-  if(b.t==='sub'){ ops.push({t:'sub',b:b,h:36}); H+=36; return; }
-  if(b.t==='p'){ const lines=wrap(b.text,FF(20),CW); ops.push({t:'p',lines:lines,h:lines.length*32+10}); H+=lines.length*32+10; return; }
+  if(b.t==='h'){ ops.push({t:'h',b:b,h:46}); H+=46; return; }
+  if(b.t==='sub'){ ops.push({t:'sub',b:b,h:34}); H+=34; return; }
+  if(b.t==='lab'){ ops.push({t:'lab',b:b,h:26}); H+=26; return; }
+  if(b.t==='labhead'){ ops.push({t:'labhead',b:b,h:26}); H+=26; return; }
+  if(b.t==='chips'){
+   const gap=10, pad=14, fh=FF(18,600);
+   const rows=[]; let cur=[], cw=0;
+   (b.items||[]).forEach(function(txt){
+    ctx.font=fh; const w=ctx.measureText(String(txt)).width+pad*2;
+    if(cw+w>CW&&cur.length){ rows.push(cur); cur=[]; cw=0; }
+    cur.push({txt:String(txt),w:w}); cw+=w+gap;
+   });
+   if(cur.length) rows.push(cur);
+   const h=rows.length*44+6;
+   ops.push({t:'chips',rows:rows,gap:gap,pad:pad,h:h}); H+=h; return;
+  }
+  if(b.t==='p'){ const lines=wrap(b.text,FF(19),CW); ops.push({t:'p',lines:lines,h:lines.length*27+6}); H+=lines.length*27+6; return; }
   if(b.t==='li'){ const lines=wrap('• '+b.text,FF(20),CW); ops.push({t:'p',lines:lines,h:lines.length*32+4}); H+=lines.length*32+4; return; }
-  if(b.t==='line'){ const lines=wrap(b.text,FF(20),CW); ops.push({t:'line',lines:lines,dim:!!b.dim,h:lines.length*30+8}); H+=lines.length*30+8; return; }
+  if(b.t==='line'){ const lines=wrap(b.text,FF(19),CW); ops.push({t:'line',lines:lines,dim:!!b.dim,h:lines.length*27+5}); H+=lines.length*27+5; return; }
   if(b.t==='kv'){ const kl=wrap(b.k||'',FF(20,600),CW), vl=wrap(b.v||'',FF(20),CW); const h=kl.length*30+vl.length*30+12; ops.push({t:'kv',kl:kl,vl:vl,h:h}); H+=h; return; }
   if(b.t==='kvtop'){ const vl=wrap(b.v||'',FF(20),CW); const h=26+vl.length*30+16; ops.push({t:'kvtop',k:b.k||'',vl:vl,h:h}); H+=h; return; }
   if(b.t==='labset'){ const rows=b.rows||[]; const h=40+rows.length*34+14; ops.push({t:'labset',b:b,h:h}); H+=h; return; }
   if(b.t==='tiles'){
-   const items=b.items||[], tw=(CW-2*GAP)/3, rows=[]; let cur=[];
+   const cols=b.cols||3;
+   const items=b.items||[], tw=(CW-(cols-1)*GAP)/cols, rows=[]; let cur=[];
    items.forEach(function(it){
     if(it.wide){ if(cur.length){rows.push(cur);cur=[];} rows.push([it]); }
-    else { cur.push(it); if(cur.length===3){rows.push(cur);cur=[];} }
+    else { cur.push(it); if(cur.length===cols){rows.push(cur);cur=[];} }
    });
    if(cur.length) rows.push(cur);
-   const rh=84, h=rows.length*rh+Math.max(0,rows.length-1)*10+6;
+   const rh=74, h=rows.length*rh+Math.max(0,rows.length-1)*8+4;
    ops.push({t:'tiles',rows:rows,tw:tw,rh:rh,h:h}); H+=h; return;
   }
-  if(b.t==='labtbl'){ const rows=b.rows||[]; const h=42+rows.length*34+12; ops.push({t:'labtbl',b:b,h:h}); H+=h; return; }
+  if(b.t==='labtbl'){ const rows=b.rows||[]; const h=34+rows.length*30+10; ops.push({t:'labtbl',b:b,h:h}); H+=h; return; }
   if(b.t==='tl'){
-   const items=(b.items||[]).map(function(it){ return {when:it.when,lines:wrap(it.text,FF(20),CW-34)}; });
-   const h=items.reduce(function(a,it){return a+24+it.lines.length*28+14;},8);
+   const items=(b.items||[]).map(function(it){ return {when:it.when,lines:wrap(it.text,FF(19),CW-34)}; });
+   const h=items.reduce(function(a,it){return a+22+it.lines.length*26+10;},6);
    ops.push({t:'tl',items:items,h:h}); H+=h; return;
   }
   if(b.t==='num'){
@@ -3403,13 +3629,13 @@ function drawCard(blocks){
  const x=c.getContext('2d');
  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,c.height);
  function tile(xx,yy,ww,it){
-  x.fillStyle='#F4F7FA'; x.fillRect(xx,yy,ww,84);
+  x.fillStyle='#F4F7FA'; x.fillRect(xx,yy,ww,74);
   x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(15,700);
-  x.fillText(String(it.k||'').toUpperCase(),xx+16,yy+30);
-  x.fillStyle='#0d1b2a'; x.font=FF(26,700);
+  x.fillText(String(it.k||'').toUpperCase(),xx+14,yy+26);
+  x.fillStyle='#0d1b2a'; x.font=FF(23,700);
   const val=String(it.v||'');
-  x.fillText(val,xx+16,yy+64);
-  if(it.s){ const wv=x.measureText(val).width; x.fillStyle='#6b7a88'; x.font=FF(15,600); x.fillText(String(it.s),xx+16+wv+8,yy+64); }
+  x.fillText(val,xx+14,yy+58);
+  if(it.s){ const wv=x.measureText(val).width; x.fillStyle='#6b7a88'; x.font=FF(14,600); x.fillText(String(it.s),xx+14+wv+7,yy+58); }
  }
  let y=PAD;
  ops.forEach(function(op){
@@ -3424,16 +3650,29 @@ function drawCard(blocks){
    y+=150; return;
   }
   if(op.t==='h'){
-   x.textAlign='left'; x.fillStyle='#0d1b2a'; x.font=FF(23,700); x.fillText(op.b.text,PAD,y+30);
-   x.strokeStyle='#12a07f'; x.lineWidth=2; x.beginPath(); x.moveTo(PAD,y+42); x.lineTo(W-PAD,y+42); x.stroke();
-   y+=54; return;
+   x.textAlign='left'; x.fillStyle='#0d1b2a'; x.font=FF(22,700); x.fillText(op.b.text,PAD,y+26);
+   x.strokeStyle='#12a07f'; x.lineWidth=2; x.beginPath(); x.moveTo(PAD,y+36); x.lineTo(W-PAD,y+36); x.stroke();
+   y+=46; return;
+  }
+  if(op.t==='lab'){ x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(14,700); x.fillText(String(op.b.text||'').toUpperCase(),PAD,y+16); y+=op.h; return; }
+  if(op.t==='labhead'){ x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(16,600); x.fillText(op.b.text,PAD,y+16); y+=op.h; return; }
+  if(op.t==='chips'){
+   op.rows.forEach(function(row,ri){
+    let cx=PAD; const cy=y+6+ri*44;
+    row.forEach(function(c){
+     x.fillStyle='#F4F7FA'; x.fillRect(cx,cy,c.w,32);
+     x.textAlign='left'; x.fillStyle='#0f2233'; x.font=FF(18,600); x.fillText(c.txt,cx+op.pad,cy+22);
+     cx+=c.w+op.gap;
+    });
+   });
+   y+=op.h; return;
   }
   if(op.t==='sub'){
    x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(15,700); x.fillText(String(op.b.text||'').toUpperCase(),PAD,y+22);
    y+=36; return;
   }
-  if(op.t==='p'){ x.textAlign='left'; x.fillStyle='#1b2733'; x.font=FF(20); op.lines.forEach(function(l,i){ x.fillText(l,PAD,y+22+i*32); }); y+=op.h; return; }
-  if(op.t==='line'){ x.textAlign='left'; x.fillStyle=op.dim?'#6b7a88':'#1b2733'; x.font=FF(20); op.lines.forEach(function(l,i){ x.fillText(l,PAD,y+22+i*30); }); y+=op.h; return; }
+  if(op.t==='p'){ x.textAlign='left'; x.fillStyle='#1b2733'; x.font=FF(19); op.lines.forEach(function(l,i){ x.fillText(l,PAD,y+19+i*27); }); y+=op.h; return; }
+  if(op.t==='line'){ x.textAlign='left'; x.fillStyle=op.dim?'#6b7a88':'#1b2733'; x.font=FF(19); op.lines.forEach(function(l,i){ x.fillText(l,PAD,y+19+i*27); }); y+=op.h; return; }
   if(op.t==='kv'){
    x.textAlign='left'; x.fillStyle='#0f2233'; x.font=FF(20,600); op.kl.forEach(function(l,i){ x.fillText(l,PAD,y+22+i*30); });
    let yy=y+22+op.kl.length*30; x.fillStyle='#3a4a5a'; x.font=FF(20);
@@ -3446,24 +3685,28 @@ function drawCard(blocks){
   }
   if(op.t==='tiles'){
    op.rows.forEach(function(row,ri){
-    const ry=y+6+ri*(op.rh+10);
+    const ry=y+4+ri*(op.rh+8);
     row.forEach(function(it,ci){ tile(PAD+ci*(op.tw+GAP),ry,it.wide?CW:op.tw,it); });
    });
    y+=op.h; return;
   }
   if(op.t==='labtbl'){
-   const b=op.b, rows=b.rows||[], cx1=PAD+CW*0.66, cx2=PAD+CW-2;
-   x.fillStyle='#F7F9FB'; x.fillRect(PAD,y+4,CW,op.h-8);
-   x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(14,700); x.fillText('LAB',PAD+14,y+28);
-   x.textAlign='right'; x.fillText('ADM '+(b.adm||'—'),cx1,y+28);
-   if(b.two) x.fillText('LATEST '+(b.latest||'—'),cx2,y+28);
-   let yy=y+44;
+   const b=op.b, rows=b.rows||[];
+   const cx1=PAD+CW*0.52, cx2=PAD+CW*0.78, cx3=PAD+CW-2;
+   x.fillStyle='#F7F9FB'; x.fillRect(PAD,y+2,CW,op.h-6);
+   x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(13,700); x.fillText('LAB',PAD+14,y+22);
+   x.textAlign='right'; x.fillText('ADM',cx1,y+22);
+   if(b.two){ x.fillText('LATEST',cx2,y+22); x.fillText('CHANGE',cx3,y+22); }
+   let yy=y+34;
    rows.forEach(function(r){
-    x.textAlign='left'; x.fillStyle='#1b2733'; x.font=FF(18,600); x.fillText(r.name,PAD+14,yy+20);
-    x.textAlign='right'; x.fillStyle=r.critA?'#c0392b':'#0f2233'; x.font=FF(19,600); x.fillText(r.adm||'—',cx1,yy+20);
-    if(b.two){ x.fillStyle=r.critL?'#c0392b':'#0f2233'; x.fillText(r.latest||'—',cx2,yy+20); }
-    x.strokeStyle='#E2E8EE'; x.lineWidth=1; x.beginPath(); x.moveTo(PAD+14,yy+26); x.lineTo(PAD+CW-2,yy+26); x.stroke();
-    yy+=34;
+    x.textAlign='left'; x.fillStyle='#1b2733'; x.font=FF(17,600); x.fillText(r.name,PAD+14,yy+18);
+    x.textAlign='right'; x.fillStyle=r.critA?'#c0392b':'#0f2233'; x.font=FF(17,600); x.fillText(r.adm||'—',cx1,yy+18);
+    if(b.two){
+     x.fillStyle=r.critL?'#c0392b':'#0f2233'; x.fillText(r.latest||'—',cx2,yy+18);
+     x.fillStyle='#6b7a88'; x.font=FF(15,600); x.fillText(r.delta||'',cx3,yy+18);
+    }
+    x.strokeStyle='#E7ECF1'; x.lineWidth=1; x.beginPath(); x.moveTo(PAD+14,yy+23); x.lineTo(PAD+CW-2,yy+23); x.stroke();
+    yy+=30;
    });
    y+=op.h; return;
   }
@@ -3473,8 +3716,8 @@ function drawCard(blocks){
    op.items.forEach(function(it){
     x.fillStyle='#12a07f'; x.beginPath(); x.arc(PAD+5,yy+8,5,0,Math.PI*2); x.fill();
     x.textAlign='left'; x.fillStyle='#6b7a88'; x.font=FF(15,700); x.fillText(String(it.when||''),PAD+24,yy+13);
-    x.fillStyle='#1b2733'; x.font=FF(20); it.lines.forEach(function(l,i){ x.fillText(l,PAD+24,yy+40+i*28); });
-    yy+=24+it.lines.length*28+14;
+    x.fillStyle='#1b2733'; x.font=FF(19); it.lines.forEach(function(l,i){ x.fillText(l,PAD+24,yy+38+i*26); });
+    yy+=22+it.lines.length*26+10;
    });
    y+=op.h; return;
   }
