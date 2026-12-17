@@ -961,7 +961,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='d337111';
+const APP_BUILD='51458c1';
 let __fromStorage=false;
 function persist(){
  try{
@@ -2026,7 +2026,7 @@ function guidelinesView(){
    '<select class="in" id="gcat" style="flex:0 0 auto;max-width:48%;font-size:calc(12px * var(--sc))" onchange="gSetCat(this.value)">'+
    '<option value="all">All categories</option>'+
    cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(gCatLabel(c))+'</option>'; }).join('')+'</select>'+
-   '<div class="search" style="flex:1;margin:0"><input id="gq" placeholder="ابحث \ Search" oninput="gFilter(this.value)"></div></div>';
+   '<div class="search" style="flex:1;margin:0"><input id="gq" placeholder="Search protocols" oninput="gFilter(this.value)"></div></div>';
  h+='<div id="glist">'+list.map(function(x){
   const eg=gIsEg(x);
   const nc=gNeeds(x.id).length;
