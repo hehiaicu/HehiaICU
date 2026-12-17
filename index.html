@@ -2559,7 +2559,7 @@ document.addEventListener('change', function(e){
  }
  if(f==='fluid.rate'||f==='fluid.hours'||f==='fluid.vol'){ persist(); render(); return; }
  if(f==='med.start'||f==='med.end'){ persist(); render(); return; }
- if(f.indexOf('consult.')===0){ persist(); render(); return; }
+ if(f.indexOf('consult.')===0){ const c=(p.consults||[]).find(function(x){return x.id===el.getAttribute('data-kid');}); if(c) c[f.split('.')[1]]=el.value; persist(); render(); return; }
  if(f==='safety.code'){ p.safety.code=el.value; saveSoon(); return; }
  if(f==='nor.trend'){ p.nor.trend=el.value; p.updatedAt=fmtDate(todayISO())+' '+nowTime(); saveSoon(); return; }
  if(f==='labdate'||f==='labtime'){
