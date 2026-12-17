@@ -2110,17 +2110,17 @@ function reportView(bedId){
  const M=reportModel(p,bed.no);
  let h='<a class="backlink" href="#/bed/'+bed.id+'">← Patient file</a>';
  h+=hdr('التقرير النهائي \\ Final report',esc(p.name||'')+' · Bed '+bed.no,'<button class="pillbtn" data-act="exportrep">Export</button>');
- h+=rptSec('Patient',rptTiles(M.id));
- h+=rptSec('Admission','<div class="rpt-k">Reason</div><div class="rpt-p">'+(M.reason?esc(M.reason):'—')+'</div>'+
+ const sPatient=rptSec('Patient',rptTiles(M.id));
+ const sAdm=rptSec('Admission','<div class="rpt-k">Reason</div><div class="rpt-p">'+(M.reason?esc(M.reason):'—')+'</div>'+
   '<div class="rpt-k" style="margin-top:calc(6px * var(--sc))">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+(M.course?' <span class="cchip '+M.course.key+'">'+esc(M.course.label)+'</span>':'')+'</div>');
- h+=rptSec('Timeline',M.timeline.length?'<div class="rpt-tl">'+M.timeline.map(function(e){
+ const sTl=rptSec('Timeline',M.timeline.length?'<div class="rpt-tl">'+M.timeline.map(function(e){
    return '<div class="rpt-ev"><div class="t">'+esc(e.when)+'</div><div class="x">'+esc(e.text)+'</div></div>';}).join('')+'</div>':'<div class="rpt-empty">—</div>');
  let cs='<div class="rpt-sub">Vitals</div>'+rptTiles(M.vit);
  cs+='<div class="rpt-sub">Ventilation</div><div class="rpt-p">'+esc(M.vent)+'</div>';
  cs+='<div class="rpt-sub">Infusions</div>';
  cs+=M.inf.length?M.inf.map(function(m){ return '<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+'</div>'; }).join(''):'<div class="rpt-empty">—</div>';
- h+=rptSec('Current status',cs);
- h+=rptSec('Lines and devices',M.devices.length?rptChips(M.devices.map(function(d){
+ const sCur=rptSec('Current status',cs);
+ const sDev=rptSec('Lines and devices',M.devices.length?rptChips(M.devices.map(function(d){
    return {text:d.name+(d.day?(' · d'+d.day):''),title:(d.since?('since '+d.since):'')};})):'<div class="rpt-empty">—</div>');
  let ls='';
  if(M.labs.rows.length){
@@ -2141,15 +2141,15 @@ function reportView(bedId){
   ls+='<div class="rpt-sub">Trends</div>';
   ls+=M.labs.trends.map(function(t){ return '<div class="rpt-line">'+esc(t.k)+'  '+esc(t.text)+'</div>'; }).join('');
  }
- h+=rptSec('Labs',ls);
+ const sLabs=rptSec('Labs',ls);
  let mi='<div class="rpt-sub">Current antibiotic</div>';
  mi+=M.abx?('<div class="rpt-line">'+esc(M.abx.name)+(M.abx.day?' — day '+esc(M.abx.day):'')+(M.abx.since?' — since '+esc(M.abx.since):'')+'</div>'):'<div class="rpt-empty">—</div>';
  if(M.pending.length) mi+='<div class="rpt-line">Waiting result: '+esc(M.pending.join(' · '))+'</div>';
  mi+='<div class="rpt-sub">Cultures</div>';
  mi+=M.cultures.length?M.cultures.map(function(c){
    return '<div class="rpt-line">'+esc(c.text)+(c.when?(' <span class="rpt-tag">'+esc(c.when)+'</span>'):'')+'</div>';}).join(''):'<div class="rpt-empty">—</div>';
- h+=rptSec('Micro and antibiotics',mi);
- h+=rptSec('Imaging',M.img.length?M.img.map(function(r){
+ const sMic=rptSec('Micro and antibiotics',mi);
+ const sImg=rptSec('Imaging',M.img.length?M.img.map(function(r){
    return '<div class="rpt-item"><div class="rpt-k">'+esc(r.k)+'</div><p>'+esc(r.text)+'</p></div>';}).join(''):'<div class="rpt-empty">—</div>');
  let fn='<div class="rpt-grid rpt-grid4">'+
   '<div class="rpt-tile"><div class="rpt-k">In</div><div class="rpt-v">'+esc(String(M.fluid.in))+'</div></div>'+
@@ -2159,10 +2159,10 @@ function reportView(bedId){
  fn+='<div class="rpt-sub">Nutrition</div>';
  fn+=M.nutrition?('<div class="rpt-line">'+esc(M.nutrition.type||'—')+(M.nutrition.amount?' — '+esc(M.nutrition.amount):'')+'</div>'):'<div class="rpt-empty">—</div>';
  fn+='<div class="rpt-sub">Blood sugar</div><div class="rpt-p">'+(M.sugar?esc(M.sugar)+' mg/dL':'—')+'</div>';
- h+=rptSec('Fluids and nutrition',fn);
- h+=rptSec('Prophylaxis',rptChips(M.proph.map(function(x){
+ const sFl=rptSec('Fluids and nutrition',fn);
+ const sPr=rptSec('Prophylaxis',rptChips(M.proph.map(function(x){
    return {text:x.k+': '+x.v,title:''};})));
- h+=rptSec('History',M.hist.length?M.hist.map(function(c){
+ const sHist=rptSec('History',M.hist.length?M.hist.map(function(c){
    return '<div class="rpt-line">'+esc(c.name)+(c.tx?' — '+esc(c.tx):'')+(c.since?' — since '+esc(c.since):'')+(c.ctl?' — '+esc(c.ctl):'')+'</div>';}).join(''):'<div class="rpt-empty">—</div>');
  let ms=[];
  M.on.forEach(function(m){ ms.push('<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+(m.since?' — since '+esc(m.since):'')+'</div>'); });
@@ -2172,8 +2172,9 @@ function reportView(bedId){
   ms.push('<div class="rpt-sub">Stopped</div>');
   ms.push(rptChips(M.off.map(function(m){ return {text:m.name+(m.until?(' · '+m.until):''),title:m.dose||''}; })));
  }
- h+=rptSec('Latest medicine patient on',ms.join(''));
- h+=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
+ const sMed=rptSec('Latest medicine patient on',ms.join(''));
+ const sPlan=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
+ h+=sPatient+sHist+sMed+sAdm+sTl+sCur+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan;
  h+='<div class="pactions"><button class="act" data-act="reppdf">Download PDF</button><button class="act" data-act="repimg">Download image</button></div>';
  return h;
 }
@@ -3598,6 +3599,13 @@ function finalBlocks(p,bedNo){
  B.push({t:'hero',bed:bedNo,name:p.name||'—',sub:[p.age?p.age+' y':'',p.sex,'ICU day '+icuDay(p)].filter(Boolean).join(' · '),enc:p.enc,basic:p.pres.dx||'',date:fmtDate(todayISO())});
  B.push({t:'h',text:'Patient'});
  B.push({t:'tiles',items:M.id});
+ B.push({t:'h',text:'History'});
+ if(M.hist.length) M.hist.forEach(function(c){ B.push({t:'line',text:c.name+(c.tx?' — '+c.tx:'')+(c.since?' — since '+c.since:'')+(c.ctl?' — '+c.ctl:'')}); }); else B.push({t:'p',text:'—'});
+ B.push({t:'h',text:'Latest medicine patient on'});
+ if(M.on.length) M.on.forEach(function(m){ B.push({t:'line',text:m.name+(m.dose?' — '+m.dose:'')+(m.since?' — since '+m.since:'')}); });
+ M.extra.forEach(function(d){ B.push({t:'line',text:d+' (home)'}); });
+ if(!M.on.length&&!M.extra.length) B.push({t:'p',text:'—'});
+ if(M.off.length){ B.push({t:'sub',text:'Stopped'}); B.push({t:'chips',items:M.off.map(function(m){ return m.name+(m.until?(' · '+m.until):''); })}); }
  B.push({t:'h',text:'Admission'});
  B.push({t:'lab',text:'Reason'}); B.push({t:'p',text:M.reason||'—'});
  B.push({t:'lab',text:'Diagnosis'}); B.push({t:'p',text:M.dx||'—'});
@@ -3632,13 +3640,6 @@ function finalBlocks(p,bedNo){
  B.push({t:'sub',text:'Blood sugar'}); B.push({t:'line',text:M.sugar?(M.sugar+' mg/dL'):'—'});
  B.push({t:'h',text:'Prophylaxis'});
  B.push({t:'chips',items:M.proph.map(function(x){ return x.k+': '+x.v; })});
- B.push({t:'h',text:'History'});
- if(M.hist.length) M.hist.forEach(function(c){ B.push({t:'line',text:c.name+(c.tx?' — '+c.tx:'')+(c.since?' — since '+c.since:'')+(c.ctl?' — '+c.ctl:'')}); }); else B.push({t:'p',text:'—'});
- B.push({t:'h',text:'Latest medicine patient on'});
- if(M.on.length) M.on.forEach(function(m){ B.push({t:'line',text:m.name+(m.dose?' — '+m.dose:'')+(m.since?' — since '+m.since:'')}); });
- M.extra.forEach(function(d){ B.push({t:'line',text:d+' (home)'}); });
- if(!M.on.length&&!M.extra.length) B.push({t:'p',text:'—'});
- if(M.off.length){ B.push({t:'sub',text:'Stopped'}); B.push({t:'chips',items:M.off.map(function(m){ return m.name+(m.until?(' · '+m.until):''); })}); }
  B.push({t:'h',text:'Current plan'});
  if(M.plan.length) B.push({t:'num',items:M.plan}); else B.push({t:'p',text:'—'});
  return B;
