@@ -554,7 +554,7 @@ const P=(o)=>Object.assign({
  labs:[],rad:[],events:[],plans:[],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
  slots:{x1:'',x2:''},status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:''
 },o);
-const bed=(no,pid)=>({id:'bed-'+no,no:String(no),pid:pid||null});
+const bed=(no,pid,pl)=>Object.assign({id:'bed-'+no,no:String(no),pid:pid||null},pl||{});
 const pts={}; const add=p=>{pts[p.enc]=p;};
 
 add(P({enc:'ENC-7K2A',name:'Ahmed M.',age:'62',sex:'Male',weight:'78',basic:'Post CABG day 2',adm:'2026-12-15',
@@ -648,7 +648,7 @@ add(P({enc:'ENC-5J8E',name:'Mahmoud O.',age:'45',sex:'Male',weight:'76',basic:'I
 
 return {
  v:1,
- beds:[bed(1,'ENC-7K2A'),bed(2,'ENC-4M9B'),bed(3,'ENC-8T3C'),bed(4,'ENC-2W6D'),bed(5,'ENC-5J8E'),bed(6),bed(7),bed(8)],
+ beds:[bed(1,'ENC-7K2A',{floor:'دور أول',section:'A',grp:'A'}),bed(2,'ENC-4M9B',{floor:'دور أول',section:'A',grp:'B'}),bed(3,'ENC-8T3C',{floor:'دور أول',section:'B',grp:'A'}),bed(4,'ENC-2W6D',{floor:'دور أول',section:'B',grp:'B'}),bed(5,'ENC-5J8E',{floor:'دور تاني',section:'A',grp:'A'}),bed(6,null,{floor:'دور تاني',section:'A',grp:'B'}),bed(7,null,{floor:'دور تاني',section:'B',grp:'A'}),bed(8,null,{floor:'دور تاني',section:'B',grp:'B'})],
  patients:pts, archive:[]
 };
 }
