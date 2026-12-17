@@ -458,6 +458,7 @@ html,body{font-size:calc(17px * var(--sc))}
 .rembar{background:#1d2a3a;border:calc(1px * var(--sc)) solid #2f5473;border-radius:calc(10px * var(--sc));padding:calc(9px * var(--sc));margin-bottom:calc(9px * var(--sc));display:flex;flex-direction:column;gap:calc(7px * var(--sc))}
 .rembar b{font-size:calc(11.5px * var(--sc));color:#9fd8ff;font-weight:600;line-height:1.35}
 .rembar .remrow{display:flex;gap:calc(6px * var(--sc));flex-wrap:wrap}
+.rembar .remrow .btn{width:auto;flex:0 0 auto;padding:calc(6px * var(--sc)) calc(9px * var(--sc));font-size:calc(11px * var(--sc))}
 .vaso{padding:calc(7px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #1e3446}
 .vaso:first-of-type{border-top:0;padding-top:0}
 .vaso .vname{font-size:calc(11px * var(--sc));color:#9fd8ff;font-weight:600;margin-bottom:calc(4px * var(--sc))}
@@ -1035,9 +1036,8 @@ function careView(){
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
   '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
  h+=DEMO;
- const grps=[];
+ const grps=['A','B','C'];
  beds.forEach(function(b){ const p=pOfBed(b); const g=String((p&&p.grp)||b.grp||'').trim(); if(g&&grps.indexOf(g)<0) grps.push(g); });
- grps.sort();
  const F=UI.bedFilter||{};
  if(grps.length){
   h+='<div class="fbars"><div class="fbar fletters">'+
