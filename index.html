@@ -968,7 +968,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='0002354';
+const APP_BUILD='a8c5a14';
 let __fromStorage=false;
 function persist(){
  try{
@@ -1197,7 +1197,26 @@ window.addEventListener('focus', dayTick);
 window.addEventListener('pageshow', dayTick);
 function growTA(el){ if(!el||el.tagName!=='TEXTAREA') return; el.style.height='auto'; const h=Math.max(el.scrollHeight, 40); el.style.height=(h+4)+'px'; }
 function growTAs(root){ (root||document).querySelectorAll('textarea.ta').forEach(function(t){ growTA(t); }); }
+let __lastInput=0, __pendingRender=false, __pendingT=null;
+document.addEventListener('input', function(){ __lastInput=Date.now(); }, true);
+function __typingInApp(){
+ try{ const a=document.activeElement; if(!a) return false;
+  const tg=String(a.tagName||'').toUpperCase();
+  if(tg!=='INPUT'&&tg!=='TEXTAREA'&&tg!=='SELECT') return false;
+  return !!(a.closest&&a.closest('#app'));
+ }catch(e){ return false; }
+}
 function render(){
+ if(__typingInApp() && (Date.now()-__lastInput)<900){
+  __pendingRender=true;
+  if(!__pendingT){ __pendingT=setTimeout(function(){ __pendingT=null;
+   if(__pendingRender && !__typingInApp()){ __pendingRender=false; try{ renderCore(); }catch(e){} }
+  },950); }
+  return;
+ }
+ renderCore();
+}
+function renderCore(){
  rollDays(); maybeNotify();
  const path=currentRoute();
  let html='', tab='patients';
@@ -3061,6 +3080,10 @@ mountScaleCtl();
 function curBed(){ const r=currentRoute(); return r.indexOf('/bed/')===0?bedById(r.slice(5)):(r.indexOf('/report/')===0?bedById(r.slice(8)):null); }
 function curP(){ return pOfBed(curBed()); }
 function openModal(html){ $('#modal').innerHTML='<div class="modal"><div class="box">'+html+'</div></div>'; }
+document.addEventListener('focusin', function(e){
+ const t=e.target; if(!t||!t.closest||!t.closest('.modal')) return;
+ setTimeout(function(){ try{ if(t.isConnected) t.scrollIntoView({block:'center',behavior:'smooth'}); }catch(err){} }, 320);
+});
 function closeModal(){ $('#modal').innerHTML=''; }
 function setPath(o,path,val){ const parts=path.split('.'); let t=o; for(let i=0;i<parts.length-1;i++){ t[parts[i]]=t[parts[i]]||{}; t=t[parts[i]]; } t[parts[parts.length-1]]=val; }
 
@@ -3335,9 +3358,9 @@ document.addEventListener('input', function(e){
   }
   return;
  }
- if(f==='chronic.ctl'){ const cc=(p.history.chronic||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cc){ cc.ctl=el.value; persist(); render(); } return; }
- if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; persist(); render(); } return; }
- if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; persist(); render(); } return; }
+ if(f==='chronic.ctl'){ const cc=(p.history.chronic||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cc){ cc.ctl=el.value; saveSoon(); } return; }
+ if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; saveSoon(); } return; }
+ if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; saveSoon(); } return; }
  if(f.indexOf('consult.')===0){
   const c=(p.consults||[]).find(function(x){return x.id===el.getAttribute('data-kid');});
   if(c){ c[f.split('.')[1]]=v; saveSoon(); }
@@ -3472,9 +3495,9 @@ document.addEventListener('change', function(e){
  }
  if(f==='fluid.rate'||f==='fluid.hours'||f==='fluid.vol'){ persist(); render(); return; }
  if(f==='med.start'||f==='med.end'){ persist(); render(); return; }
- if(f==='chronic.ctl'){ const cc=(p.history.chronic||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cc){ cc.ctl=el.value; persist(); render(); } return; }
- if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; persist(); render(); } return; }
- if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; persist(); render(); } return; }
+ if(f==='chronic.ctl'){ const cc=(p.history.chronic||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cc){ cc.ctl=el.value; saveSoon(); } return; }
+ if(f.indexOf('device.')===0){ const dv=(p.devices||[]).find(function(x){return x.id===el.getAttribute('data-did');}); if(dv){ dv[f.split('.')[1]]=el.value; saveSoon(); } return; }
+ if(f.indexOf('culture.')===0){ const cu=(p.cultures||[]).find(function(x){return x.id===el.getAttribute('data-cid');}); if(cu){ cu[f.split('.')[1]]=el.value; saveSoon(); } return; }
  if(f.indexOf('consult.')===0){ const c=(p.consults||[]).find(function(x){return x.id===el.getAttribute('data-kid');}); if(c) c[f.split('.')[1]]=el.value; persist(); render(); return; }
  if(f==='safety.code'){ p.safety.code=el.value; saveSoon(); return; }
  if(f==='nor.trend'){ p.nor.trend=el.value; p.updatedAt=fmtDate(todayISO())+' '+nowTime(); saveSoon(); return; }
@@ -3590,6 +3613,7 @@ function openNewPatient(bedId){
  '<input class="in" id="np-basic" placeholder="One-line summary" style="margin-bottom:11px">'+
  '<button class="btn green" data-act="createnp" data-bed="'+bedId+'">Admit</button>'+
  '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">Cancel</button>');
+ try{ setTimeout(function(){ const n=document.getElementById('np-name'); if(n&&n.isConnected) n.focus(); },120); }catch(e){}
 }
 document.addEventListener('click', function(e){
  const el=e.target.closest('[data-act="createnp"]'); if(!el) return;
