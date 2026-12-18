@@ -265,6 +265,8 @@ details.old>summary::-webkit-details-marker{display:none}
 .bal .badge{flex:none;font-size:calc(10.5px * var(--sc));border-radius:calc(7px * var(--sc));padding:calc(2px * var(--sc)) calc(8px * var(--sc));background:var(--orange);color:#fff;font-weight:600}
 .bal .bp{font-size:calc(13px * var(--sc));line-height:1.6;color:#cddced;margin-top:calc(6px * var(--sc));white-space:pre-wrap}
 /* guidelines */
+.citem .t .gsum{display:block;font-size:calc(11.5px * var(--sc));color:#cfe0ee;line-height:1.3;margin-top:calc(1px * var(--sc))}
+.citem .t .gsrc{display:inline;color:#5f7488;font-size:calc(10px * var(--sc));white-space:nowrap}
 .gsteps{margin:0;padding-inline-start:calc(18px * var(--sc))}
 .gsteps li{font-size:calc(12.5px * var(--sc));line-height:1.6;margin:calc(5px * var(--sc)) 0}
 .glist{margin:0;padding-inline-start:calc(16px * var(--sc))}
@@ -1164,7 +1166,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-18.7';
+const APP_BUILD='2026-12-18.8';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
@@ -2455,9 +2457,11 @@ function guidelinesView(){
  if(v==='g'){
   const egRefsG=refs.filter(function(g){return g.tier==='egyptian';}), intlG=refs.filter(function(g){return g.tier!=='egyptian';});
   const rowG=function(g){
-   return '<a class="citem gref" data-search="'+esc((g.title_en+' '+g.org+' '+(g.covers_en||'')).toLowerCase())+'" href="'+esc(g.url||'#')+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(g.title_en)+'</b>'+
-    '<span class="src2">'+esc(g.org)+' · '+esc(String(g.year))+'</span>'+
-    (g.covers_en?'<span class="src2">'+esc(g.covers_en)+'</span>':'')+'</div><div class="ar">↗</div></a>';
+   const sum=String(g.sum_en||g.covers_en||'');
+   const org=String(g.org_short||g.org||'');
+   const y=String(g.year), meta=org+(String(g.title_en).indexOf(y)>=0?'':' '+y);
+   return '<a class="citem gref" data-search="'+esc((g.title_en+' '+g.org+' '+sum+' '+(g.covers_en||'')).toLowerCase())+'" href="'+esc(g.url||'#')+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(g.title_en)+'</b>'+
+    (sum?'<span class="gsum">'+esc(sum)+' <span class="gsrc">· '+esc(meta)+'</span></span>':'<span class="src2">'+esc(g.org)+' · '+esc(String(g.year))+'</span>')+'</div><div class="ar">↗</div></a>';
   };
   h+='<div class="search" style="margin-bottom:calc(9px * var(--sc))"><input id="gq2" placeholder="Search guidelines" oninput="gRefFilter(this.value)"></div>';
   h+='<div class="scard" id="gref-eg"><div class="scard-h"><b>Egyptian (EHC/EDA)</b><span class="num">'+egRefsG.length+'</span></div>'+(egRefsG.length?egRefsG.map(rowG).join(''):'<div class="empty">—</div>')+'</div>';

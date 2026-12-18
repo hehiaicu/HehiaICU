@@ -1613,7 +1613,7 @@ window.PROTOCOLS = {
    "covers_ar": "حزمة الساعة الأولى، السوائل، الفازوبريسر، الستيرويد، التحكم في المصدر، التهوية، ECMO",
    "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1462/mod_book/intro/Management%20of%20Sepsis%20and%20Septic%20Shock%202026.pdf",
    "covers_en": "Hour-1 bundle, fluids, vasopressor, steroid, source control, ventilation, ECMO"
-  },
+  ,sum_en:'Hour-1 bundle through to source control: fluids, vasopressors, steroids, ventilation, ECMO.',org_short:'EHC'},
   {
    "id": "ehc_vap",
    "title_ar": "الوقاية من الالتهاب الرئوي المرتبط بالمنفس",
@@ -1625,7 +1625,7 @@ window.PROTOCOLS = {
    "covers_ar": "حزمة VAP للبالغين والأطفال (مبنية على SHEA/IDSA 2022)",
    "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1427/mod_book/intro/Prevention%20of%20Ventilator%20associated%20Pneumonia.pdf",
    "covers_en": "Adult and paediatric VAP bundle (built on SHEA/IDSA 2022)"
-  },
+  ,sum_en:'VAP prevention bundle for adults and children, built on SHEA/IDSA 2022.',org_short:'EHC'},
   {
    "id": "ehc_epilepsy",
    "title_ar": "إدارة الصرع في مصر — قسم الحالة الصرعية",
@@ -1637,7 +1637,7 @@ window.PROTOCOLS = {
    "covers_ar": "تعريف SE، البنزوديازيبين، الخط التاني، refractory وsuper-refractory SE بالجرعات",
    "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=3945&id=631",
    "covers_en": "Definition of SE, benzodiazepines, second line, refractory and super-refractory SE with doses"
-  },
+  ,sum_en:'Status epilepticus: benzodiazepines, then second line, then refractory SE, with doses.',org_short:'EHC'},
   {
    "id": "ehc_icu_admission",
    "title_ar": "دخول وخروج وفرز العناية المركزة",
@@ -1649,7 +1649,7 @@ window.PROTOCOLS = {
    "covers_ar": "معايير الدخول والخروج والفرز",
    "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1345/mod_book/intro/intensive%20care%20unit%20admission%2C%20discharge%2C%20and%20triage..pdf",
    "covers_en": "Admission, discharge and triage criteria"
-  },
+  ,sum_en:'Who gets an ICU bed, who can move out, and how to triage when beds are short.',org_short:'EHC'},
   {
    "id": "ehc_dka",
    "title_ar": "الحماض الكيتوني السكري (نطاق أطفال)",
@@ -1661,7 +1661,7 @@ window.PROTOCOLS = {
    "covers_ar": "DKA عند الأطفال: سوائل، إنسولين، بوتاسيوم، bicarbonate — للمقارنة مع JBDS للبالغين",
    "url": "https://lms.ehc.gov.eg/lms/pluginfile.php/1261/mod_book/intro/Diabetic%20Ketoacidosis%20.pdf",
    "covers_en": "Paediatric DKA: fluids, insulin, potassium, bicarbonate - for comparison with JBDS for adults"
-  },
+  ,sum_en:'Paediatric DKA: fluids, insulin, potassium, bicarbonate, to compare with JBDS for adults.',org_short:'EHC'},
   {
    "id": "ehc_massive_bleeding",
    "title_ar": "التعامل مع النزيف الجماعي في المصابين المتعددين",
@@ -1673,7 +1673,7 @@ window.PROTOCOLS = {
    "covers_ar": "بروتوكول النزيف الجماعي ونقل المكونات",
    "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?chapterid=4986&id=724",
    "covers_en": "Massive bleeding protocol and component transfusion"
-  },
+  ,sum_en:'Massive bleeding protocol and component transfusion in the polytrauma patient.',org_short:'EHC'},
   {
    "id": "ehc_icu_infection",
    "title_ar": "الوقاية من العدوى في العناية المركزة",
@@ -1685,7 +1685,7 @@ window.PROTOCOLS = {
    "covers_ar": "حزمة منع العدوى المرتبطة بالعناية (CLABSI/CAUTI/VAP)",
    "url": "https://lms.ehc.gov.eg/lms/mod/book/view.php?id=750",
    "covers_en": "Bundle for preventing intensive-care-associated infection (CLABSI/CAUTI/VAP)"
-  },
+  ,sum_en:'One bundle for the three main ICU infections: CLABSI, CAUTI and VAP.',org_short:'EHC'},
   {
    "id": "eda_antimicrobial_formulary",
    "title_ar": "الفورمولاري المصري للمضادات الميكروبية 2023",
@@ -1697,7 +1697,7 @@ window.PROTOCOLS = {
    "covers_ar": "جرعات وتعديل الكلى للمضادات المتاحة في مصر + تصنيف AWaRe",
    "url": "https://edaegypt.gov.eg/media/qzvhzsrl/egyptian-national-antimicrobial-formulary-2023-v1.pdf",
    "covers_en": "Doses and renal adjustment of antimicrobials available in Egypt + AWaRe classification"
-  },
+  ,sum_en:'Doses and renal adjustment of antimicrobials available in Egypt, with AWaRe groups.',org_short:'EDA'},
   {
    "id": "eda_mdro",
    "title_ar": "الدليل القومي لاستخدام المضادات في عدوى MDR",
@@ -1709,7 +1709,7 @@ window.PROTOCOLS = {
    "covers_ar": "سياسة المضادات في العدوى المقاومة",
    "url": "https://www.edaegypt.gov.eg/media/me5bwkal/guide-line-national-guidance-for-antimicrobial-use-in-infections-mdros.pdf",
    "covers_en": "Antimicrobial policy in resistant infections"
-  },
+  ,sum_en:'Antimicrobial policy in infections caused by resistant organisms.',org_short:'EDA'},
   {
    "id": "eda_antibiogram",
    "title_ar": "دليل الأنتيبيوجرام المصري",
@@ -1721,7 +1721,7 @@ window.PROTOCOLS = {
    "covers_ar": "أنماط الحساسية المحلية",
    "url": "https://edaegypt.gov.eg/media/joqnsv4i/guidance-final-antibiogram_-27-july.pdf",
    "covers_en": "Local susceptibility patterns"
-  },
+  ,sum_en:'How to use local susceptibility patterns when choosing an empiric antibiotic.',org_short:'EDA'},
   {
    "id": "eda_amr_monitoring",
    "title_ar": "الدليل القومي لمراقبة استخدام المضادات",
@@ -1733,7 +1733,7 @@ window.PROTOCOLS = {
    "covers_ar": "مراقبة الاستهلاك والاستخدام الرشيد",
    "url": "https://edaegypt.gov.eg/media/2sbj3bqj/6-national-guidance-of-antimicrobial-monitoring_3.pdf",
    "covers_en": "Consumption monitoring and rational use"
-  },
+  ,sum_en:'Tracking antimicrobial consumption and keeping use rational.',org_short:'EDA'},
   {
    "id": "eda_drug_formulary",
    "title_ar": "الفورمولاري المصري للأدوية (فصول: القلب، الغدد، العصبي، الجهاز الهضمي)",
@@ -1745,7 +1745,7 @@ window.PROTOCOLS = {
    "covers_ar": "جرعات الأدوية المتاحة في مصر — المرجع لجرعات التسكين والفازوبريسر",
    "url": "https://dev.edaegypt.gov.eg/en/the-regulatory-reference-of-the-egyptian-drug-authority-eda/the-egyptian-drug-formulary/",
    "covers_en": "Doses of drugs available in Egypt - the reference for analgesia and vasopressor doses"
-  },
+  ,sum_en:'Doses of drugs available in Egypt; the source of the analgesia and vasopressor doses here.',org_short:'EDA'},
   {
    "id": "ssc_2021",
    "title_ar": "حملة النجاة من الإنتان 2021",
@@ -1757,7 +1757,7 @@ window.PROTOCOLS = {
    "covers_ar": "مرجع الإنتان الأساسي: السوائل، الفازوبريسر، الستيرويد، النقل، السكر",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/",
    "covers_en": "The primary sepsis reference: fluids, vasopressor, steroid, transfusion, glucose"
-  },
+  ,sum_en:'The main sepsis reference: fluids, vasopressors, steroids, transfusion, glucose.',org_short:'SCCM/ESICM'},
   {
    "id": "ardsnet",
    "title_ar": "بروتوكول ARDSnet للتهوية",
@@ -1769,7 +1769,7 @@ window.PROTOCOLS = {
    "covers_ar": "VT، Pplat، pH، جدول PEEP/FiO2",
    "url": "https://www.ardsnet.org/files/ventilator_protocol_2008-07.pdf",
    "covers_en": "VT, Pplat, pH, PEEP/FiO2 table"
-  },
+  ,sum_en:'Lung-protective ventilation: tidal volume, plateau pressure, pH and the PEEP/FiO2 table.',org_short:'ARDSNet'},
   {
    "id": "kdigo_aki",
    "title_ar": "دليل KDIGO لإصابة الكلى الحادة",
@@ -1781,7 +1781,7 @@ window.PROTOCOLS = {
    "covers_ar": "تعريف ومراحل AKI، بدء RRT، جرعة CRRT",
    "url": "https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf",
    "covers_en": "AKI definition and stages, starting RRT, CRRT dose"
-  },
+  ,sum_en:'AKI definition and stages, when to start RRT and the CRRT dose.',org_short:'KDIGO'},
   {
    "id": "ukka_hyperk",
    "title_ar": "دليل فرط البوتاسيوم",
@@ -1793,7 +1793,7 @@ window.PROTOCOLS = {
    "covers_ar": "كالسيوم، إنسولين-جلوكوز، سالبوتامول، binders، غسيل",
    "url": "https://www.ukkidney.org/wp-content/uploads/drupal-archive/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223_0.pdf",
    "covers_en": "Calcium, insulin-glucose, salbutamol, binders, dialysis"
-  },
+  ,sum_en:'High potassium step by step: calcium, insulin-glucose, salbutamol, binders, dialysis.',org_short:'UKKA'},
   {
    "id": "jbds_dka",
    "title_ar": "دليل DKA للبالغين",
@@ -1805,7 +1805,7 @@ window.PROTOCOLS = {
    "covers_ar": "سوائل، FRIII، بوتاسيوم، معايير الشفاء",
    "url": "https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_02_DKA_Guideline_with_QR_code_March_2023.pdf",
    "covers_en": "Fluids, FRIII, potassium, resolution criteria"
-  },
+  ,sum_en:'Adult DKA: fluids, fixed-rate insulin, potassium and the criteria for resolution.',org_short:'JBDS'},
   {
    "id": "erbp_hyponatremia",
    "title_ar": "دليل نقص الصوديوم",
@@ -1817,7 +1817,7 @@ window.PROTOCOLS = {
    "covers_ar": "3% saline، حدود التصحيح، desmopressin",
    "url": "https://www.european-renal-best-practice.org/sites/default/files/u33/short%20version%20hyponatraemia%20English%20FINAL.pdf",
    "covers_en": "3% saline, correction limits, desmopressin"
-  },
+  ,sum_en:'Low sodium: 3% saline, the correction limits, and when desmopressin is used.',org_short:'ERBP/ERC-ESICM'},
   {
    "id": "nice_cg141",
    "title_ar": "نزيف الجهاز الهضمي العلوي",
@@ -1829,7 +1829,7 @@ window.PROTOCOLS = {
    "covers_ar": "المنظار، PPI، terlipressin، الصفائح",
    "url": "https://www.nice.org.uk/guidance/CG141/chapter/recommendations",
    "covers_en": "Endoscopy, PPI, terlipressin, platelets"
-  },
+  ,sum_en:'Upper GI bleeding: endoscopy timing, PPI, terlipressin and platelets.',org_short:'NICE'},
   {
    "id": "acg_ugib",
    "title_ar": "دليل ACG للنزيف الهضمي العلوي",
@@ -1841,7 +1841,7 @@ window.PROTOCOLS = {
    "covers_ar": "نقل الدم، جرعة PPI، erythromycin",
    "url": "https://med.emory.edu/departments/medicine/_documents/obineme-acg-clinical-guideline--ugib.pdf",
    "covers_en": "Transfusion, PPI dose, erythromycin"
-  },
+  ,sum_en:'Upper GI and ulcer bleeding: transfusion threshold, PPI dose, erythromycin.',org_short:'ACG'},
   {
    "id": "nice_ng217",
    "title_ar": "دليل الصرع والحالة الصرعية",
@@ -1853,7 +1853,7 @@ window.PROTOCOLS = {
    "covers_ar": "تعريف 5 دقايق، بنزوديازيبين، خط تاني، خط تالت",
    "url": "https://www.nice.org.uk/guidance/NG217/chapter/7-treating-status-epilepticus-repeated-or-cluster-seizures-and-prolonged-seizures",
    "covers_en": "5-minute definition, benzodiazepines, second line, third line"
-  },
+  ,sum_en:'Epilepsy: the 5-minute definition, benzodiazepines, then second and third line.',org_short:'NICE'},
   {
    "id": "ncs_se",
    "title_ar": "دليل الحالة الصرعية",
@@ -1865,7 +1865,7 @@ window.PROTOCOLS = {
    "covers_ar": "جدول جرعات كل مضادات الحالة الصرعية",
    "url": "https://www.neurocriticalcare.org/Portals/0/Docs/Resources/SE_Guidelines_NCS_0412.pdf",
    "covers_en": "Dose table for all status epilepticus drugs"
-  },
+  ,sum_en:'A dose table for every drug used in status epilepticus.',org_short:'NCS'},
   {
    "id": "padis_2018",
    "title_ar": "دليل التسكين والتهدئة والهذيان",
@@ -1877,7 +1877,7 @@ window.PROTOCOLS = {
    "covers_ar": "light sedation، اختيار الأدوية، delirium",
    "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-prevention-and-management-of-pa",
    "covers_en": "Light sedation, drug choice, delirium"
-  },
+  ,sum_en:'Light sedation, which drug to pick, and how to handle delirium.',org_short:'SCCM'},
   {
    "id": "ats_accp_liberation",
    "title_ar": "الفصل عن المنفس",
@@ -1889,7 +1889,7 @@ window.PROTOCOLS = {
    "covers_ar": "SBT بالضغط الداعم، cuff leak، NIV وقائية",
    "url": "https://journal.chestnet.org/article/S0012-3692(16)62325-5/fulltext",
    "covers_en": "Pressure-support SBT, cuff leak, preventive NIV"
-  },
+  ,sum_en:'Weaning: pressure-support SBT, cuff leak test and preventive NIV.',org_short:'ATS/ACCP'},
   {
    "id": "ash_vte",
    "title_ar": "الوقاية من الجلطات الوريدية",
@@ -1901,7 +1901,7 @@ window.PROTOCOLS = {
    "covers_ar": "LMWH مقابل UFH، الميكانيكي، ممنوع DOAC",
    "url": "https://ashpublications.org/bloodadvances/article/2/22/3198/16115/American-Society-of-Hematology-2018-guidelines-for",
    "covers_en": "LMWH versus UFH, mechanical, DOAC contraindicated"
-  },
+  ,sum_en:'VTE prophylaxis: LMWH versus UFH, mechanical, and why DOACs are not used.',org_short:'ASH'},
   {
    "id": "shea_vap",
    "title_ar": "الوقاية من VAP وVAE",
@@ -1913,7 +1913,7 @@ window.PROTOCOLS = {
    "covers_ar": "حزمة VAP الأساسية والإضافية",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10903147/",
    "covers_en": "Core and supplemental VAP bundle"
-  },
+  ,sum_en:'The core VAP bundle and the supplemental measures added to it.',org_short:'SHEA/IDSA/APIC'},
   {
    "id": "erc_post_arrest",
    "title_ar": "الرعاية بعد الإنعاش",
@@ -1925,7 +1925,7 @@ window.PROTOCOLS = {
    "covers_ar": "أكسجين، CO2، ضغط، TTM، prognostication",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7993077/",
    "covers_en": "Oxygen, CO2, pressure, TTM, prognostication"
-  },
+  ,sum_en:'After ROSC: oxygen and CO2 targets, blood pressure, TTM and prognostication.',org_short:'ERC/ESICM'},
   {
    "id": "das_2015",
    "title_ar": "المجرى الهوائي الصعب",
@@ -1937,7 +1937,7 @@ window.PROTOCOLS = {
    "covers_ar": "خطة A/B/C/D",
    "url": "https://database.das.uk.com/files/das2015intubation_guidelines.pdf",
    "covers_en": "Plan A/B/C/D"
-  },
+  ,sum_en:'The airway plan A to D for a predicted difficult airway.',org_short:'DAS'},
   {
    "id": "bja_icu_intubation",
    "title_ar": "التنبيب في المريض الحرج",
@@ -1949,7 +1949,7 @@ window.PROTOCOLS = {
    "covers_ar": "preoxygenation، فيديو لارينجوسكوب، عدد المحاولات",
    "url": "https://www.bjanaesthesia.org/article/S0007-0912(17)54060-X/fulltext",
    "covers_en": "Preoxygenation, videolaryngoscope, number of attempts"
-  },
+  ,sum_en:'Intubating the critically ill: preoxygenation, videolaryngoscope, how many attempts.',org_short:'DAS/ICS'},
   {
    "id": "enls_airway",
    "title_ar": "بروتوكول المجرى الهوائي والتهوية (ENLS)",
@@ -1961,7 +1961,7 @@ window.PROTOCOLS = {
    "covers_ar": "جرعات RSI، RASS، PaCO2، cuff pressure",
    "url": "https://www.neurocriticalcare.org/Portals/0/ENLS%205.0/ENLS%206.0/Protocol%20V6_0_Airway%20Breathing%20and%20Mechanical%20Ventilation.pdf",
    "covers_en": "RSI doses, RASS, PaCO2, cuff pressure"
-  }
+  ,sum_en:'Neuro airway and breathing: RSI doses, RASS, PaCO2 targets and cuff pressure.',org_short:'NCS'}
  ],
  "needs_confirmation": [
   {

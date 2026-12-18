@@ -1,4 +1,4 @@
-const C='icu-handover-v9';
+const C='icu-handover-v10';
 const PRE=['./','./index.html','./drugs.json','./abx.js','./egypt.js','./protocols.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon.svg'];
 self.addEventListener('install',e=>{
  self.skipWaiting();
