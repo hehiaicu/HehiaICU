@@ -24,8 +24,8 @@ body{min-height:100vh}
 h1,h2,h3,b{font-weight:600}
 /* header */
 .hd{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(10px * var(--sc));padding:calc(14px * var(--sc)) 0 calc(8px * var(--sc))}
-.hd .t{flex:1;min-width:0}
-.hd .t b{display:block;font-size:calc(21px * var(--sc));font-weight:700;line-height:1.25;letter-spacing:calc(-.2px * var(--sc));overflow-wrap:anywhere}
+.hd .t{flex:1 1 auto;min-width:0}
+.hd .t b{display:block;font-size:calc(21px * var(--sc));font-weight:700;line-height:1.25;letter-spacing:calc(-.2px * var(--sc));word-break:normal;overflow-wrap:normal;hyphens:none}
 .hd .t span{display:block;color:var(--muted);font-size:calc(12px * var(--sc));margin-top:calc(2px * var(--sc))}
 .hd.hdwrap{flex-wrap:wrap}
 .hd.hdwrap .t{flex:1 1 100%;min-width:0}
@@ -968,7 +968,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='08e0b15';
+const APP_BUILD='a1013d0';
 let __fromStorage=false;
 function persist(){
  try{
