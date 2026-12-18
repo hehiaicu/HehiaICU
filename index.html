@@ -1029,7 +1029,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='82fe190';
+const APP_BUILD='cedad77';
 let __fromStorage=false;
 function persist(){
  if(__blocked){ try{ saveBanner(); }catch(e){} return; }
@@ -2634,7 +2634,7 @@ function calcView(){
   if(f.type==='ro'){
    return '<div class="krow"><span>'+esc(f.l)+'</span><b class="roval" data-ro="'+f.k+'" style="color:var(--dim);font-weight:600">—</b></div>';
   }
-  return '<div class="krow"><span>'+esc(f.l)+(f.u?' <span style="font-size:10.5px;color:var(--dim)">'+esc(f.u)+'</span>':'')+'</span><input data-k="'+f.k+'" type="number" inputmode="decimal" step="'+(f.step||1)+'" placeholder="—" oninput="calcRun(calcById(\''+c.id+'\'))"></div>';
+  return '<div class="krow"><span>'+esc(f.l)+(f.u?' <span style="font-size:10.5px;color:var(--dim)">'+esc(f.u)+'</span>':'')+'</span><input data-k="'+f.k+'" type="text" inputmode="decimal" autocomplete="off" placeholder="—" oninput="calcRun(calcById(\''+c.id+'\'))"></div>';
  }).join('')+'</div>';
  h+='<p id="calcsrc"></p>';
  h+='<div class="sheet" id="calcres"><p class="ref" style="margin:0">Fill the fields to see the result.</p></div>';
