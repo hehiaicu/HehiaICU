@@ -969,7 +969,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='f9089f0';
+const APP_BUILD='a886a9d';
 let __fromStorage=false;
 function persist(){
  try{
@@ -1264,6 +1264,12 @@ function upgradeDates(root){
    el.setAttribute('placeholder','YYYY-MM-DD');
    el.setAttribute('data-date','1');
    el.setAttribute('autocomplete','off');
+   el.style.background='#0f2437'; el.style.color='var(--text)';
+   el.style.border='calc(1px * var(--sc)) solid var(--line)';
+   el.style.borderRadius='calc(8px * var(--sc))';
+   el.style.padding='calc(5px * var(--sc)) calc(6px * var(--sc))';
+   el.style.font='inherit'; el.style.fontSize='calc(12px * var(--sc))';
+   el.style.minHeight='calc(36px * var(--sc))'; el.style.colorScheme='dark';
   }catch(e){}
  });
 }
