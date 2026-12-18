@@ -199,6 +199,10 @@ h1,h2,h3,b{font-weight:600}
 /* snapshot editor */
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:calc(7px * var(--sc))}
 .sgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(7px * var(--sc))}
+.sgrid3.doses{grid-template-columns:repeat(auto-fit,minmax(calc(58px * var(--sc)),1fr))}
+.sgrid3.doses .fld span{font-size:calc(10px * var(--sc));line-height:1.15;margin-bottom:calc(2px * var(--sc))}
+.sgrid3.doses .in.ro{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(13px * var(--sc));padding-left:calc(2px * var(--sc));padding-right:calc(2px * var(--sc))}
+.sgrid3.doses .fld input,.sgrid3.doses .fld select{font-size:calc(14px * var(--sc));padding:calc(7px * var(--sc)) calc(4px * var(--sc))}
 .fld{min-width:0}
 .fld span{display:block;font-size:calc(10px * var(--sc));color:var(--dim);text-transform:uppercase;letter-spacing:calc(.4px * var(--sc));margin-bottom:calc(3px * var(--sc))}
 .fld input,.fld select{width:100%;background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(9px * var(--sc));padding:calc(8px * var(--sc));color:var(--text);font:inherit;font-size:calc(14px * var(--sc));outline:none;text-align:center}
@@ -533,9 +537,12 @@ html,body{font-size:calc(17px * var(--sc))}
 .vaso{padding:calc(7px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #1e3446}
 .vaso:first-of-type{border-top:0;padding-top:0}
 .vaso .vname{font-size:calc(11px * var(--sc));color:#9fd8ff;font-weight:600;margin-bottom:calc(4px * var(--sc))}
-.vaso .vrow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(6px * var(--sc));margin-bottom:calc(4px * var(--sc))}
-.vaso .vrow select,.vaso .vrow .in.vs{flex:0 0 auto;width:calc(72px * var(--sc));padding:calc(5px * var(--sc)) calc(6px * var(--sc));font-size:calc(11.5px * var(--sc))}
-.vaso .vunit{font-size:calc(9.5px * var(--sc));color:var(--muted);white-space:nowrap}
+.vaso .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(78px * var(--sc)),1fr));gap:calc(6px * var(--sc))}
+.vaso .vcell{display:flex;flex-direction:column;gap:calc(2px * var(--sc));min-width:0}
+.vaso .vcell .vl{font-size:calc(9.5px * var(--sc));line-height:1.15;color:var(--muted);overflow-wrap:anywhere}
+.vaso .vcell select,.vaso .vcell .in{width:100%;min-width:0;box-sizing:border-box;padding:calc(5px * var(--sc)) calc(5px * var(--sc));font-size:calc(12px * var(--sc));background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(9px * var(--sc));color:var(--text);text-align:center}
+.vaso .vcell .vsro{text-align:center;font-weight:700;color:var(--text)}
+.vaso .vfoot{display:flex;justify-content:flex-end;margin-top:calc(4px * var(--sc))}
 .vaso .vwork{font-size:calc(9.5px * var(--sc));color:#8fb2c9;line-height:1.35}
 .rhead{display:flex;flex-direction:column;gap:calc(2px * var(--sc));margin-bottom:calc(6px * var(--sc))}
 .rhead b{font-size:calc(12.5px * var(--sc));color:#f0c07a}
@@ -914,6 +921,8 @@ function normP(p){
  p.vent=p.vent||{fio2:'',peep:'',mode:'',rate:''};
  p.bal=p.bal||{in:'',out:'',cum:''};
  p.safety=p.safety||{allergy:'',code:'full',isolation:'',height:''};
+ try{ ['nor','dob'].forEach(function(k){ const o=p[k]; if(!o) return; const W=numParse(p.weight)||0, rate=numParse(o.rate)||0;
+  if(W>0&&rate>0){ const c=vasoConc(k,o); o.dose=String(Math.round((rate*c.conc/60/W)*1000)/1000); } }); }catch(e){}
  const c0=String(p.safety.code||'full').toLowerCase();
  p.safety.code = c0==='full'?'full':(c0==='dnr'?'dnr':(c0==='dni'?'dni':(c0==='comfort'?'comfort':(c0===''?'full':c0))));
  p.rad=(p.rad||[]).map(function(r){ r.imgs=(r.imgs||[]).map(function(im){
@@ -1155,7 +1164,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-18.6';
+const APP_BUILD='2026-12-18.7';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
@@ -1890,6 +1899,9 @@ function vasoLive(kind){
  const d=(W&&!c.bad)?Math.round(mcgmin/W*1000)/1000:null;
  o.dose=(d===null?'':String(d));
  const box=document.querySelector('[data-vdose="'+kind+'"]'); if(box) box.textContent=(d===null?'—':d);
+ const autoEl=document.querySelector('[data-'+kind+'auto]');
+ if(autoEl) autoEl.textContent=(d===null?'—':d);
+ else { const din=document.querySelector('[data-f="'+kind+'.dose"]'); if(din&&document.activeElement!==din) din.value=(d===null?'':String(d)); }
  const w=document.querySelector('[data-vw="'+kind+'"]');
  if(w) w.textContent= c.bad ? ('قيمة غير موجبة — أدخل رقم أكبر من صفر \\ not a positive number') : (W? ('total '+c.mg+' mg in '+c.total+' ml ('+c.dil+' diluent + '+c.dvol+' drug) → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+d+' mcg/kg/min') : 'Add the patient weight to convert.');
  saveSoon();
@@ -1907,14 +1919,18 @@ function vasoBlock(p,bare){
      :'Add the patient weight to convert.';
    const stopped=String(o.stoppedAt||'')!=='';
    const amps=(kind==='nor')?[['4','4 mg'],['8','8 mg']]:[['250','250 mg'],['500','500 mg']];
+   const cell=function(lbl,inner){ return '<div class="vcell"><span class="vl">'+lbl+'</span>'+inner+'</div>'; };
    return '<div class="vaso"><div class="vname">'+label+'</div>'+
-    '<div class="vrow"><select data-f="'+kind+'.amp" onchange="vasoLive(\''+kind+'\')">'+amps.map(function(a){return '<option value="'+a[0]+'"'+(String(o.amp||amps[0][0])===a[0]?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+
-    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml مخفف \\ diluent</span>'+
-    '<input class="in vs" data-f="'+kind+'.dvol" value="'+esc(o.dvol||'0')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml دواء \\ drug vol</span></div>'+
-    '<div class="vrow"><input class="in vs" data-f="'+kind+'.rate" value="'+esc(o.rate||'')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml/hr</span>'+
-    '<div class="in ro" data-vdose="'+kind+'" style="width:calc(74px * var(--sc));flex:none;text-align:center">'+(doseCalc===null?'—':doseCalc)+'</div><span class="vunit">mcg/kg/min (auto)</span>'+
-    '<button class="mini" data-act="vasostop" data-kind="'+kind+'" title="stop">⏹</button></div>'+
-    '<div class="vrow"><span class="vunit">بدأ \\ started</span><input class="in vs" data-f="'+kind+'.started" value="'+esc(o.started||'')+'" placeholder="HH:MM" inputmode="numeric">'+(stopped?'<span class="vunit" style="color:#f0b429">متوقف \\ stopped '+esc(o.stoppedAt)+'</span>':'')+'</div>'+
+    '<div class="vgrid">'+
+     cell('الأمبولة \\ ampoule','<select data-f="'+kind+'.amp" onchange="vasoLive(\''+kind+'\')">'+amps.map(function(a){return '<option value="'+a[0]+'"'+(String(o.amp||amps[0][0])===a[0]?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>')+
+     cell('ml مخفف \\ diluent','<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')">')+
+     cell('ml دواء \\ drug vol','<input class="in vs" data-f="'+kind+'.dvol" value="'+esc(o.dvol||'0')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')">')+
+     cell('ml/hr','<input class="in vs" data-f="'+kind+'.rate" value="'+esc(o.rate||'')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')">')+
+     cell('mcg/kg/min (auto)','<div class="in ro vsro" data-vdose="'+kind+'">'+(doseCalc===null?'—':doseCalc)+'</div>')+
+     cell('بدأ \\ started','<input class="in vs" data-f="'+kind+'.started" value="'+esc(o.started||'')+'" placeholder="HH:MM" inputmode="numeric">')+
+    '</div>'+
+    (stopped?'<p class="lnote" style="margin:calc(4px * var(--sc)) 0 0;color:#f0b429">متوقف \\ stopped '+esc(o.stoppedAt)+'</p>':'')+
+    '<div class="vfoot"><button class="mini" data-act="vasostop" data-kind="'+kind+'" title="stop">⏹ إيقاف \\ stop</button></div>'+
     '<details class="vworkbox"><summary>الحساب \\ calculation</summary><div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></details></div>';
  }
  const head='<div class="rhead"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · diluent · ml/hr ⇄ mcg/kg/min</span></div>';
@@ -2342,17 +2358,23 @@ function sectionBody(p,sec,bed){
  /* المدعمات — مقفولة لحد ما تتنشط */
  h+='<div class="scard"><div class="rhead"><b>المدعمات \\ Vasopressors</b><span>'+(onNor?'شغّالة':'مقفول')+'</span></div>'+
   '<div class="tags"><button class="tag nor'+(onNor?' on':'')+'" data-act="tag" data-t="nor">'+(onNor?'Noradrenaline ✓':'تنشيط \\ Activate')+'</button></div>'+
-  (onNor?('<div class="sgrid3" style="margin-top:7px">'+fld('Nor mcg/kg/min','nor.dose',p.nor.dose)+
+  (onNor?('<div class="sgrid3 doses" style="margin-top:7px">'+doseCell(p,'nor','Nor mcg/<wbr>kg/<wbr>min')+
    '<div class="fld"><span>Nor trend</span><select data-f="nor.trend"><option value="">—</option>'+['up','flat','down'].map(function(o){return '<option value="'+o+'"'+(p.nor.trend===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
-   fld('Dob mcg/kg/min','dob.dose',p.dob.dose)+'</div>'+vasoBlock(p,true)):'')+
+   doseCell(p,'dob','Dob mcg/<wbr>kg/<wbr>min')+'</div>'+vasoBlock(p,true)):'')+
   '</div>';
- h+='<div class="scard"><div class="scard-h"><b>قياسات محفوظة \\ Saved readings</b>'+(p.vitalsLog&&p.vitalsLog.length?'<span class="num">'+p.vitalsLog.length+'</span>':'')+'</div>';
- h+='<div class="lnote" style="margin:0 0 6px">بتتسجل لوحدها أول ما القيم تتغير \\ saved automatically when a value changes</div>';
- h+='<div data-vlog>'+vitalsLogHtml(p)+'</div>';
- h+='</div>';
  h+=urineAlert(p);
  h+=renalAlert(p);
  return h;
+}
+function doseCell(p,kind,label){
+ const o=(kind==='nor'?p.nor:p.dob)||{};
+ const rate=numParse(o.rate)||0, W=numParse(p.weight)||0;
+ if(rate>0&&W>0){
+  let d='';
+  try{ const c=vasoConc(kind,o); d=String(Math.round((rate*c.conc/60/W)*1000)/1000); }catch(e){ d=o.dose||''; }
+  return '<div class="fld"><span>'+label+'</span><div class="in ro" data-'+kind+'auto="1">'+esc(d||'—')+'</div></div>';
+ }
+ return fld(label,kind+'.dose',o.dose);
 }
 function fld(label,path,val,on,ph){
  const off=(on===false);
