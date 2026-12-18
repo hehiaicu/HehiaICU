@@ -3416,7 +3416,27 @@ mountScaleCtl();
 /* ================= interactions ================= */
 function curBed(){ const r=currentRoute(); return r.indexOf('/bed/')===0?bedById(r.slice(5)):(r.indexOf('/report/')===0?bedById(r.slice(8)):null); }
 function curP(){ return pOfBed(curBed()); }
-function openModal(html){ $('#modal').innerHTML='<div class="modal"><div class="box">'+html+'</div></div>'; try{ upgradeDates($('#modal')); }catch(e){} }
+function openModal(html,sticky){
+ $('#modal').innerHTML='<div class="modal'+(sticky?'" data-sticky="1':'')+'"><div class="box">'+html+'</div></div>';
+ try{ upgradeDates($('#modal')); }catch(e){}
+ fitModal();
+}
+/* keep the sheet inside the part of the screen you can actually see, so the keyboard cannot push it away */
+function fitModal(){
+ const m=document.querySelector('#modal .modal'); if(!m) return;
+ const vv=window.visualViewport;
+ if(!vv){ m.style.top=''; m.style.height=''; const b=m.querySelector('.box'); if(b) b.style.maxHeight=''; return; }
+ m.style.top=Math.round(vv.offsetTop)+'px';
+ m.style.height=Math.round(vv.height)+'px';
+ const b=m.querySelector('.box'); if(b) b.style.maxHeight=Math.max(160,Math.round(vv.height-14))+'px';
+}
+try{
+ if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',fitModal);
+  window.visualViewport.addEventListener('scroll',fitModal);
+ }
+ window.addEventListener('resize',fitModal);
+}catch(e){}
 function askModal(title,label,val,cb,mode){
  openModal('<h3>'+esc(title)+'</h3><div class="lbl">'+esc(label)+'</div><input class="in" id="askv" '+(mode||'')+' value="'+esc(val==null?'':String(val))+'" style="margin-bottom:11px"><button class="btn green" id="askok">Save</button><button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
  const fire=function(){ const i=document.getElementById('askv'); const v=i?i.value:''; closeModal(); cb(v); };
@@ -3426,9 +3446,21 @@ function askModal(title,label,val,cb,mode){
 }
 document.addEventListener('focusin', function(e){
  const t=e.target; if(!t||!t.closest||!t.closest('.modal')) return;
- setTimeout(function(){ try{ if(t.isConnected) t.scrollIntoView({block:'center',behavior:'smooth'}); }catch(err){} }, 320);
+ setTimeout(function(){ try{ if(t.isConnected){ fitModal(); t.scrollIntoView({block:'nearest'}); } }catch(err){} }, 320);
 });
-function closeModal(){ $('#modal').innerHTML=''; }
+/* Enter / Next moves to the next field in the sheet instead of submitting or closing it */
+document.addEventListener('keydown', function(e){
+ if(e.key!=='Enter') return;
+ const t=e.target; if(!t||!t.closest||!t.closest('.modal .box')) return;
+ if(t.tagName==='TEXTAREA') return;
+ const box=t.closest('.box');
+ const list=Array.prototype.slice.call(box.querySelectorAll('input,select,textarea')).filter(function(x){ return !x.disabled && x.type!=='hidden'; });
+ const i=list.indexOf(t); if(i<0) return;
+ e.preventDefault();
+ if(i<list.length-1){ list[i+1].focus(); try{ list[i+1].select(); }catch(err){} }
+ else { const b=box.querySelector('[data-act="createnp"]'); if(b) b.focus(); }
+});
+function closeModal(){ $('#modal').innerHTML=''; fitModal(); }
 function setPath(o,path,val){ const parts=path.split('.'); let t=o; for(let i=0;i<parts.length-1;i++){ t[parts[i]]=t[parts[i]]||{}; t=t[parts[i]]; } t[parts[parts.length-1]]=val; }
 
 function addCDrugFree(){ const el=document.getElementById('cdrugx'); const n=(el&&el.value||'').trim(); if(!n) return;
@@ -3446,7 +3478,7 @@ function plainF(p,f,v){
 document.addEventListener('click', function(e){
  const bg=e.target.closest('.modal');
  const el=e.target.closest('[data-act]');
- if(!el){ if(bg) closeModal(); return; }
+ if(!el){ if(bg && e.target===bg && !bg.hasAttribute('data-sticky')) closeModal(); return; }
  const act=el.getAttribute('data-act'), ds=el.dataset, bed=curBed(), p=curP();
  if(act==='open'){ const bb=(DB.beds||[]).filter(function(x){return x.id===ds.bed;})[0]; if(bb&&bb.pid){ UI.lastPid=bb.pid; try{ localStorage.setItem('icu-last-pid',bb.pid); localStorage.setItem('icu-last-bed',bb.id); }catch(e){} } go('#/bed/'+ds.bed); return; }
  if(act==='sec'){ go('#/bed/'+(bed?bed.id:'')+'?s='+ds.s); return; }
@@ -3987,7 +4019,7 @@ function openNewPatient(bedId){
  '<div class="row2" style="margin-bottom:7px"><input class="in" id="np-age" placeholder="Age" inputmode="numeric" style="flex:1"><select class="in" id="np-sex" style="flex:1"><option>Male</option><option>Female</option></select><input class="in" id="np-w" placeholder="Weight kg" inputmode="numeric" style="flex:1"></div>'+
  '<input class="in" id="np-basic" placeholder="One-line summary" style="margin-bottom:11px">'+
  '<button class="btn green" data-act="createnp" data-bed="'+bedId+'">Admit</button>'+
- '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">Cancel</button>');
+ '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">Cancel</button>', true);
  try{ setTimeout(function(){ const n=document.getElementById('np-name'); if(n&&n.isConnected) n.focus(); },120); }catch(e){}
 }
 document.addEventListener('click', function(e){
@@ -3995,9 +4027,9 @@ document.addEventListener('click', function(e){
  const bed=bedById(el.getAttribute('data-bed')); if(!bed) return;
  const name=(($('#np-name')||{}).value||'').trim(); if(!name){ toast('Enter a name'); return; }
  const enc='ENC-'+Math.random().toString(36).slice(2,6).toUpperCase();
- const base={enc:enc,name:name,age:(($('#np-age')||{}).value||''),sex:(($('#np-sex')||{}).value||'Male'),weight:(($('#np-w')||{}).value||''),basic:(($('#np-basic')||{}).value||''),
+ const base={enc:enc,name:name,age:numTxt((($('#np-age')||{}).value||'')),sex:(($('#np-sex')||{}).value||'Male'),weight:numTxt((($('#np-w')||{}).value||'')),basic:(($('#np-basic')||{}).value||''),
   tags:[],customTags:[],adm:todayISO(),
-  vitals:{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''},nor:{dose:'',trend:'',ts:''},vent:{fio2:'',peep:'',mode:''},bal:{in:'',out:'',cum:''},
+  vitals:{sbp:'',dbp:'',map:'',hr:'',spo2:'',temp:'',gcs:'',urine:'',ts:''},nor:{dose:'',trend:'',ts:'',amp:'4',dil:'50',rate:''},dob:{dose:'',ts:'',amp:'250',dil:'50',rate:''},vent:{fio2:'',peep:'',mode:'',rate:''},bal:{in:'',out:'',cum:''},
   safety:{allergy:'',code:'Full',isolation:'',height:''},
   history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
   labs:[{id:uid('l'),date:todayISO(),time:nowTime(),vals:{},prev:{}}],
