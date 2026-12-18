@@ -968,7 +968,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='a8c5a14';
+const APP_BUILD='2ae7525';
 let __fromStorage=false;
 function persist(){
  try{
@@ -1206,8 +1206,8 @@ function __typingInApp(){
   return !!(a.closest&&a.closest('#app'));
  }catch(e){ return false; }
 }
-function render(){
- if(__typingInApp() && (Date.now()-__lastInput)<900){
+function render(force){
+ if(!force && __typingInApp() && (Date.now()-__lastInput)<900){
   __pendingRender=true;
   if(!__pendingT){ __pendingT=setTimeout(function(){ __pendingT=null;
    if(__pendingRender && !__typingInApp()){ __pendingRender=false; try{ renderCore(); }catch(e){} }
@@ -3532,7 +3532,7 @@ document.addEventListener('keydown', function(e){
   e.preventDefault(); const p=curP(); if(!p||!el.value.trim()) return;
   const own=$('#nto'); const o=own?own.value.trim():'';
   p.tasks.push({id:uid('q'),text:el.value.trim(),owner:o,status:'open',created:todayISO()});
-  persist(); render(); return;
+  persist(); render(true); return;
  }
 });
 function refreshFlag(p,si,k){
@@ -3672,7 +3672,7 @@ function addTask(pid,srcId){
  const t=(el.value||'').trim(); if(!t) return;
  p.tasks=p.tasks||[];
  p.tasks.push({id:uid('q'),text:t,owner:'',status:'open',created:todayISO(),ts:nowTime(),planId:pid||''});
- el.value=''; persist(); render(); toast(pid?'Task added to plan':'Task added');
+ el.value=''; persist(); render(true); toast(pid?'Task added to plan':'Task added');
 }
 function openMove(p){
  const cur=DB.beds.find(function(b){return b.pid===p.enc;});
