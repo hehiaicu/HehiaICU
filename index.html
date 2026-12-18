@@ -1029,7 +1029,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='8075087';
+const APP_BUILD='346ef75';
 let __fromStorage=false;
 function persist(){
  if(__blocked){ try{ saveBanner(); }catch(e){} return; }
@@ -3305,7 +3305,10 @@ document.addEventListener('click', function(e){
   persist(); closeModal(); render(); return; }
  if(act==='editbedno'){ const b=bedById(ds.bed); if(!b) return;
   askModal('رقم السرير \\ Bed number','Bed no',b.no,function(v){
-   const nv=normDigits(v).trim(); if(!nv) return; b.no=nv; if(b.pid&&DB.patients[b.pid]) DB.patients[b.pid].bedNo=nv; persist(); render(); });
+   const nv=normDigits(v).trim(); if(!nv) return;
+   if(!/^[0-9]{1,4}$/.test(nv)){ toast('رقم السرير لازم أرقام بس \\ Bed number must be digits only'); return; }
+   if(DB.beds.some(function(x){ return x.id!==b.id && String(x.no)===nv; })){ toast('الرقم ده مستخدم في سرير تاني \\ That bed number is already used'); return; }
+   b.no=nv; if(b.pid&&DB.patients[b.pid]) DB.patients[b.pid].bedNo=nv; persist(); render(); });
   return; }
  if(act==='editenc'&&p){ askModal('كود المريض \\ Patient code','ENC code',p.enc||'',function(v){
   const nv=normDigits(v).trim().toUpperCase(); if(!nv||nv===p.enc) return;
