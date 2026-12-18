@@ -497,9 +497,11 @@ html,body{font-size:calc(17px * var(--sc))}
 .scalectl{display:flex;align-items:center;gap:calc(7px * var(--sc))}
 .scalectl b{font-size:calc(15px * var(--sc));min-width:calc(46px * var(--sc));text-align:center}
 .sbtn{width:calc(48px * var(--sc));height:calc(44px * var(--sc));border-radius:calc(11px * var(--sc));border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:calc(16px * var(--sc));font-weight:700;cursor:pointer}
-.scalefix{position:fixed;top:0;left:0;right:0;max-width:calc(440px * var(--sc));margin:0 auto;z-index:15;display:flex;align-items:center;justify-content:flex-end;gap:calc(4px * var(--sc));background:#0b1826;border-bottom:calc(1px * var(--sc)) solid var(--line);padding:0 calc(10px * var(--sc));height:calc(38px * var(--sc))}
-.scalefix button{width:calc(34px * var(--sc));height:calc(30px * var(--sc));border-radius:999px;border:0;background:var(--card2);color:var(--text);font:inherit;font-size:calc(13px * var(--sc));font-weight:700;cursor:pointer;line-height:1;padding:0}
-.scalefix b{font-size:calc(11px * var(--sc));color:var(--muted);min-width:calc(32px * var(--sc));text-align:center;font-weight:600}
+.scalrow{display:flex;align-items:center;gap:calc(7px * var(--sc));margin-bottom:calc(9px * var(--sc))}
+.scalrow span{flex:1;font-size:calc(12px * var(--sc));color:var(--muted)}
+.scalrow b{font-size:calc(12px * var(--sc));color:var(--text);min-width:calc(34px * var(--sc));text-align:center}
+.vworkbox{margin-top:calc(4px * var(--sc))}
+.vworkbox summary{font-size:calc(10.5px * var(--sc));color:var(--dim);cursor:pointer;padding:calc(2px * var(--sc)) 0}
 .chip.on{background:rgba(18,160,127,.18);border-color:var(--green);color:#5fe0bd;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(7px * var(--sc))}
 .gtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2px * var(--sc));min-height:calc(50px * var(--sc));padding:calc(6px * var(--sc)) calc(4px * var(--sc));background:var(--card);border:calc(1px * var(--sc)) solid #24425c;border-radius:calc(10px * var(--sc));color:inherit;font:inherit;cursor:pointer}
@@ -531,9 +533,9 @@ html,body{font-size:calc(17px * var(--sc))}
 .vaso{padding:calc(7px * var(--sc)) 0;border-top:calc(1px * var(--sc)) solid #1e3446}
 .vaso:first-of-type{border-top:0;padding-top:0}
 .vaso .vname{font-size:calc(11px * var(--sc));color:#9fd8ff;font-weight:600;margin-bottom:calc(4px * var(--sc))}
-.vaso .vrow{display:flex;align-items:center;gap:calc(6px * var(--sc));margin-bottom:calc(4px * var(--sc))}
+.vaso .vrow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(6px * var(--sc));margin-bottom:calc(4px * var(--sc))}
 .vaso .vrow select,.vaso .vrow .in.vs{flex:0 0 auto;width:calc(72px * var(--sc));padding:calc(5px * var(--sc)) calc(6px * var(--sc));font-size:calc(11.5px * var(--sc))}
-.vaso .vunit{font-size:calc(9.5px * var(--sc));color:var(--muted)}
+.vaso .vunit{font-size:calc(9.5px * var(--sc));color:var(--muted);white-space:nowrap}
 .vaso .vwork{font-size:calc(9.5px * var(--sc));color:#8fb2c9;line-height:1.35}
 .rhead{display:flex;flex-direction:column;gap:calc(2px * var(--sc));margin-bottom:calc(6px * var(--sc))}
 .rhead b{font-size:calc(12.5px * var(--sc));color:#f0c07a}
@@ -749,7 +751,7 @@ const P=(o)=>Object.assign({
  safety:{allergy:'',code:'Full',isolation:'',height:''},floor:'',grp:'',
  history:{chronic:[],meds:''},pres:{complaint:'',dx:''},
  labs:[],rad:[],events:[],plans:[],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
- slots:{x1:'',x2:''},course:'',status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:'',
+ course:'',status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:'',
  source:'',devices:[],cultures:[],abx:{name:'',start:''},nutrition:{type:'',amount:''},proph:{dvt:'',ulcer:'',sedation:''}
 },o);
 const bed=(no,pid,pl)=>Object.assign({id:'bed-'+no,no:String(no),pid:pid||null},pl||{});
@@ -935,7 +937,6 @@ function normP(p){
  p.history=p.history||{chronic:[],meds:''};
  (p.history.chronic||[]).forEach(function(c){ c.ctl=c.ctl||''; });
  if(!p.history.drugs) p.history.drugs=splitMeds(p.history.meds);
- p.slots=p.slots||{x1:'',x2:''};
  if(!p.tasks) p.tasks=(p.pending||[]).map(function(q){ return {id:q.id||uid('q'),text:q.text,owner:'',status:q.done?'done':'open',created:todayISO()}; });
  p.tasks=(p.tasks||[]).map(function(q){ q.planId=q.planId||''; q.ts=q.ts||''; q.owner=q.owner||''; return q; });
  if((p.tasks||[]).some(function(q){return !q.planId;}) && (p.plans||[]).length){ const newest=plansSorted(p)[0]; p.tasks.forEach(function(q){ if(!q.planId&&newest) q.planId=newest.id; }); }
@@ -1446,9 +1447,11 @@ function maybeNotify(){
  try{
   if(!('Notification' in window)||Notification.permission!=='granted') return;
   const slot=remSlot(); if(!slot) return;
-  const key='icu-notif-'+todayISO()+'-'+slot;
+  const key='icu-rem-'+todayISO()+'-'+slot;          /* same key the in-app reminder bar uses */
   if(localStorage.getItem(key)) return;
-  localStorage.setItem(key,'1');
+  const nkey='icu-notif-'+todayISO()+'-'+slot;
+  if(localStorage.getItem(nkey)) return;
+  localStorage.setItem(nkey,'1');
   const body='سجّل العلامات الحيوية \\ Record vitals';
   if(navigator.serviceWorker&&navigator.serviceWorker.ready){
    navigator.serviceWorker.ready.then(function(reg){ try{ reg.showNotification('تسليم العناية · ICU Handover',{body:body,tag:key}); }catch(e){} });
@@ -1616,8 +1619,8 @@ function hdr(title,sub,action){
 const DEMO_TXT='<p class="demo"><b style="color:#f0b429">⚠ بيانات عرض صناعية — مفيش أي مرضى حقيقيين \\ Demo data — no real patients.</b><br>البيانات محفوظة على الجهاز ده فقط — اعمل نسخة احتياطية بانتظام \\ Data is stored on this device only — back it up regularly.</p>';
 function demoBanner(){ return (DB&&DB.demo===false)?'':DEMO_TXT; }
 
-function tagsHtml(p,edit){
- const arr=[['vent','Ventilated'],['nor','Noradrenaline'],['flu','IV fluids']];
+function tagsHtml(p,edit,skip){
+ const arr=[['vent','Ventilated'],['nor','Noradrenaline'],['flu','IV fluids']].filter(function(x){ return !(skip&&skip.indexOf(x[0])>=0); });
  let inner='';
  arr.forEach(function(x){ const k=x[0],l=x[1]; const on=(p.tags||[]).indexOf(k)>=0;
   if(!edit&&!on) return;
@@ -1892,7 +1895,7 @@ function vasoLive(kind){
  if(w) w.textContent= c.bad ? ('قيمة غير موجبة — أدخل رقم أكبر من صفر \\ not a positive number') : (W? ('total '+c.mg+' mg in '+c.total+' ml ('+c.dil+' diluent + '+c.dvol+' drug) → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+d+' mcg/kg/min') : 'Add the patient weight to convert.');
  saveSoon();
 }
-function vasoBlock(p){
+function vasoBlock(p,bare){
  const W=parseFloat(p.weight)||0;
  function one(kind,label){
    const o=(kind==='nor'?p.nor:p.dob)||{};
@@ -1913,9 +1916,10 @@ function vasoBlock(p){
     '<div class="in ro" data-vdose="'+kind+'" style="width:calc(74px * var(--sc));flex:none;text-align:center">'+(doseCalc===null?'—':doseCalc)+'</div><span class="vunit">mcg/kg/min (auto)</span>'+
     '<button class="mini" data-act="vasostop" data-kind="'+kind+'" title="stop">⏹</button></div>'+
     '<div class="vrow"><span class="vunit">بدأ \\ started</span><input class="in vs" data-f="'+kind+'.started" value="'+esc(o.started||'')+'" placeholder="HH:MM" inputmode="numeric">'+(stopped?'<span class="vunit" style="color:#f0b429">متوقف \\ stopped '+esc(o.stoppedAt)+'</span>':'')+'</div>'+
-    '<div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></div>';
+    '<details class="vworkbox"><summary>الحساب \\ calculation</summary><div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></details></div>';
  }
- return '<div class="scard"><div class="rhead"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · diluent · ml/hr ⇄ mcg/kg/min</span></div>'+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>';
+ const head='<div class="rhead"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · diluent · ml/hr ⇄ mcg/kg/min</span></div>';
+ return bare? (head+one('nor','Noradrenaline')+one('dob','Dobutamine')) : ('<div class="scard">'+head+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>');
 
 }
 function bedCard(bed){
@@ -1924,7 +1928,7 @@ function bedCard(bed){
  const v=p.vitals||{}, lp=latestPlan(p);
  const bg=String(p.grp||bed.grp||'').trim().toUpperCase();
  return '<div class="bed" data-act="open" data-bed="'+bed.id+'">'+
- '<div class="btop"><div class="bname">'+esc(p.name||'Unnamed')+'</div>'+((DB&&DB.demo!==false)?'<span class="gchip" style="background:#5c4a2c;color:#f0ce8b" title="بيانات عرض صناعية">DEMO</span>':'')+''+(bg?'<span class="gchip" title="group">'+esc(bg)+'</span>':'')+'<button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div>'+
+ '<div class="btop"><div class="bname">'+esc(p.name||'Unnamed')+'</div>'+(bg?'<span class="gchip" title="group">'+esc(bg)+'</span>':'')+'<button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div>'+
  '<div class="bmeta">'+esc(p.age||'—')+' y · ICU day '+icuDay(p)+' · adm '+fmtDate(p.adm)+'</div>'+
  (p.pres.dx?'<div class="bdx">'+esc(p.pres.dx)+'</div>':'')+
  '<div class="brow-c">'+(function(){ var c=courseInfo(p); return '<button class="cchip '+(c?c.key:'unset')+'" data-act="setcourse" data-bed="'+bed.id+'">'+(c?esc(c.label):'— set status —')+'</button>'; })()+'</div>'+
@@ -1935,7 +1939,6 @@ function bedCard(bed){
  '</div>'+
  '<div class="bplan">'+(lp&&lp.text?esc(lp.text.split('\n')[0]):'<span class="muted">مفيش خطة \\ No plan</span>')+'</div>'+
  '<div class="btasks">'+(function(){ const ot=(p.tasks||[]).filter(taskOpen); if(!ot.length) return ''; return '<span class="btk">مهام مفتوحة: '+ot.length+'</span>'+(ot[0].text?'<span class="btkt">'+esc(ot[0].text)+'</span>':''); })()+'</div>'+
- '<div class="bfoot" style="justify-content:flex-end"><button class="repbtn" data-act="report" data-bed="'+bed.id+'">Final report</button></div>'+
  '</div>';
 }
 function bedTile(b){
@@ -1947,18 +1950,14 @@ function bedTile(b){
   '<span class="gtnm">'+(p?esc(p.name||''):'فاضي \\ Empty')+'</span>'+
   (p&&(p.tasks||[]).filter(taskOpen).length?'<span class="gtk">✓ '+((p.tasks||[]).filter(taskOpen).length)+'</span>':'')+'</button>';
 }
-function bedGroupVal(b,mode){ if(mode==='floor') return b.floor||''; if(mode==='section') return b.section||''; if(mode==='grp') return b.grp||''; return ''; }
 function careView(){
  const beds=DB.beds.slice().sort(function(a,b){return +a.no-+b.no;});
  const occ=activeBeds();
  const grid=!!UI.bedGrid;
  let h=hdr('تسليم العناية','ICU Handover · '+occ.length+' of '+beds.length+' beds in use',
-  '<button class="pillbtn" data-act="addbed2">+ Bed</button>'+
-  '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
+   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
   '<button class="iconbtn" data-act="settings" aria-label="الإعدادات \\ Settings" title="الإعدادات \\ Settings">'+GEAR+'</button>');
  h+=demoBanner();
- h+='<a class="archlink" href="#/archive">'+ARCHIVE+'<span>الأرشيف \\ Archive'+((DB.archive||[]).length?' · '+(DB.archive||[]).length:'')+'</span></a>';
- h+='<button class="archlink" data-act="importjson" style="cursor:pointer;background:none;font:inherit">⤓<span>استيراد \\ Import</span></button>';
  const grps=[];
  beds.forEach(function(b){ const p=pOfBed(b); const g=String((p&&p.grp)||b.grp||'').trim(); if(g&&grps.indexOf(g)<0) grps.push(g); });
  const F=UI.bedFilter||{};
@@ -2006,10 +2005,8 @@ function patientView(bedId){
  /* the patient you are looking at is the one the calculators fill themselves from */
  UI.lastPid=bed.pid; try{ localStorage.setItem('icu-last-pid',bed.pid); localStorage.setItem('icu-last-bed',bed.id); }catch(e){}
  const sec=params.get('s')||'today';
- const pbw=pbwOf(p);
  let h='<a class="backlink" href="#/">← Patients</a>';
- const pgrp=String(p.grp||'').trim();
- h+='<div class="hd"><div class="t"><div class="nrow"><button class="pgb'+(pgrp?'':' ghost')+'" data-act="editpgrp" title="group">'+(pgrp?esc(pgrp):'＋')+'</button><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"></div><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed <input class="bedno-in" data-bedno="'+esc(bed.id)+'" value="'+esc(bed.no)+'" inputmode="numeric" title="Bed number"> · ICU day '+icuDay(p)+' · '+esc(p.enc)+'</span></div></div>'+
+ h+='<div class="hd"><div class="t"><div class="nrow"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"></div><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed <input class="bedno-in" data-bedno="'+esc(bed.id)+'" value="'+esc(bed.no)+'" inputmode="numeric" title="Bed number"> · ICU day '+icuDay(p)+'</span></div></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
  h+='<div class="chips">';
  if(p.safety.allergy) h+='<button class="chip alert" data-act="editallergy">⚠ '+esc(p.safety.allergy)+'</button>';
@@ -2022,13 +2019,13 @@ function patientView(bedId){
  if(!p.safety.allergy) h+='<button class="chip ghost" data-act="editallergy">+ حساسية \\ Allergy</button>';
  if(!p.safety.isolation) h+='<button class="chip ghost" data-act="editisolation">+ عزل \\ Isolation</button>';
  h+='</div>';
- h+='<div class="psub" style="margin:2px 0 8px;cursor:pointer" data-act="editweight" title="tap to change weight">Weight '+esc(p.weight||'—')+' kg'+(pbw?' · PBW '+pbw+' kg':'')+'</div>';
+ h+='<div class="psub" style="margin:2px 0 8px;cursor:pointer" data-act="editweight" title="tap to change weight">Weight '+esc(p.weight||'—')+' kg</div>';
  const secs=[['today','اليوم','Today'],['history','التاريخ','History'],['presentation','الشكوى','Present.'],['labs','التحاليل','Labs'],['fluids','العلاج والسوائل','Meds & Fluids'],['radiology','الأشعة','Radiology'],['events','الأحداث','Events'],['consult','الاستشارات','Consults'],['plan','الخطة','Plan']];
  h+='<div class="pwrap"><nav class="rail">'+secs.map(function(s){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+(s[1].length>10?' long':'')+'" data-act="sec" data-s="'+s[0]+'"><span class="r-ar" dir="rtl">'+s[1]+'</span><span class="r-en">'+s[2]+'</span></button>'; }).join('')+'</nav><div class="pbody">';
  h+=sectionBody(p,sec,bed);
  h+='</div></div>';
- h+='<div class="pactions"><button class="act" data-act="move">Move bed</button><button class="act" data-act="exportimg">Sheet image</button><button class="act danger" data-act="discharge">أرشفة \ Archive</button></div>';
+ h+='<div class="pactions"><button class="act" data-act="report" data-bed="'+bed.id+'">التقرير \ Report</button><button class="act" data-act="move">Move bed</button><button class="act danger" data-act="discharge">أرشفة \ Archive</button></div>';
  h+='<div style="height:16px"></div>';
  return h;
 }
@@ -2105,12 +2102,7 @@ function sectionBody(p,sec,bed){
  }
  if(sec==='labs'){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
-  const B=balOf(p);
-  const hasFluids=(B.src==='log');
-  const vIn=B.in, vOut=B.out, vNet=B.net, vCum=B.cum;
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
-  h+='<div class="fsum"><div class="fc"><span>In</span><b>'+vIn+'</b></div><div class="fc"><span>Out</span><b>'+vOut+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(vNet<0?'neg':'pos')+'">'+(vNet>0?'+':'')+vNet+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(vCum<0?'neg':'pos')+'">'+(vCum>0?'+':'')+vCum+'</b></div></div>';
-  h+='<div class="lnote" style="margin:0 0 7px">'+(hasFluids?'Totals from the fluids log for '+esc(B.day)+' · cumulative since the log started.':'No fluids logged yet — showing the snapshot figures.')+'</div>';
   if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'+culturesCard(p)+renalAlert(p)+fluidTrend(p); }
   const gridW=Math.round((40+sets.length*54+42)*curScale());
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
@@ -2331,16 +2323,8 @@ function sectionBody(p,sec,bed){
   '</div><div class="sgrid3" style="margin-top:7px">'+
   fld('HR','vitals.hr',v.hr,undefined,pv.hr)+fld('SpO2 %','vitals.spo2',v.spo2,undefined,pv.spo2)+fld('Temp °C','vitals.temp',v.temp,undefined,pv.temp)+
   '</div><div class="sgrid3" style="margin-top:7px">'+
-  fld('GCS','vitals.gcs',v.gcs,undefined,pv.gcs)+fld('Urine ml/kg/h','vitals.urine',v.urine,undefined,pv.urine)+fld('Nor mcg/kg/min','nor.dose',p.nor.dose,onNor)+
+  fld('GCS','vitals.gcs',v.gcs,undefined,pv.gcs)+fld('Urine ml/kg/h','vitals.urine',v.urine,undefined,pv.urine)+
   '</div><div class="sgrid3" style="margin-top:7px">'+
-  '<div class="fld'+(onNor?'':' off')+'"><span>Nor trend</span><select data-f="nor.trend"'+(onNor?'':' disabled')+'><option value="">—</option>'+['up','flat','down'].map(function(o){return '<option value="'+o+'"'+(p.nor.trend===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
-  fld('FiO2 %','vent.fio2',p.vent.fio2,onVent)+fld('PEEP','vent.peep',p.vent.peep,onVent)+
-  '</div><div class="sgrid3" style="margin-top:7px">'+
-  fld('RR','vent.rate',p.vent.rate)+
-  '<div class="fld"><span>Resp support</span><select data-f="vent.mode">'+['','MV','NIV','O2','None'].map(function(o){return '<option value="'+o+'"'+(String(p.vent.mode||'')===o?' selected':'')+'>'+(o||'—')+'</option>';}).join('')+'</select></div>'+
-  '<div class="fld"><span>Dob mcg/kg/min</span><input class="in" data-f="dob.dose" value="'+esc(p.dob.dose)+'"></div>'+
-  '</div>'+(String(p.vent.mode||'').trim()&&!/^none$/i.test(String(p.vent.mode||'').trim())?ventDerived(p):'')+
-  '<div class="sgrid3" style="margin-top:7px">'+
   (function(){ const B=balOf(p);
    if(B.src==='log') return '<div class="fld"><span>In (mL)</span><div class="in ro">'+esc(String(B.in))+'</div></div>'+
     '<div class="fld"><span>Out (mL)</span><div class="in ro">'+esc(String(B.out))+'</div></div>'+
@@ -2348,14 +2332,26 @@ function sectionBody(p,sec,bed){
    return fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',p.bal.cum);
   })()+
   '</div>'+(balOf(p).src==='log'?'<p class="lnote" style="margin:7px 0 0">الميزان بيتحسب من سجل السوائل — عدّله من هناك \\ Balance is computed from the fluids log — edit it there.</p>':'');
- if(!onNor||!onVent) h+='<p class="lnote" style="margin:7px 0 0">'+(!onNor?'Nor / Nor trend: شغّل تاج «Noradrenaline». ':'')+(!onVent?'FiO2 / PEEP: شغّل تاج «Ventilated».':'')+'</p>';
- h+=tagsHtml(p,true)+'</div>';
+ h+=tagsHtml(p,true,['vent','nor'])+'</div>';
+ /* جهاز التنفس — مقفول لحد ما يتنشط */
+ h+='<div class="scard"><div class="rhead"><b>جهاز التنفس \\ Ventilation</b><span>'+(onVent?'شغّال':'مقفول')+'</span></div>'+
+  '<div class="tags"><button class="tag vent'+(onVent?' on':'')+'" data-act="tag" data-t="vent">'+(onVent?'Ventilated ✓':'تنشيط \\ Activate')+'</button></div>'+
+  (onVent?('<div class="sgrid3" style="margin-top:7px">'+fld('FiO2 %','vent.fio2',p.vent.fio2)+fld('PEEP','vent.peep',p.vent.peep)+fld('RR','vent.rate',p.vent.rate)+'</div>'+
+   '<div class="sgrid3" style="margin-top:7px"><div class="fld"><span>Resp support</span><select data-f="vent.mode">'+['','MV','NIV','O2','None'].map(function(o){return '<option value="'+o+'"'+(String(p.vent.mode||'')===o?' selected':'')+'>'+(o||'—')+'</option>';}).join('')+'</select></div></div>'+
+   (String(p.vent.mode||'').trim()&&!/^none$/i.test(String(p.vent.mode||'').trim())?ventDerived(p):'')):'')+
+  '</div>';
+ /* المدعمات — مقفولة لحد ما تتنشط */
+ h+='<div class="scard"><div class="rhead"><b>المدعمات \\ Vasopressors</b><span>'+(onNor?'شغّالة':'مقفول')+'</span></div>'+
+  '<div class="tags"><button class="tag nor'+(onNor?' on':'')+'" data-act="tag" data-t="nor">'+(onNor?'Noradrenaline ✓':'تنشيط \\ Activate')+'</button></div>'+
+  (onNor?('<div class="sgrid3" style="margin-top:7px">'+fld('Nor mcg/kg/min','nor.dose',p.nor.dose)+
+   '<div class="fld"><span>Nor trend</span><select data-f="nor.trend"><option value="">—</option>'+['up','flat','down'].map(function(o){return '<option value="'+o+'"'+(p.nor.trend===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>'+
+   fld('Dob mcg/kg/min','dob.dose',p.dob.dose)+'</div>'+vasoBlock(p,true)):'')+
+  '</div>';
  h+='<div class="scard"><div class="scard-h"><b>قياسات محفوظة \\ Saved readings</b>'+(p.vitalsLog&&p.vitalsLog.length?'<span class="num">'+p.vitalsLog.length+'</span>':'')+'</div>';
  h+='<div class="lnote" style="margin:0 0 6px">بتتسجل لوحدها أول ما القيم تتغير \\ saved automatically when a value changes</div>';
  h+='<div data-vlog>'+vitalsLogHtml(p)+'</div>';
  h+='</div>';
  h+=urineAlert(p);
- h+=vasoBlock(p);
  h+=renalAlert(p);
  h+='<div class="scard"><div class="scard-h"><b>المهام \\ Tasks</b>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
  const allT=(p.tasks||[]).filter(taskShown).sort(function(a,b){
@@ -2367,9 +2363,7 @@ function sectionBody(p,sec,bed){
  h+='<div class="row2 taddrow" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="ntask-today" placeholder="مهمة جديدة \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTaskFromToday();}">'+
   '<button class="addbtn" style="flex:none;margin:0;width:calc(38px * var(--sc));justify-content:center" data-act="addtasktoday">+</button></div></div>';
  h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
-  '<span class="lbl">Top 3 priorities</span><input class="in sm2 prio" data-f="today.p1" value="'+esc(p.today.p1)+'" placeholder="1.">'+
-  '<input class="in sm2 prio" style="margin-top:5px" data-f="today.p2" value="'+esc(p.today.p2)+'" placeholder="2.">'+
-  '<input class="in sm2 prio" style="margin-top:5px" data-f="today.p3" value="'+esc(p.today.p3)+'" placeholder="3."></div>';
+  '</div>';
  return h;
 }
 function fld(label,path,val,on,ph){
@@ -2378,7 +2372,7 @@ function fld(label,path,val,on,ph){
 }
 function reminderBar(p){
  const slot=remSlot(); if(!slot) return '';
- const key='icu-rem-'+todayISO()+'-'+slot+'-'+p.enc;
+ const key='icu-rem-'+todayISO()+'-'+slot;
  try{ if(localStorage.getItem(key)) return ''; }catch(e){}
  const label=(slot==='am')?'9:00 AM':'9:00 PM';
  let h='<div class="rembar"><b>⏰ '+label+' — سجّل العلامات الحيوية \\ Record vitals</b>';
@@ -2473,15 +2467,6 @@ function guidelinesView(){
    '<div class="t"><b>'+esc(x.title_en)+'</b>'+
    '<span class="src2">'+esc(gCatLabel(x.category||''))+(eg?' <i class="gflag eg">Egyptian</i>':'')+(nc?' <i class="gflag nc">Needs confirmation</i>':'')+'</span></div><div class="ar">→</div></a>';
  }).join('')+'</div>';
- h+='<div class="sec" style="margin-top:14px"><h2>Reference guidelines</h2><span>'+refs.length+'</span></div>';
- const egRefs=refs.filter(function(g){return g.tier==='egyptian';}), intl=refs.filter(function(g){return g.tier!=='egyptian';});
- const refRow=function(g){
-  return '<a class="citem" href="'+esc(g.url||'#')+'" target="_blank" rel="noopener"><div class="t"><b>'+esc(g.title_en)+'</b>'+
-   '<span class="src2">'+esc(g.org)+' · '+esc(String(g.year))+(g.tier==='egyptian'?' · <b style="color:#12a07f">Egyptian</b>':'')+'</span></div><div class="ar">↗</div></a>';
- };
- h+='<div class="scard"><div class="scard-h"><b>Egyptian</b><span class="num">'+egRefs.length+'</span></div>'+egRefs.map(refRow).join('')+'</div>';
- h+='<div class="scard"><div class="scard-h"><b>International</b><span class="num">'+intl.length+'</span></div>'+intl.map(refRow).join('')+'</div>';
- h+='<p class="ref">A quick reference, not a replacement for unit policy.</p>';
  return h;
 }
 function gRefFilter(q){
@@ -2647,8 +2632,10 @@ function reportModel(p,bedNo){
   {k:'Sedation',v:(p.proph&&p.proph.sedation)||'—'}
  ];
  const lp=latestPlan(p);
+ const vlog=(p.vitalsLog||[]).slice(-12).reverse().map(function(x){
+  return {when:((x.date?fmtDate(x.date):'')+(x.time?(' '+x.time):'')).trim(), bp:(x.sbp||'—')+'/'+(x.dbp||'—'), hr:x.hr||'', spo2:x.spo2||'', temp:x.temp||'', gcs:x.gcs||'', urine:x.urine||''}; });
  const plan=lp?String(lp.text||'').split('\n').map(function(s){return s.trim();}).filter(Boolean):[];
- return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), vit:vit, vent:vent, inf:inf, devices:devices,
+ return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), vit:vit, vlog:vlog, vent:vent, inf:inf, devices:devices,
   labs:{rows:labRows, trends:trends, adm:(setsSorted[0]?fmtDate(setsSorted[0].date):''), latest:(setsSorted.length?fmtDate(setsSorted[setsSorted.length-1].date):''), two:two},
   cultures:cultures, pending:pending, abx:abx, img:img, timeline:evs,
   fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:RB.day?fmtDate(RB.day):''},
@@ -2710,7 +2697,7 @@ function reportView(bedId){
  if(!p) return '<a class="backlink" href="#/">← Patients</a>'+hdr('Final report','No patient on this bed','');
  const M=reportModel(p,bed.no);
  let h='<a class="backlink" href="#/bed/'+bed.id+'">← Patient file</a>';
- h+=hdr('التقرير النهائي \\ Final report',esc(p.name||'')+' · Bed '+bed.no,'<button class="pillbtn" data-act="exportrep">Export</button>');
+ h+=hdr('التقرير النهائي \\ Final report',esc(p.name||'')+' · Bed '+bed.no,'');
  const sPatient=rptSec('Patient',rptTiles(M.id));
  const sAdm=rptSec('Admission','<div class="rpt-k">Reason</div><div class="rpt-p">'+(M.reason?esc(M.reason):'—')+'</div>'+
   '<div class="rpt-k" style="margin-top:calc(6px * var(--sc))">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+(M.course?' <span class="cchip '+M.course.key+'">'+esc(M.course.label)+'</span>':'')+'</div>');
@@ -2721,7 +2708,7 @@ function reportView(bedId){
  cs+='<div class="rpt-sub">Infusions</div>';
  cs+=M.inf.length?M.inf.map(function(m){ return '<div class="rpt-line">'+esc(m.name)+(m.dose?' — '+esc(m.dose):'')+'</div>'; }).join(''):'<div class="rpt-empty">—</div>';
  const sCur=rptSec('Current status',cs);
- const sVit=rptSec('Vitals trend',vitalsTrendHtml(p));
+ const sVit=rptSec('سجل العلامات الحيوية \\ Vitals log',vitalsTrendHtml(p));
  const sDev=rptSec('Lines and devices',M.devices.length?rptChips(M.devices.map(function(d){
    return {text:d.name+(d.day?(' · d'+d.day):''),title:(d.since?('since '+d.since):'')};})):'<div class="rpt-empty">—</div>');
  let ls='';
@@ -3404,19 +3391,13 @@ var SCALES=[0.9,1,1.1,1.25,1.4,1.6];
 function curScale(){ const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sc')); return (isFinite(v)&&v>0)?v:1; }
 function scaleIdx(){ const v=parseFloat(localStorage.getItem('icu-scale')||'1'); const i=SCALES.indexOf(isFinite(v)?v:1); return i<0?1:i; }
 function applyScale(){ document.documentElement.style.setProperty('--sc', String(SCALES[scaleIdx()])); }
-function mountScaleCtl(){
- let el=document.getElementById('scalefix');
- if(!el){ el=document.createElement('div'); el.id='scalefix'; el.className='scalefix'; document.body.appendChild(el); }
- el.innerHTML='<button data-act="scale-">A−</button><b>'+Math.round(SCALES[scaleIdx()]*100)+'%</b><button data-act="scale+">A+</button>';
-}
 function setScale(d){
  const i=Math.min(SCALES.length-1,Math.max(0,scaleIdx()+d));
  localStorage.setItem('icu-scale',String(SCALES[i]));
- applyScale(); render(); mountScaleCtl();
+ applyScale(); render(); if($('#modal').innerHTML) openSettings();
  if($('#modal').innerHTML) openSettings();
 }
 applyScale();
-mountScaleCtl();
 /* ================= interactions ================= */
 function curBed(){ const r=currentRoute(); return r.indexOf('/bed/')===0?bedById(r.slice(5)):(r.indexOf('/report/')===0?bedById(r.slice(8)):null); }
 function curP(){ return pOfBed(curBed()); }
@@ -3628,7 +3609,6 @@ document.addEventListener('click', function(e){
   if(i>=0&&confirm('Delete this lab set?')){ p.labs.splice(i,1); persist(); render(); }
   return;
  }
- if(act==='lgrp'){ const k=ds.k; UI.lgrp[k]=UI.lgrp[k]?0:1; const g=el.closest('.lgrp'); if(g) g.classList.toggle('closed',!UI.lgrp[k]); return; }
  if(act==='addfday'&&p){ p.fluids=p.fluids||[]; const d=todayISO(); if(!fluidDay(p,d)) p.fluids.push({id:uid('f'),date:d,items:FLUID_DEFAULTS.map(function(x){return {id:uid('fi'),label:x[0],kind:x[1],vol:'',rate:'',hours:'24'};})}); persist(); render(); return; }
  if(act==='addfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items||[]; d.items.push({id:uid('fi'),label:'',kind:ds.kind||'in',vol:'',rate:'',hours:'24'}); persist(); render(); } return; }
  if(act==='umode'&&p){
@@ -3710,7 +3690,6 @@ document.addEventListener('click', function(e){
  if(act==='reppdf'&&p){ exportReport(p,bed?bed.no:'','pdf'); return; }
  if(act==='repimg'&&p){ exportReport(p,bed?bed.no:'','png'); return; }
  if(act==='copyplans'){ copyPlans(); return; }
- if(act==='g'){ const i=ds.i; UI.openG[i]=!UI.openG[i]; const c=el.closest('.gcard'); if(c) c.classList.toggle('open',!!UI.openG[i]); return; }
  if(act==='addbed2'){ addBed(); return; }
  if(act==='addbed'){ addBed(); return; }
  if(act==='delbed'){ delBed(); return; }
@@ -3761,7 +3740,6 @@ document.addEventListener('input', function(e){
   const pl=p.plans.find(function(y){return y.id===el.getAttribute('data-plid');});
   if(pl){ pl.text=v; saveSoon(); } return;
  }
- if(f==='slot'){ p.slots[el.getAttribute('data-k')]=v; saveSoon(); return; }
  if(f==='med.freq'&&el.value==='__custom'){
   const mm=(p.meds||[]).find(function(x){return x.id===el.getAttribute('data-mid');});
   askModal('التكرار \\ Frequency','اكتب التكرار \\ Type the frequency',(mm&&mm.freq)?mm.freq:'q48h',function(vv){
@@ -4058,7 +4036,7 @@ document.addEventListener('click', function(e){
   labs:[{id:uid('l'),date:todayISO(),time:nowTime(),vals:{},prev:{}}],
   rad:[{id:uid('r'),name:'CT brain',date:'',text:''},{id:uid('r'),name:'CT chest',date:'',text:''},{id:uid('r'),name:'Echo',date:'',text:''},{id:uid('r'),name:'Ultrasound',date:'',text:''},{id:uid('r'),name:'ECG',date:'',text:''}],
   events:[],plans:[{id:uid('p'),date:todayISO(),text:''}],tasks:[],today:{changed:'',p1:'',p2:'',p3:''},
-  slots:{x1:'',x2:''},status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:''};
+  status:'active',outAt:'',outTime:'',outType:'',outReason:'',updatedAt:''};
  DB.patients[enc]=base; bed.pid=enc; persist(); closeModal(); go('#/bed/'+bed.id); toast('Admitted to bed '+bed.no);
 });
 function snoozeLabel(q){
@@ -4179,7 +4157,8 @@ function drawCal(){
  openModal(h);
 }
 function openSettings(){
- let h='<h3>Settings</h3><p class="demo">'+DB.beds.length+' beds · data stored on this device</p>';
+ let h='<h3>Settings</h3><p class="demo">'+DB.beds.length+' beds</p>';
+ h+='<div class="scalrow"><span>حجم الخط \\ Text size</span><button class="chip" data-act="scale-">A−</button><b>'+Math.round(SCALES[scaleIdx()]*100)+'%</b><button class="chip" data-act="scale+">A+</button></div>';
  h+='<button class="btn sm3" data-act="addbed" style="margin-bottom:7px">+ Add bed</button>';
  h+='<button class="btn sm3" data-act="delbed" style="margin-bottom:7px">- Remove last empty bed</button>';
  h+='<button class="btn sm3" data-act="exportjson" style="margin-bottom:7px">نسخة احتياطية \\ Backup (JSON)</button>';
@@ -4187,9 +4166,9 @@ function openSettings(){
  h+='<button class="btn sm3" data-act="archive" style="margin-bottom:7px">Archived patients ('+DB.archive.length+')</button>';
  const __lg=(__storageMode==='idb')?lsGet(KEY):null;
  if(__lg) h+='<button class="btn sm3" data-act="dellegacy" style="margin-bottom:7px;color:#f0ce8b;border-color:#5c4a2c">امسح النسخة القديمة ('+(__lg.length<1024?(__lg.length+' بايت'):(Math.round(__lg.length/1024)+' ك.ب'))+') \\ Delete the old copy</button>';
- h+='<button class="btn sm3" data-act="resetdemo" style="margin-bottom:11px;color:#f0ce8b;border-color:#5c4a2c">Reset demo data</button>';
+ if(DB.demo!==false) h+='<button class="btn sm3" data-act="resetdemo" style="margin-bottom:11px;color:#f0ce8b;border-color:#5c4a2c">Reset demo data</button>';
  const __lm=(function(){ try{ const d=new Date(document.lastModified); return isNaN(d.getTime())?'':(d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')); }catch(e){ return ''; } })();
- h+='<p class="ref">Build '+esc(APP_BUILD)+(__lm?(' · ملف الصفحة '+esc(__lm)):'')+' · v1 · data stored on this device only. Add to home screen for a full-screen app.</p>';
+ h+='<p class="ref">Build '+esc(APP_BUILD)+(__lm?(' · ملف الصفحة '+esc(__lm)):'')+' · v1. Add to home screen for a full-screen app.</p>';
  h+='<button class="btn ghost" data-act="closemodal">Close</button>';
  openModal(h);
 }
@@ -4479,7 +4458,7 @@ function cardBlocks(p,bedNo){
   const rows=[];
   LAB_PANEL.forEach(function(g){ g.items.forEach(function(it){
    const val=s.vals[it[0]]; if(val===undefined||val===null||String(val).trim()==='') return;
-   const nm=(it[0]==='x1'||it[0]==='x2')?(p.slots[it[0]]||'—'):it[1];
+   const nm=it[1];
    const pr=labPrev(p,i,it[0]);
    rows.push({name:nm,val:String(val),prev:(pr===null?'':String(pr)),flag:labFlag(it[0],val,pr),crit:isCrit(it[0],val)});
   });});
@@ -4515,6 +4494,8 @@ function finalBlocks(p,bedNo){
  if(M.timeline.length) B.push({t:'tl',items:M.timeline}); else B.push({t:'p',text:'—'});
  B.push({t:'h',text:'Current status'});
  B.push({t:'sub',text:'Vitals'}); B.push({t:'tiles',items:M.vit});
+ if(M.vlog&&M.vlog.length){ B.push({t:'sub',text:'Vitals log'});
+  M.vlog.forEach(function(r){ B.push({t:'kv',k:r.when,v:'BP '+r.bp+' · HR '+(r.hr||'—')+' · SpO2 '+(r.spo2||'—')+' · T '+(r.temp||'—')+' · GCS '+(r.gcs||'—')+(r.urine?(' · Urine '+r.urine):'')}); }); }
  B.push({t:'sub',text:'Ventilation'}); B.push({t:'p',text:M.vent});
  B.push({t:'sub',text:'Infusions'});
  if(M.inf.length) M.inf.forEach(function(m){ B.push({t:'line',text:m.name+(m.dose?' — '+m.dose:'')}); }); else B.push({t:'p',text:'—'});
