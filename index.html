@@ -23,9 +23,9 @@ body{min-height:100vh}
 .app{max-width:calc(440px * var(--sc));margin:0 auto;padding:0 calc(14px * var(--sc)) calc(104px * var(--sc));min-height:100vh}
 h1,h2,h3,b{font-weight:600}
 /* header */
-.hd{display:flex;align-items:flex-start;gap:calc(10px * var(--sc));padding:calc(14px * var(--sc)) 0 calc(8px * var(--sc))}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(10px * var(--sc));padding:calc(14px * var(--sc)) 0 calc(8px * var(--sc))}
 .hd .t{flex:1;min-width:0}
-.hd .t b{display:block;font-size:calc(21px * var(--sc));font-weight:700;line-height:1.25;letter-spacing:calc(-.2px * var(--sc))}
+.hd .t b{display:block;font-size:calc(21px * var(--sc));font-weight:700;line-height:1.25;letter-spacing:calc(-.2px * var(--sc));overflow-wrap:anywhere}
 .hd .t span{display:block;color:var(--muted);font-size:calc(12px * var(--sc));margin-top:calc(2px * var(--sc))}
 .hd.hdwrap{flex-wrap:wrap}
 .hd.hdwrap .t{flex:1 1 100%;min-width:0}
@@ -35,9 +35,9 @@ h1,h2,h3,b{font-weight:600}
 .pillbtn.gold{background:transparent;border:calc(1px * var(--sc)) solid var(--gold);color:var(--gold)}
 .iconbtn{flex:none;width:calc(36px * var(--sc));height:calc(36px * var(--sc));border-radius:calc(10px * var(--sc));border:calc(1px * var(--sc)) solid var(--line);background:var(--card);color:#b9c9d8;display:grid;place-items:center;cursor:pointer}
 .iconbtn svg{width:calc(17px * var(--sc));height:calc(17px * var(--sc));stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.archlink{display:inline-flex;align-items:center;gap:calc(6px * var(--sc));font-size:calc(11.5px * var(--sc));color:#9fd8ff;text-decoration:none;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(8px * var(--sc));padding:calc(4px * var(--sc)) calc(8px * var(--sc));margin:0 0 calc(8px * var(--sc))}
+.archlink{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:calc(6px * var(--sc));font-size:calc(11.5px * var(--sc));color:#9fd8ff;text-decoration:none;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(8px * var(--sc));padding:calc(4px * var(--sc)) calc(8px * var(--sc));margin:0 0 calc(8px * var(--sc))}
 .archlink svg{width:calc(13px * var(--sc));height:calc(13px * var(--sc));stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.backlink{display:inline-flex;align-items:center;gap:calc(5px * var(--sc));margin:0 0 calc(6px * var(--sc));color:var(--muted);text-decoration:none;font-size:calc(12.5px * var(--sc));background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.backlink{display:inline-flex;align-items:center;gap:calc(5px * var(--sc));margin:0 0 calc(6px * var(--sc));color:var(--muted);text-decoration:none;font-size:calc(12.5px * var(--sc));background:none;border:0;padding:calc(11px * var(--sc)) calc(6px * var(--sc)) calc(11px * var(--sc)) 0;min-height:calc(44px * var(--sc));cursor:pointer;font-family:inherit}
 /* bed card */
 .bed{display:block;width:100%;text-align:left;font-family:inherit;color:inherit;background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(20px * var(--sc));padding:calc(14px * var(--sc));margin-bottom:calc(11px * var(--sc));cursor:pointer}
 .bed.pend{border-color:#5c3418}
@@ -126,7 +126,7 @@ h1,h2,h3,b{font-weight:600}
 .fitem .dlab{font-size:calc(9px * var(--sc));gap:calc(3px * var(--sc))}
 .fitem .dlab.vstack{flex-direction:column;align-items:flex-start;gap:calc(3px * var(--sc));font-size:calc(11px * var(--sc));color:var(--dim)}
 .fitem .ub{display:inline-flex;align-items:center;background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(10px * var(--sc));padding-right:calc(7px * var(--sc))}
-.fitem .ub input.lin{width:calc(66px * var(--sc));height:calc(42px * var(--sc));border:0;background:transparent;font-size:calc(20px * var(--sc));font-weight:700;text-align:center;padding:0;color:var(--text)}
+.fitem .ub input.lin{width:calc(66px * var(--sc));height:calc(44px * var(--sc));border:0;background:transparent;font-size:calc(20px * var(--sc));font-weight:700;text-align:center;padding:0;color:var(--text)}
 .fitem .ub input.lin[data-f="fluid.hours"],.fitem .ub input.lin[data-f="fluid.every"]{width:calc(50px * var(--sc))}
 .fitem .ub i{font-style:normal;font-size:calc(10px * var(--sc));color:var(--dim);white-space:nowrap}
 .fitem .seg.useg{flex:0 0 auto;margin:0;width:auto}
@@ -162,7 +162,7 @@ h1,h2,h3,b{font-weight:600}
 .labgrid .lgrprow .lgn,.labgrid .lgrprow td{background:var(--card2);color:#5fe0bd;font-size:calc(9.5px * var(--sc));text-transform:uppercase;letter-spacing:calc(.6px * var(--sc));font-weight:700;padding:calc(5px * var(--sc)) calc(4px * var(--sc))}
 .labgrid .lgrprow{cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:calc(5px * var(--sc));margin:calc(7px * var(--sc)) 0 calc(2px * var(--sc))}
-.chip{font:inherit;font-size:calc(11px * var(--sc));padding:calc(4px * var(--sc)) calc(10px * var(--sc));border-radius:calc(20px * var(--sc));background:var(--card2);border:calc(1px * var(--sc)) solid var(--line);color:#dbe7f1;cursor:pointer;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font:inherit;font-size:calc(11px * var(--sc));min-height:calc(32px * var(--sc));display:inline-flex;align-items:center;padding:calc(5px * var(--sc)) calc(10px * var(--sc));border-radius:calc(20px * var(--sc));background:var(--card2);border:calc(1px * var(--sc)) solid var(--line);color:#dbe7f1;cursor:pointer;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.alert{background:rgba(224,85,85,.15);border-color:#e05555;color:#ffb3b3;font-weight:700}
 .chip.warn{background:rgba(179,84,30,.16);border-color:var(--orange);color:#f6b17a}
 .chip.ghost{opacity:.55;border-style:dashed;font-size:calc(10px * var(--sc));padding:calc(3px * var(--sc)) calc(8px * var(--sc))}
@@ -968,12 +968,13 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='2ae7525';
+const APP_BUILD='08e0b15';
 let __fromStorage=false;
 function persist(){
  try{
   const cur=localStorage.getItem(KEY);
-  if(cur) localStorage.setItem(KEY+'-prev', cur);
+  if(cur){ let okPrev=false; try{ const o=JSON.parse(cur); okPrev=!!(o&&o.v===1&&o.beds&&o.patients); }catch(e){}
+   if(okPrev) localStorage.setItem(KEY+'-prev', cur); }
   DB.touched=Date.now();
   localStorage.setItem(KEY, JSON.stringify(DB));
   window.__saveFail=false;
@@ -1021,9 +1022,12 @@ const TASK_STATUS={open:'Open',inprogress:'In progress',waiting:'Waiting',done:'
 const FLUID_DEFAULTS=[['IV fluids','in'],['Drugs / dilutions','in'],['Enteral feed','in'],['Blood products','in'],['Urine','out'],['Drains','out'],['Stool','out'],['Insensible loss','out']];
 function posNum(v){ const n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return (isFinite(n)&&n>0)?n:0; }
 function itemVol(it){
- if(isUrine(it)&&urineMode(it)==='6h'){ const u=urineNum(it); return u===null?0:Math.round(u); }
- if((it.mode||'rate')==='q'){ const d=posNum(it.dose), ev=posNum(it.every); if(d>0&&ev>0) return Math.round(d*(24/ev)); return Math.round(posNum(it.vol)); }
- const r=posNum(it.rate); if(r>0){ const h=posNum(it.hours); return Math.round(r*(h>0?h:(isUrine(it)?24:0))); } return Math.round(posNum(it.vol)); }
+ let n=0;
+ if(isUrine(it)&&urineMode(it)==='6h'){ const u=urineNum(it); n=(u===null?0:Math.round(u)); }
+ else if((it.mode||'rate')==='q'){ const d=posNum(it.dose), ev=posNum(it.every); n=(d>0&&ev>0)?Math.round(d*(24/ev)):Math.round(posNum(it.vol)); }
+ else { const r=posNum(it.rate); if(r>0){ const h=posNum(it.hours); n=Math.round(r*(h>0?h:(isUrine(it)?24:0))); } else n=Math.round(posNum(it.vol)); }
+ return n>0?String(n):'';
+}
 function fluidHint(it){
  if(isUrine(it)) return urineHint(it);
  const neg=function(v){ const t=String(v==null?'':v).trim(); return t!=='' && parseFloat(t)<0; };
@@ -1046,7 +1050,8 @@ function urineHourly(it){ const v=urineNum(it); if(v===null) return null; return
 function urineHint(it){ if(String(urineUval(it)||'').indexOf('-')>=0) return 'قيمة غير موجبة \\ not a positive number'; if(!urineHas(it)) return 'مفيش قياس \\ no measurement'; const hr=Math.round(urineHourly(it)*10)/10; const h=posNum(it.hours); return '= '+hr+' mL/h · '+itemVol(it)+' mL/day'+(urineMode(it)==='h'&&!(h>0)?' · 24 h مفترضة':''); }
 function icuDay(p){ if(!p.adm) return 1; const d=new Date(p.adm+'T00:00:00'), n=new Date(todayISO()+'T00:00:00'); return Math.max(1,Math.round((n-d)/86400000)+1); }
 function pbwOf(p){ const h=parseFloat(p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
-function mapOf(p){ const v=p.vitals||{}; if(v.sbp&&v.dbp) return String(Math.round((+v.sbp+2*+v.dbp)/3)); return v.map||''; }
+function numOf(v){ const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:null; }
+function mapOf(p){ const v=p.vitals||{}; const s=numOf(v.sbp), d=numOf(v.dbp); if(s!==null&&d!==null&&s>0&&d>0) return String(Math.round((s+2*d)/3)); return (v.map&&String(v.map).indexOf('NaN')<0)?v.map:''; }
 function normDigits(s){ return String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);}); }
 function rollFluids(p){
  const t=todayISO();
@@ -1216,6 +1221,7 @@ function render(force){
  }
  renderCore();
 }
+let __lastRoute=null;
 function renderCore(){
  rollDays(); maybeNotify();
  const path=currentRoute();
@@ -1231,13 +1237,41 @@ function renderCore(){
  else if(path.indexOf('/arch/')===0){ html=archivedView(path.slice(6)); }
  else { html=careView(); }
  $('#app').innerHTML=html;
+ try{ upgradeDates($('#app')); }catch(e){}
  try{ growTAs($('#app')); }catch(e){}
  document.querySelectorAll('#nav a').forEach(function(a){ a.classList.toggle('on',a.getAttribute('data-tab')===tab); });
  if(path==='/abx'){ const el=$('#view-abx'); if(el&&window.ABXTab){ try{ ABXTab.mount(el); }catch(e){} } }
  if(path==='/calc'){ const id=params.get('id'); if(id){ const c=calcById(id); if(c){ const box=$('#calcres'); if(box){ try{ calcPrefill(c); calcRun(c); }catch(e){} } } } }
- window.scrollTo(0,0);
+ if(__lastRoute!==path){ __lastRoute=path; window.scrollTo(0,0); }
  growTAs();
 }
+function parseDateLoose(v){
+ const t=String(v==null?'':v).trim(); if(!t) return '';
+ let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+ if(m){ return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0'); }
+ m=t.replace(/[^0-9]/g,'').match(/^(\d{2})(\d{2})(\d{4})$/);
+ if(m){ return m[3]+'-'+m[2]+'-'+m[1]; }
+ m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+ if(m){ let a=+m[1], b=+m[2], y=+m[3]; if(y<100) y=2000+y; let d=a, mo=b; if(b>12&&a<=12){ d=b; mo=a; } return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+ return '';
+}
+function upgradeDates(root){
+ (root||document).querySelectorAll('input[type="date"]').forEach(function(el){
+  try{
+   el.setAttribute('type','text');
+   el.setAttribute('inputmode','numeric');
+   el.setAttribute('placeholder','YYYY-MM-DD');
+   el.setAttribute('data-date','1');
+   el.setAttribute('autocomplete','off');
+  }catch(e){}
+ });
+}
+document.addEventListener('change', function(e){
+ const el=e.target; if(!el||!el.getAttribute||!el.getAttribute('data-date')) return;
+ const iso=parseDateLoose(el.value);
+ if(iso!==el.value) el.value=iso;
+ el.dispatchEvent(new Event('input',{bubbles:true}));
+}, true);
 const DRUGDB=[{"n":"Noradrenaline","a":"نورأدرينالين","c":"Vasopressors & inotropes"},{"n":"Adrenaline","a":"أدرينالين","c":"Vasopressors & inotropes"},{"n":"Dopamine","a":"دوبامين","c":"Vasopressors & inotropes"},{"n":"Dobutamine","a":"دوبوتامين","c":"Vasopressors & inotropes"},{"n":"Vasopressin","a":"فازوبريسين","c":"Vasopressors & inotropes"},{"n":"Phenylephrine","a":"فينيل إفرين","c":"Vasopressors & inotropes"},{"n":"Milrinone","a":"ميلرينون","c":"Vasopressors & inotropes"},{"n":"Isoprenaline","a":"أيزوبرينالين","c":"Vasopressors & inotropes"},{"n":"Propofol","a":"بروبوفول","c":"Sedation & analgesia"},{"n":"Midazolam","a":"ميدازولام","c":"Sedation & analgesia"},{"n":"Dexmedetomidine","a":"ديكسميديتوميدين","c":"Sedation & analgesia"},{"n":"Fentanyl","a":"فنتانيل","c":"Sedation & analgesia"},{"n":"Remifentanil","a":"ريميفنتانيل","c":"Sedation & analgesia"},{"n":"Morphine","a":"مورفين","c":"Sedation & analgesia"},{"n":"Ketamine","a":"كيتامين","c":"Sedation & analgesia"},{"n":"Paracetamol","a":"باراسيتامول","c":"Sedation & analgesia"},{"n":"Tramadol","a":"ترامادول","c":"Sedation & analgesia"},{"n":"Pethidine","a":"بيثيدين","c":"Sedation & analgesia"},{"n":"Naloxone","a":"نالوكسون","c":"Sedation & analgesia"},{"n":"Flumazenil","a":"فلومازينيل","c":"Sedation & analgesia"},{"n":"Cisatracurium","a":"سيساتراكوريوم","c":"Muscle relaxants"},{"n":"Atracurium","a":"أتراكوريوم","c":"Muscle relaxants"},{"n":"Rocuronium","a":"روكورونيوم","c":"Muscle relaxants"},{"n":"Vecuronium","a":"فيكورونيوم","c":"Muscle relaxants"},{"n":"Suxamethonium","a":"سكساميثونيوم","c":"Muscle relaxants"},{"n":"Neostigmine","a":"نيوستجمين","c":"Muscle relaxants"},{"n":"Meropenem","a":"ميروبينيم","c":"Antibiotics"},{"n":"Imipenem-cilastatin","a":"إيميبينيم-سيلاستاتين","c":"Antibiotics"},{"n":"Ertapenem","a":"إيرتابينيم","c":"Antibiotics"},{"n":"Piperacillin-tazobactam","a":"بيبراسيلين-تازوباكتام","c":"Antibiotics"},{"n":"Amoxicillin-clavulanate","a":"أموكسيسيلين-كلافولانيك","c":"Antibiotics"},{"n":"Ampicillin-sulbactam","a":"أمبيسيلين-سولباكتام","c":"Antibiotics"},{"n":"Ceftriaxone","a":"سيفترياكسون","c":"Antibiotics"},{"n":"Cefotaxime","a":"سيفوتاكسيم","c":"Antibiotics"},{"n":"Cefepime","a":"سيفيبيم","c":"Antibiotics"},{"n":"Ceftazidime-avibactam","a":"سيفتازيديم-أفيباكتام","c":"Antibiotics"},{"n":"Cefazolin","a":"سيفازولين","c":"Antibiotics"},{"n":"Vancomycin","a":"فانكومايسين","c":"Antibiotics"},{"n":"Teicoplanin","a":"تيكوبلانين","c":"Antibiotics"},{"n":"Linezolid","a":"لينيزوليد","c":"Antibiotics"},{"n":"Daptomycin","a":"دابتوميسين","c":"Antibiotics"},{"n":"Colistin","a":"كوليستين","c":"Antibiotics"},{"n":"Polymyxin B","a":"بوليميكسين ب","c":"Antibiotics"},{"n":"Tigecycline","a":"تيجيسيكلين","c":"Antibiotics"},{"n":"Azithromycin","a":"أزيثرومايسين","c":"Antibiotics"},{"n":"Clarithromycin","a":"كلاريثرومايسين","c":"Antibiotics"},{"n":"Levofloxacin","a":"ليفوفلوكساسين","c":"Antibiotics"},{"n":"Ciprofloxacin","a":"سيبروفلوكساسين","c":"Antibiotics"},{"n":"Moxifloxacin","a":"موكسيفلوكساسين","c":"Antibiotics"},{"n":"Gentamicin","a":"جنتاميسين","c":"Antibiotics"},{"n":"Amikacin","a":"أميكاسين","c":"Antibiotics"},{"n":"Metronidazole","a":"ميترونيدازول","c":"Antibiotics"},{"n":"Clindamycin","a":"كليندامايسين","c":"Antibiotics"},{"n":"Doxycycline","a":"دوكسيسيكلين","c":"Antibiotics"},{"n":"Aztreonam","a":"أزتريونام","c":"Antibiotics"},{"n":"Cotrimoxazole","a":"كوتريموكسازول","c":"Antibiotics"},{"n":"Nitrofurantoin","a":"نيتروفورانتوين","c":"Antibiotics"},{"n":"Fosfomycin","a":"فوسفوميسين","c":"Antibiotics"},{"n":"Rifampicin","a":"ريفامبيسين","c":"Antibiotics"},{"n":"Fluconazole","a":"فلوكونازول","c":"Antifungals & antivirals"},{"n":"Voriconazole","a":"فوريكونازول","c":"Antifungals & antivirals"},{"n":"Caspofungin","a":"كاسبوفنجين","c":"Antifungals & antivirals"},{"n":"Amphotericin B","a":"أمفوتريسين ب","c":"Antifungals & antivirals"},{"n":"Acyclovir","a":"أسيكلوفير","c":"Antifungals & antivirals"},{"n":"Oseltamivir","a":"أوسيلتاميفير","c":"Antifungals & antivirals"},{"n":"Unfractionated heparin","a":"هيبارين","c":"Anticoagulants & antiplatelets"},{"n":"Enoxaparin","a":"إينوكسابارين","c":"Anticoagulants & antiplatelets"},{"n":"Fondaparinux","a":"فوندا بارينوكس","c":"Anticoagulants & antiplatelets"},{"n":"Warfarin","a":"وارفارين","c":"Anticoagulants & antiplatelets"},{"n":"Apixaban","a":"أبيكسابان","c":"Anticoagulants & antiplatelets"},{"n":"Rivaroxaban","a":"ريفاروكسابان","c":"Anticoagulants & antiplatelets"},{"n":"Aspirin","a":"أسبرين","c":"Anticoagulants & antiplatelets"},{"n":"Clopidogrel","a":"كلوبيدوجريل","c":"Anticoagulants & antiplatelets"},{"n":"Ticagrelor","a":"تيكاجريلور","c":"Anticoagulants & antiplatelets"},{"n":"Alteplase","a":"ألتيبلاز","c":"Anticoagulants & antiplatelets"},{"n":"Tranexamic acid","a":"ترانيكساميك أسيد","c":"Anticoagulants & antiplatelets"},{"n":"Amiodarone","a":"أميودارون","c":"Heart rate & rhythm"},{"n":"Digoxin","a":"ديكوكسين","c":"Heart rate & rhythm"},{"n":"Adenosine","a":"أدينوزين","c":"Heart rate & rhythm"},{"n":"Atropine","a":"أتروبين","c":"Heart rate & rhythm"},{"n":"Ivabradine","a":"إيفابرادين","c":"Heart rate & rhythm"},{"n":"Isoprenaline (rate)","a":"أيزوبرينالين","c":"Heart rate & rhythm"},{"n":"Amlodipine","a":"أملوديبين","c":"Blood pressure"},{"n":"Bisoprolol","a":"بيسوبرولول","c":"Blood pressure"},{"n":"Metoprolol","a":"ميتوبرولول","c":"Blood pressure"},{"n":"Carvedilol","a":"كارفيديلول","c":"Blood pressure"},{"n":"Atenolol","a":"أتينولول","c":"Blood pressure"},{"n":"Labetalol","a":"لابيتالول","c":"Blood pressure"},{"n":"Hydralazine","a":"هيدرالازين","c":"Blood pressure"},{"n":"Nitroglycerin","a":"نيتروجليسرين","c":"Blood pressure"},{"n":"Isosorbide dinitrate","a":"إيزوسوربيد دينايترات","c":"Blood pressure"},{"n":"Nicardipine","a":"نيكارديبين","c":"Blood pressure"},{"n":"Enalapril","a":"إينالابريل","c":"Blood pressure"},{"n":"Captopril","a":"كابتوبريل","c":"Blood pressure"},{"n":"Losartan","a":"لوسارتان","c":"Blood pressure"},{"n":"Valsartan","a":"فالسارتان","c":"Blood pressure"},{"n":"Sacubitril-valsartan","a":"ساكوبيتريل-فالسارتان","c":"Blood pressure"},{"n":"Methyldopa","a":"ميثيلدوبا","c":"Blood pressure"},{"n":"Furosemide","a":"فوروسيميد","c":"Diuretics"},{"n":"Spironolactone","a":"سبيرونولاكتون","c":"Diuretics"},{"n":"Hydrochlorothiazide","a":"هيدروكلوروثيازيد","c":"Diuretics"},{"n":"Acetazolamide","a":"أسيتازولاميد","c":"Diuretics"},{"n":"Insulin regular","a":"إنسولين عادي","c":"Diabetes"},{"n":"Insulin aspart","a":"إنسولين أسبارت","c":"Diabetes"},{"n":"Insulin glargine","a":"إنسولين جلارجين","c":"Diabetes"},{"n":"Insulin degludec","a":"إنسولين ديجلوديك","c":"Diabetes"},{"n":"Metformin","a":"ميتفورمين","c":"Diabetes"},{"n":"Gliclazide","a":"جليكلازيد","c":"Diabetes"},{"n":"Glimepiride","a":"جليميبيريد","c":"Diabetes"},{"n":"Sitagliptin","a":"سيتاجليبتين","c":"Diabetes"},{"n":"Empagliflozin","a":"إمباجليفلوزين","c":"Diabetes"},{"n":"Dapagliflozin","a":"داباجليفلوزين","c":"Diabetes"},{"n":"Pioglitazone","a":"بيوجليتازون","c":"Diabetes"},{"n":"Liraglutide","a":"ليراجلوتيد","c":"Diabetes"},{"n":"Dextrose 10%","a":"دكستروز ١٠٪","c":"Diabetes"},{"n":"Dextrose 25%","a":"دكستروز ٢٥٪","c":"Diabetes"},{"n":"Dextrose 50%","a":"دكستروز ٥٠٪","c":"Diabetes"},{"n":"Hydrocortisone","a":"هيدروكورتيزون","c":"Steroids"},{"n":"Dexamethasone","a":"ديكساميثازون","c":"Steroids"},{"n":"Methylprednisolone","a":"ميثيل بريدنيزولون","c":"Steroids"},{"n":"Prednisolone","a":"بريدنيزولون","c":"Steroids"},{"n":"Fludrocortisone","a":"فلودروكورتيزون","c":"Steroids"},{"n":"Pantoprazole","a":"بانتوبرازول","c":"GI & antiemetics"},{"n":"Omeprazole","a":"أوميبرازول","c":"GI & antiemetics"},{"n":"Ranitidine","a":"رانيتيدين","c":"GI & antiemetics"},{"n":"Ondansetron","a":"أوندانسيترون","c":"GI & antiemetics"},{"n":"Metoclopramide","a":"ميتوكلوبراميد","c":"GI & antiemetics"},{"n":"Domperidone","a":"دومبيريدون","c":"GI & antiemetics"},{"n":"Lactulose","a":"لاكتيولوز","c":"GI & antiemetics"},{"n":"Bisacodyl","a":"بيساكوديل","c":"GI & antiemetics"},{"n":"Sucralfate","a":"سكرالفات","c":"GI & antiemetics"},{"n":"Octreotide","a":"أوكتريوتيد","c":"GI & antiemetics"},{"n":"Ursodeoxycholic acid","a":"حمض أورسوديوكسيكوليك","c":"GI & antiemetics"},{"n":"Levetiracetam","a":"ليفيتيراسيتام","c":"Neuro"},{"n":"Phenytoin","a":"فينيتوين","c":"Neuro"},{"n":"Sodium valproate","a":"فالبروات صوديوم","c":"Neuro"},{"n":"Carbamazepine","a":"كاربامازيبين","c":"Neuro"},{"n":"Lacosamide","a":"لاكوساميد","c":"Neuro"},{"n":"Mannitol","a":"مانيتول","c":"Neuro"},{"n":"Hypertonic saline 3%","a":"سالين مركز ٣٪","c":"Neuro"},{"n":"Thiamine","a":"ثيامين","c":"Neuro"},{"n":"Baclofen","a":"باكلوفين","c":"Neuro"},{"n":"Sumatriptan","a":"سوماتريبتان","c":"Neuro"},{"n":"Salbutamol","a":"سالبوتامول","c":"Respiratory"},{"n":"Ipratropium","a":"إبراتروبيوم","c":"Respiratory"},{"n":"Budesonide","a":"بوديسونيد","c":"Respiratory"},{"n":"Aminophylline","a":"أمينوفيلين","c":"Respiratory"},{"n":"Montelukast","a":"مونتيلوكاست","c":"Respiratory"},{"n":"Acetylcysteine","a":"أسيتيل سيستين","c":"Respiratory"},{"n":"Sodium chloride 0.9%","a":"سالين ٠.٩٪","c":"Electrolytes & fluids"},{"n":"Ringer's lactate","a":"رينجر لاكتات","c":"Electrolytes & fluids"},{"n":"Potassium chloride","a":"كلوريد بوتاسيوم","c":"Electrolytes & fluids"},{"n":"Calcium gluconate","a":"جلوكونات كالسيوم","c":"Electrolytes & fluids"},{"n":"Magnesium sulphate","a":"كبريتات ماغنسيوم","c":"Electrolytes & fluids"},{"n":"Sodium bicarbonate 8.4%","a":"بيكربونات صوديوم ٨.٤٪","c":"Electrolytes & fluids"},{"n":"Potassium phosphate","a":"فوسفات بوتاسيوم","c":"Electrolytes & fluids"},{"n":"Human albumin 20%","a":"ألبيومين بشري ٢٠٪","c":"Electrolytes & fluids"},{"n":"Vitamin K","a":"فيتامين ك","c":"Electrolytes & fluids"},{"n":"Levothyroxine","a":"ليفوثيروكسين","c":"Other chronic"},{"n":"Allopurinol","a":"ألوبيورينول","c":"Other chronic"},{"n":"Febuxostat","a":"فيبوكسوستات","c":"Other chronic"},{"n":"Colchicine","a":"كولشيسين","c":"Other chronic"},{"n":"Chlorpheniramine","a":"كلورفينيرامين","c":"Other chronic"},{"n":"Cetirizine","a":"سيتريزين","c":"Other chronic"},{"n":"Diphenhydramine","a":"ديفينهيدرامين","c":"Other chronic"},{"n":"Ferrous sulphate","a":"سلفات حديدوز","c":"Other chronic"},{"n":"Folic acid","a":"حمض فوليك","c":"Other chronic"},{"n":"Vitamin D3","a":"فيتامين د٣","c":"Other chronic"},{"n":"Calcium carbonate","a":"كربونات كالسيوم","c":"Other chronic"},{"n":"Filgrastim","a":"فيلجراستيم","c":"Other chronic"},{"n":"Erythropoietin","a":"إريثروبويتين","c":"Other chronic"},{"n":"Iron sucrose","a":"حديد سكروز","c":"Other chronic"},{"n":"Immunoglobulin IV","a":"إمنيوجلوبيولين وريدي","c":"Other chronic"}];
 function drugNorm(s){ return String(s||'').toLowerCase().replace(/[أإآا]/g,'ا').replace(/[ىي]/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').trim(); }
 function drugClasses(){ const out=[]; drugAll().forEach(function(d){ if(out.indexOf(d.c)<0) out.push(d.c); }); return out; }
@@ -2369,7 +2403,9 @@ function rptPrune(html){
  return box.innerHTML;
 }
 function reportView(bedId){
- const bed=bedById(bedId), p=pOfBed(bed);
+ let bed=bedById(bedId);
+ if(!bed){ const q=(DB.patients||{})[String(bedId||'').toUpperCase()]||(DB.patients||{})[bedId]; if(q){ bed=DB.beds.filter(function(b){return b.pid===q.enc;})[0]; } }
+ const p=pOfBed(bed);
  if(!p) return '<a class="backlink" href="#/">← Patients</a>'+hdr('Final report','No patient on this bed','');
  const M=reportModel(p,bed.no);
  let h='<a class="backlink" href="#/bed/'+bed.id+'">← Patient file</a>';
@@ -3079,7 +3115,14 @@ mountScaleCtl();
 /* ================= interactions ================= */
 function curBed(){ const r=currentRoute(); return r.indexOf('/bed/')===0?bedById(r.slice(5)):(r.indexOf('/report/')===0?bedById(r.slice(8)):null); }
 function curP(){ return pOfBed(curBed()); }
-function openModal(html){ $('#modal').innerHTML='<div class="modal"><div class="box">'+html+'</div></div>'; }
+function openModal(html){ $('#modal').innerHTML='<div class="modal"><div class="box">'+html+'</div></div>'; try{ upgradeDates($('#modal')); }catch(e){} }
+function askModal(title,label,val,cb,mode){
+ openModal('<h3>'+esc(title)+'</h3><div class="lbl">'+esc(label)+'</div><input class="in" id="askv" '+(mode||'')+' value="'+esc(val==null?'':String(val))+'" style="margin-bottom:11px"><button class="btn green" id="askok">Save</button><button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
+ const fire=function(){ const i=document.getElementById('askv'); const v=i?i.value:''; closeModal(); cb(v); };
+ const ok=document.getElementById('askok'); if(ok) ok.onclick=fire;
+ setTimeout(function(){ const i=document.getElementById('askv'); if(i){ i.focus(); try{ i.select(); }catch(e){} } },120);
+ const iv=document.getElementById('askv'); if(iv) iv.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); fire(); } };
+}
 document.addEventListener('focusin', function(e){
  const t=e.target; if(!t||!t.closest||!t.closest('.modal')) return;
  setTimeout(function(){ try{ if(t.isConnected) t.scrollIntoView({block:'center',behavior:'smooth'}); }catch(err){} }, 320);
@@ -3136,14 +3179,16 @@ document.addEventListener('click', function(e){
   b.floor=(($('#bg-floor')||{}).value||'').trim(); b.section=(($('#bg-section')||{}).value||'').trim(); b.grp=(($('#bg-grp')||{}).value||'').trim();
   persist(); closeModal(); render(); return; }
  if(act==='editbedno'){ const b=bedById(ds.bed); if(!b) return;
-  const v=prompt('رقم السرير \\ Bed number:',b.no); if(v===null) return;
-  const nv=normDigits(v).trim(); if(!nv) return; b.no=nv; persist(); render(); return; }
- if(act==='editenc'&&p){ const v=prompt('كود المريض \\ Patient code:',p.enc||''); if(v===null) return;
+  askModal('رقم السرير \\ Bed number','Bed no',b.no,function(v){
+   const nv=normDigits(v).trim(); if(!nv) return; b.no=nv; if(b.pid&&DB.patients[b.pid]) DB.patients[b.pid].bedNo=nv; persist(); render(); });
+  return; }
+ if(act==='editenc'&&p){ askModal('كود المريض \\ Patient code','ENC code',p.enc||'',function(v){
   const nv=normDigits(v).trim().toUpperCase(); if(!nv||nv===p.enc) return;
   if(DB.patients[nv]){ toast('Code already in use'); return; }
   const old=p.enc; delete DB.patients[old]; p.enc=nv; DB.patients[nv]=p;
   DB.beds.forEach(function(b){ if(b.pid===old) b.pid=nv; });
-  persist(); render(); toast('Code: '+nv); return; }
+  persist(); render(); toast('Code: '+nv); 
+  }); return; }
  if(act==='editcode'&&p){ openCode(p); return; }
  if(act==='flipkind'&&p){
   const d0=(p.fluids||[]).filter(function(x){return x.id===ds.fid;})[0]; if(!d0) return;
@@ -3151,7 +3196,7 @@ document.addEventListener('click', function(e){
   it.kind=(it.kind==='in')?'out':'in'; persist(); render(); return;
  }
  if(act==='addcdrug'&&p){ openDrugPick('chronic'); return; }
- if(act==='editweight'&&p){ const v=prompt('Weight (kg):',p.weight||''); if(v!==null){ p.weight=String(v).trim(); persist(); render(); } return; }
+ if(act==='editweight'&&p){ askModal('الوزن \\ Weight','Weight (kg)',p.weight||'',function(v){ const t=String(v||'').replace(/[^0-9.]/g,'').trim(); if(t) p.weight=t; persist(); render(); },'inputmode="decimal"'); return; }
  if(act==='deltask'&&p){ p.tasks=(p.tasks||[]).filter(function(x){return x.id!==ds.qid;}); persist(); render(); return; }
  if(act==='addcdrugfree'){ addCDrugFree(); return; }
  if(act==='pickmed'&&p){ openDrugPick('med',ds.mid); return; }
