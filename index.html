@@ -724,7 +724,7 @@ const LAB_PANEL=[
  {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L','Creatine phosphokinase'],['cpkmb','CK-MB','U/L','CK-MB fraction'],['ldh','LDH','U/L','Lactate dehydrogenase'],['trop','Trop','ng/mL','Troponin']]},
  {g:'الباقي \\ Others', items:[['glu','Glu','mg/dL','Blood glucose'],['ca','Ca','mg/dL','Calcium'],['mg','Mg','mg/dL','Magnesium'],['po4','PO4','mg/dL','Phosphate'],['crp','CRP','mg/L','C-reactive protein']]}
 ];
-const CRIT={k:[6,2.5],na:[155,120],hb:[null,7],plt:[null,20],ph:[null,7.2]};
+const CRIT={k:[6,2.5],na:[155,120],hb:[null,7],plt:[null,20],ph:[null,7.2],glu:[500,50],lac:[4,null],inr:[5,null]};
 function isCrit(key,val){
  const r=CRIT[key]; if(!r) return false;
  const n=parseFloat(val); if(!isFinite(n)) return false;
@@ -914,7 +914,10 @@ function normP(p){
  p.safety=p.safety||{allergy:'',code:'full',isolation:'',height:''};
  const c0=String(p.safety.code||'full').toLowerCase();
  p.safety.code = c0==='full'?'full':(c0==='dnr'?'dnr':(c0==='dni'?'dni':(c0==='comfort'?'comfort':(c0===''?'full':c0))));
- p.rad=(p.rad||[]).map(function(r){ r.imgs=(r.imgs||[]).map(function(im){ return {id:im.id||uid('im'),src:im.src||'',note:im.note||''}; }); return r; });
+ p.rad=(p.rad||[]).map(function(r){ r.imgs=(r.imgs||[]).map(function(im){
+  const src=String(im&&im.src||'');
+  const safe=/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(src.slice(0,60)+src.slice(60)) ? src : (/^https:\/\//i.test(src)?src:'');
+  return {id:im.id||uid('im'),src:safe,note:clampStr(im.note)}; }); return r; });
  (p.fluids||[]).forEach(function(d){ (d.items||[]).forEach(function(it){ if(!it.mode) it.mode=(parseFloat(it.rate)||0)>0?'rate':(parseFloat(it.dose)||0)>0?'q':'rate'; }); });
  rollFluids(p);
  p.today=p.today||{changed:'',p1:'',p2:'',p3:''};
@@ -941,6 +944,7 @@ function normP(p){
  p.adm=p.adm||((p.labs&&p.labs[0]&&p.labs[0].date)||todayISO());
  return p;
 }
+let __blocked=null;
 function loadDB(){
  const prevK=KEY+'-prev', badK=KEY+'-bad';
  let raw=null;
@@ -949,36 +953,95 @@ function loadDB(){
   let ok=false;
   try{ const o=JSON.parse(raw); if(o&&o.v===1&&o.beds&&o.patients){ Object.keys(o.patients).forEach(function(k){ normP(o.patients[k]); }); DB=o; ok=true; } }catch(e){}
   if(ok) return;
+  try{ localStorage.setItem(KEY+'-corrupt-'+Date.now(), raw); }catch(e){}
   try{ localStorage.setItem(badK, raw); }catch(e){}
+  let rec=null;
   try{
    const pr=localStorage.getItem(prevK);
-   if(pr){ const o2=JSON.parse(pr); if(o2&&o2.v===1&&o2.beds&&o2.patients){ Object.keys(o2.patients).forEach(function(k){ normP(o2.patients[k]); }); DB=o2; persist(); window.__recovered=true; return; } }
+   if(pr){ const o2=JSON.parse(pr); if(o2&&o2.v===1&&o2.beds&&o2.patients){ Object.keys(o2.patients).forEach(function(k){ normP(o2.patients[k]); }); rec=o2; } }
   }catch(e){}
   window.__corrupt=true;
+  __blocked={raw:raw, reason:rec?'corrupt-with-prev':'corrupt', recovered:rec};
+  DB=rec||{v:1,beds:[],patients:{},archive:[],touched:0};
+  if(rec) window.__recovered=true;
+  return;
  }
  DB=seed(); persist();
 }
+function unblockSave(){
+ if(!__blocked) return;
+ try{ localStorage.setItem(KEY+'-corrupt-'+Date.now(), __blocked.raw||''); }catch(e){}
+ __blocked=null; window.__corrupt=false; window.__recovered=false;
+ persist(); saveBanner(); render(); toast('تم الحفظ على الجهاز \ Saved on this device');
+}
+function downloadCorrupt(){
+ try{
+  const blob=new Blob([__blocked&&__blocked.raw||''],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='icu-corrupt-'+Date.now()+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },400);
+ }catch(e){ toast('مش قادر أنزّل الملف'); }
+}
+function idbOpen(){
+ return new Promise(function(res){
+  try{ const r=indexedDB.open('icu-handover',1);
+   r.onupgradeneeded=function(){ try{ r.result.createObjectStore('kv'); }catch(e){} };
+   r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ res(null); };
+  }catch(e){ res(null); }
+ });
+}
+function idbPut(k,v){ idbOpen().then(function(db){ if(!db) return; try{ db.transaction('kv','readwrite').objectStore('kv').put(v,k); }catch(e){} }); }
+function idbGet(k){ return idbOpen().then(function(db){ return new Promise(function(res){ if(!db) return res(null);
+  try{ const rq=db.transaction('kv','readonly').objectStore('kv').get(k); rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ res(null); }; }catch(e){ res(null); } }); }); }
+function idbBootCheck(){
+ idbGet('db').then(function(txt){
+  if(!txt||__blocked) return;
+  let o=null; try{ o=JSON.parse(txt); }catch(e){ return; }
+  if(!(o&&o.v===1&&o.beds&&o.patients)) return;
+  const live=localStorage.getItem(KEY);
+  if(live){ try{ const l=JSON.parse(live); if(l&&l.v===1&&l.patients&&Object.keys(l.patients).length) return; }catch(e){} }
+  Object.keys(o.patients).forEach(function(k){ normP(o.patients[k]); });
+  DB=o; window.__recovered=true; try{ saveBanner(); render(); }catch(e){}
+ });
+}
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
 function saveBanner(){
  let el=document.getElementById('__savebar');
+ if(__blocked){
+  if(!el){ el=document.createElement('div'); el.id='__savebar'; el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:600 12.5px/1.5 system-ui,sans-serif;text-align:center;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.4)'; document.body.appendChild(el); }
+  el.style.background='#a3282d';
+  const n=(__blocked.recovered&&__blocked.recovered.patients)?Object.keys(__blocked.recovered.patients).length:0;
+  el.innerHTML='<div style="margin-bottom:6px">⚠ البيانات المحفوظة مش مقروءة — مفيش أي كتابة عليها \ Saved data could not be read — nothing is being written over it</div>'+
+   '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+
+   (n?('<button id="__ub1" style="padding:7px 10px;border-radius:8px;border:0;background:#2f9e6f;color:#fff;font:inherit">استخدم النسخة السليمة ('+n+' عيان) \ Use the good copy</button>'):'')+
+   '<button id="__ub2" style="padding:7px 10px;border-radius:8px;border:1px solid #fff6;background:none;color:#fff;font:inherit">نزّل الملف التالف \ Download the unreadable copy</button>'+
+   '</div>';
+  const b1=document.getElementById('__ub1'); if(b1) b1.onclick=function(){ if(__blocked.recovered){ DB=__blocked.recovered; } unblockSave(); };
+  const b2=document.getElementById('__ub2'); if(b2) b2.onclick=downloadCorrupt;
+  return;
+ }
  const bad=window.__saveFail, rec=window.__recovered, cor=window.__corrupt;
  if(!bad&&!rec&&!cor){ if(el) el.remove(); return; }
  if(!el){ el=document.createElement('div'); el.id='__savebar'; el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:600 12.5px/1.5 system-ui,sans-serif;text-align:center;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.4)'; document.body.appendChild(el); }
  el.style.background=bad?'#a3282d':(cor?'#a3282d':'#8a6a1f');
- el.textContent = bad ? '⚠ الحفظ فشل — البيانات مش محفوظة على الجهاز \\ SAVE FAILED — not stored on this device'
-   : (cor ? '⚠ البيانات المحفوظة كانت تالفة — شغال على نسخة جديدة \\ Saved data was corrupt — running fresh'
-          : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
+ el.textContent = bad ? '⚠ الحفظ فشل — البيانات مش محفوظة على الجهاز \ SAVE FAILED — not stored on this device'
+   : (cor ? '⚠ البيانات المحفوظة كانت تالفة — شغال على نسخة جديدة \ Saved data was corrupt — running fresh'
+          : '✓ تم استرجاع آخر نسخة سليمة \ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='a886a9d';
+const APP_BUILD='8075087';
 let __fromStorage=false;
 function persist(){
+ if(__blocked){ try{ saveBanner(); }catch(e){} return; }
  try{
   const cur=localStorage.getItem(KEY);
   if(cur){ let okPrev=false; try{ const o=JSON.parse(cur); okPrev=!!(o&&o.v===1&&o.beds&&o.patients); }catch(e){}
    if(okPrev) localStorage.setItem(KEY+'-prev', cur); }
   DB.touched=Date.now();
-  localStorage.setItem(KEY, JSON.stringify(DB));
+  const txt=JSON.stringify(DB);
+  localStorage.setItem(KEY, txt);
   window.__saveFail=false;
+  try{ idbPut('db', txt); }catch(e){}
  }catch(e){ window.__saveFail=true; }
  try{ saveBanner(); }catch(e){}
 }
@@ -1021,7 +1084,19 @@ function taskShown(q){ return q.status==='open' || q.status==='inprogress' || q.
 const openTasks = p => (p.tasks||[]).filter(taskShown).length;
 const TASK_STATUS={open:'Open',inprogress:'In progress',waiting:'Waiting',done:'Done',cancelled:'Cancelled'};
 const FLUID_DEFAULTS=[['IV fluids','in'],['Drugs / dilutions','in'],['Enteral feed','in'],['Blood products','in'],['Urine','out'],['Drains','out'],['Stool','out'],['Insensible loss','out']];
-function posNum(v){ const n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return (isFinite(n)&&n>0)?n:0; }
+function numParse(v){
+ if(v===null||v===undefined) return NaN;
+ let t=String(v).trim();
+ if(!t) return NaN;
+ t=t.replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); })
+    .replace(/[\u06F0-\u06F9]/g,function(d){ return String(d.charCodeAt(0)-0x06F0); })
+    .replace(/[\u066B]/g,'.').replace(/[\u066C]/g,',');
+ if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t=t.replace(/,/g,'');
+ else if(/^-?\d+,\d{1,2}$/.test(t)) t=t.replace(',','.');
+ else t=t.replace(/,/g,'');
+ return Number(t);
+}
+function posNum(v){ const n=numParse(v); return (isFinite(n)&&n>0)?n:0; }
 function itemVol(it){
  let n=0;
  if(isUrine(it)&&urineMode(it)==='6h'){ const u=urineNum(it); n=(u===null?0:Math.round(u)); }
@@ -1050,8 +1125,8 @@ function urineHas(it){ return urineNum(it)!==null; }
 function urineHourly(it){ const v=urineNum(it); if(v===null) return null; return urineMode(it)==='6h' ? v/6 : v; }
 function urineHint(it){ if(String(urineUval(it)||'').indexOf('-')>=0) return 'قيمة غير موجبة \\ not a positive number'; if(!urineHas(it)) return 'مفيش قياس \\ no measurement'; const hr=Math.round(urineHourly(it)*10)/10; const h=posNum(it.hours); return '= '+hr+' mL/h · '+itemVol(it)+' mL/day'+(urineMode(it)==='h'&&!(h>0)?' · 24 h مفترضة':''); }
 function icuDay(p){ if(!p.adm) return 1; const d=new Date(p.adm+'T00:00:00'), n=new Date(todayISO()+'T00:00:00'); return Math.max(1,Math.round((n-d)/86400000)+1); }
-function pbwOf(p){ const h=parseFloat(p.safety&&p.safety.height); if(!h||h<120) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
-function numOf(v){ const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:null; }
+function pbwOf(p){ const h=numParse(p.safety&&p.safety.height); if(!h||h<120||h>230) return null; const base=(p.sex==='Female')?45.5:50; return Math.round((base+0.91*(h-152.4))*10)/10; }
+function numOf(v){ const n=numParse(String(v==null?'':v).replace(/[^0-9.,\-]/g,'')); return isFinite(n)?n:null; }
 function mapOf(p){ const v=p.vitals||{}; const s=numOf(v.sbp), d=numOf(v.dbp); if(s!==null&&d!==null&&s>0&&d>0) return String(Math.round((s+2*d)/3)); return (v.map&&String(v.map).indexOf('NaN')<0)?v.map:''; }
 function normDigits(s){ return String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);}); }
 function rollFluids(p){
@@ -1116,6 +1191,10 @@ function labFlag(key, now, prev){
    if(drop>0.5) return {t:'Check', d:'down '+Math.round(drop*100)+'% from previous'};
  }
  if(key==='hb'&&(n-pv)>=2) return {t:'Check', d:'up '+R(n-pv)+' g/dL'};
+ if(key==='hb'&&(pv-n)>=2) return {t:'Check', d:'down '+R(pv-n)+' g/dL'};
+ if(key==='na'&&Math.abs(n-pv)>=10) return {t:'Check', d:(n>pv?'up ':'down ')+R(Math.abs(n-pv))+' mEq/L'};
+ if(key==='glu'&&(pv-n)>=100) return {t:'Check', d:'down '+R(pv-n)+' mg/dL'};
+ if(key==='lac'&&(n-pv)>=2) return {t:'Check', d:'up '+R(n-pv)+' mmol/L'};
  if(key==='plt'&&pv>0){
    const drop=(pv-n)/pv;
    if(drop>=0.3) return {t:'Check', d:'down '+Math.round(drop*100)+'% from previous'};
@@ -1279,6 +1358,35 @@ document.addEventListener('change', function(e){
  if(iso!==el.value) el.value=iso;
  el.dispatchEvent(new Event('input',{bubbles:true}));
 }, true);
+window.addEventListener('pagehide', function(){ try{ if(_saveT){ clearTimeout(_saveT); _saveT=null; persist(); } }catch(e){} });
+document.addEventListener('visibilitychange', function(){ try{ if(document.hidden && _saveT){ clearTimeout(_saveT); _saveT=null; persist(); } }catch(e){} });
+const ALLERGY_CLASSES=[
+ {k:'Penicillin', re:/penicillin|بنسلين|amoxicillin|ampicillin|augmentin|أموكسيسيلين|أمبيسيلين/i, drugs:/penicillin|amoxicillin|ampicillin|amoxi|augmentin|clavulan|piperacillin|tazobactam|flucloxacillin|oxacillin|nafcillin|ampiclox/i},
+ {k:'Cephalosporin', re:/cephalosporin|cefalosporin|سيفالوسبورين|ceph|cef|سيف/i, drugs:/^cef|ceph|ceftriaxone|cefepime|cefazolin|cefotaxime|ceftazidime|cefuroxime|cefixime|cephalexin|ceftaroline/i},
+ {k:'Carbapenem', re:/carbapenem|كarbapenem|meropenem|imipenem|ertapenem|ميروبينيم/i, drugs:/meropenem|imipenem|ertapenem|doripenem/i},
+ {k:'Sulfonamide', re:/sulfa|sulfonamide|sulfameth|cotrimoxazole|كوتريموكسازول/i, drugs:/sulfamethoxazole|trimethoprim|cotrimoxazole|sulfadiazine/i},
+ {k:'Vancomycin', re:/vancomycin|فانكومايسين|teicoplanin|تيكوبلانين/i, drugs:/vancomycin|teicoplanin/i},
+ {k:'Aminoglycoside', re:/aminoglycoside|gentamicin|amikacin|جنتاميسين|أميكاسين/i, drugs:/gentamicin|amikacin|tobramycin|streptomycin|neomycin/i},
+ {k:'Quinolone', re:/quinolone|ciprofloxacin|levofloxacin|moxifloxacin|سيبروفلوكساسين|ليفوفلوكساسين/i, drugs:/floxacin/i},
+ {k:'Macrolide', re:/macrolide|azithromycin|clarithromycin|أزيثرومايسين|كلاريثرومايسين/i, drugs:/erythromycin|azithromycin|clarithromycin/i},
+ {k:'NSAID / Aspirin', re:/nsaid|ibuprofen|diclofenac|ketorolac|aspirin|أسبرين|ايبوبروفين/i, drugs:/ibuprofen|diclofenac|ketorolac|naproxen|aspirin/i}
+];
+function allergyHits(p,name){
+ const txt=String((p&&p.safety&&p.safety.allergy)||'').trim();
+ if(!txt) return [];
+ const nm=String(name||'');
+ if(!nm) return [];
+ const out=[];
+ ALLERGY_CLASSES.forEach(function(c){
+  if(!c.re.test(txt)) return;
+  if(c.drugs.test(nm)) out.push(c.k);
+ });
+ return out;
+}
+function clampStr(v,cap){
+ const t=String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+ return t.length>(cap||4000)?t.slice(0,cap||4000):t;
+}
 const DRUGDB=[{"n":"Noradrenaline","a":"نورأدرينالين","c":"Vasopressors & inotropes"},{"n":"Adrenaline","a":"أدرينالين","c":"Vasopressors & inotropes"},{"n":"Dopamine","a":"دوبامين","c":"Vasopressors & inotropes"},{"n":"Dobutamine","a":"دوبوتامين","c":"Vasopressors & inotropes"},{"n":"Vasopressin","a":"فازوبريسين","c":"Vasopressors & inotropes"},{"n":"Phenylephrine","a":"فينيل إفرين","c":"Vasopressors & inotropes"},{"n":"Milrinone","a":"ميلرينون","c":"Vasopressors & inotropes"},{"n":"Isoprenaline","a":"أيزوبرينالين","c":"Vasopressors & inotropes"},{"n":"Propofol","a":"بروبوفول","c":"Sedation & analgesia"},{"n":"Midazolam","a":"ميدازولام","c":"Sedation & analgesia"},{"n":"Dexmedetomidine","a":"ديكسميديتوميدين","c":"Sedation & analgesia"},{"n":"Fentanyl","a":"فنتانيل","c":"Sedation & analgesia"},{"n":"Remifentanil","a":"ريميفنتانيل","c":"Sedation & analgesia"},{"n":"Morphine","a":"مورفين","c":"Sedation & analgesia"},{"n":"Ketamine","a":"كيتامين","c":"Sedation & analgesia"},{"n":"Paracetamol","a":"باراسيتامول","c":"Sedation & analgesia"},{"n":"Tramadol","a":"ترامادول","c":"Sedation & analgesia"},{"n":"Pethidine","a":"بيثيدين","c":"Sedation & analgesia"},{"n":"Naloxone","a":"نالوكسون","c":"Sedation & analgesia"},{"n":"Flumazenil","a":"فلومازينيل","c":"Sedation & analgesia"},{"n":"Cisatracurium","a":"سيساتراكوريوم","c":"Muscle relaxants"},{"n":"Atracurium","a":"أتراكوريوم","c":"Muscle relaxants"},{"n":"Rocuronium","a":"روكورونيوم","c":"Muscle relaxants"},{"n":"Vecuronium","a":"فيكورونيوم","c":"Muscle relaxants"},{"n":"Suxamethonium","a":"سكساميثونيوم","c":"Muscle relaxants"},{"n":"Neostigmine","a":"نيوستجمين","c":"Muscle relaxants"},{"n":"Meropenem","a":"ميروبينيم","c":"Antibiotics"},{"n":"Imipenem-cilastatin","a":"إيميبينيم-سيلاستاتين","c":"Antibiotics"},{"n":"Ertapenem","a":"إيرتابينيم","c":"Antibiotics"},{"n":"Piperacillin-tazobactam","a":"بيبراسيلين-تازوباكتام","c":"Antibiotics"},{"n":"Amoxicillin-clavulanate","a":"أموكسيسيلين-كلافولانيك","c":"Antibiotics"},{"n":"Ampicillin-sulbactam","a":"أمبيسيلين-سولباكتام","c":"Antibiotics"},{"n":"Ceftriaxone","a":"سيفترياكسون","c":"Antibiotics"},{"n":"Cefotaxime","a":"سيفوتاكسيم","c":"Antibiotics"},{"n":"Cefepime","a":"سيفيبيم","c":"Antibiotics"},{"n":"Ceftazidime-avibactam","a":"سيفتازيديم-أفيباكتام","c":"Antibiotics"},{"n":"Cefazolin","a":"سيفازولين","c":"Antibiotics"},{"n":"Vancomycin","a":"فانكومايسين","c":"Antibiotics"},{"n":"Teicoplanin","a":"تيكوبلانين","c":"Antibiotics"},{"n":"Linezolid","a":"لينيزوليد","c":"Antibiotics"},{"n":"Daptomycin","a":"دابتوميسين","c":"Antibiotics"},{"n":"Colistin","a":"كوليستين","c":"Antibiotics"},{"n":"Polymyxin B","a":"بوليميكسين ب","c":"Antibiotics"},{"n":"Tigecycline","a":"تيجيسيكلين","c":"Antibiotics"},{"n":"Azithromycin","a":"أزيثرومايسين","c":"Antibiotics"},{"n":"Clarithromycin","a":"كلاريثرومايسين","c":"Antibiotics"},{"n":"Levofloxacin","a":"ليفوفلوكساسين","c":"Antibiotics"},{"n":"Ciprofloxacin","a":"سيبروفلوكساسين","c":"Antibiotics"},{"n":"Moxifloxacin","a":"موكسيفلوكساسين","c":"Antibiotics"},{"n":"Gentamicin","a":"جنتاميسين","c":"Antibiotics"},{"n":"Amikacin","a":"أميكاسين","c":"Antibiotics"},{"n":"Metronidazole","a":"ميترونيدازول","c":"Antibiotics"},{"n":"Clindamycin","a":"كليندامايسين","c":"Antibiotics"},{"n":"Doxycycline","a":"دوكسيسيكلين","c":"Antibiotics"},{"n":"Aztreonam","a":"أزتريونام","c":"Antibiotics"},{"n":"Cotrimoxazole","a":"كوتريموكسازول","c":"Antibiotics"},{"n":"Nitrofurantoin","a":"نيتروفورانتوين","c":"Antibiotics"},{"n":"Fosfomycin","a":"فوسفوميسين","c":"Antibiotics"},{"n":"Rifampicin","a":"ريفامبيسين","c":"Antibiotics"},{"n":"Fluconazole","a":"فلوكونازول","c":"Antifungals & antivirals"},{"n":"Voriconazole","a":"فوريكونازول","c":"Antifungals & antivirals"},{"n":"Caspofungin","a":"كاسبوفنجين","c":"Antifungals & antivirals"},{"n":"Amphotericin B","a":"أمفوتريسين ب","c":"Antifungals & antivirals"},{"n":"Acyclovir","a":"أسيكلوفير","c":"Antifungals & antivirals"},{"n":"Oseltamivir","a":"أوسيلتاميفير","c":"Antifungals & antivirals"},{"n":"Unfractionated heparin","a":"هيبارين","c":"Anticoagulants & antiplatelets"},{"n":"Enoxaparin","a":"إينوكسابارين","c":"Anticoagulants & antiplatelets"},{"n":"Fondaparinux","a":"فوندا بارينوكس","c":"Anticoagulants & antiplatelets"},{"n":"Warfarin","a":"وارفارين","c":"Anticoagulants & antiplatelets"},{"n":"Apixaban","a":"أبيكسابان","c":"Anticoagulants & antiplatelets"},{"n":"Rivaroxaban","a":"ريفاروكسابان","c":"Anticoagulants & antiplatelets"},{"n":"Aspirin","a":"أسبرين","c":"Anticoagulants & antiplatelets"},{"n":"Clopidogrel","a":"كلوبيدوجريل","c":"Anticoagulants & antiplatelets"},{"n":"Ticagrelor","a":"تيكاجريلور","c":"Anticoagulants & antiplatelets"},{"n":"Alteplase","a":"ألتيبلاز","c":"Anticoagulants & antiplatelets"},{"n":"Tranexamic acid","a":"ترانيكساميك أسيد","c":"Anticoagulants & antiplatelets"},{"n":"Amiodarone","a":"أميودارون","c":"Heart rate & rhythm"},{"n":"Digoxin","a":"ديكوكسين","c":"Heart rate & rhythm"},{"n":"Adenosine","a":"أدينوزين","c":"Heart rate & rhythm"},{"n":"Atropine","a":"أتروبين","c":"Heart rate & rhythm"},{"n":"Ivabradine","a":"إيفابرادين","c":"Heart rate & rhythm"},{"n":"Isoprenaline (rate)","a":"أيزوبرينالين","c":"Heart rate & rhythm"},{"n":"Amlodipine","a":"أملوديبين","c":"Blood pressure"},{"n":"Bisoprolol","a":"بيسوبرولول","c":"Blood pressure"},{"n":"Metoprolol","a":"ميتوبرولول","c":"Blood pressure"},{"n":"Carvedilol","a":"كارفيديلول","c":"Blood pressure"},{"n":"Atenolol","a":"أتينولول","c":"Blood pressure"},{"n":"Labetalol","a":"لابيتالول","c":"Blood pressure"},{"n":"Hydralazine","a":"هيدرالازين","c":"Blood pressure"},{"n":"Nitroglycerin","a":"نيتروجليسرين","c":"Blood pressure"},{"n":"Isosorbide dinitrate","a":"إيزوسوربيد دينايترات","c":"Blood pressure"},{"n":"Nicardipine","a":"نيكارديبين","c":"Blood pressure"},{"n":"Enalapril","a":"إينالابريل","c":"Blood pressure"},{"n":"Captopril","a":"كابتوبريل","c":"Blood pressure"},{"n":"Losartan","a":"لوسارتان","c":"Blood pressure"},{"n":"Valsartan","a":"فالسارتان","c":"Blood pressure"},{"n":"Sacubitril-valsartan","a":"ساكوبيتريل-فالسارتان","c":"Blood pressure"},{"n":"Methyldopa","a":"ميثيلدوبا","c":"Blood pressure"},{"n":"Furosemide","a":"فوروسيميد","c":"Diuretics"},{"n":"Spironolactone","a":"سبيرونولاكتون","c":"Diuretics"},{"n":"Hydrochlorothiazide","a":"هيدروكلوروثيازيد","c":"Diuretics"},{"n":"Acetazolamide","a":"أسيتازولاميد","c":"Diuretics"},{"n":"Insulin regular","a":"إنسولين عادي","c":"Diabetes"},{"n":"Insulin aspart","a":"إنسولين أسبارت","c":"Diabetes"},{"n":"Insulin glargine","a":"إنسولين جلارجين","c":"Diabetes"},{"n":"Insulin degludec","a":"إنسولين ديجلوديك","c":"Diabetes"},{"n":"Metformin","a":"ميتفورمين","c":"Diabetes"},{"n":"Gliclazide","a":"جليكلازيد","c":"Diabetes"},{"n":"Glimepiride","a":"جليميبيريد","c":"Diabetes"},{"n":"Sitagliptin","a":"سيتاجليبتين","c":"Diabetes"},{"n":"Empagliflozin","a":"إمباجليفلوزين","c":"Diabetes"},{"n":"Dapagliflozin","a":"داباجليفلوزين","c":"Diabetes"},{"n":"Pioglitazone","a":"بيوجليتازون","c":"Diabetes"},{"n":"Liraglutide","a":"ليراجلوتيد","c":"Diabetes"},{"n":"Dextrose 10%","a":"دكستروز ١٠٪","c":"Diabetes"},{"n":"Dextrose 25%","a":"دكستروز ٢٥٪","c":"Diabetes"},{"n":"Dextrose 50%","a":"دكستروز ٥٠٪","c":"Diabetes"},{"n":"Hydrocortisone","a":"هيدروكورتيزون","c":"Steroids"},{"n":"Dexamethasone","a":"ديكساميثازون","c":"Steroids"},{"n":"Methylprednisolone","a":"ميثيل بريدنيزولون","c":"Steroids"},{"n":"Prednisolone","a":"بريدنيزولون","c":"Steroids"},{"n":"Fludrocortisone","a":"فلودروكورتيزون","c":"Steroids"},{"n":"Pantoprazole","a":"بانتوبرازول","c":"GI & antiemetics"},{"n":"Omeprazole","a":"أوميبرازول","c":"GI & antiemetics"},{"n":"Ranitidine","a":"رانيتيدين","c":"GI & antiemetics"},{"n":"Ondansetron","a":"أوندانسيترون","c":"GI & antiemetics"},{"n":"Metoclopramide","a":"ميتوكلوبراميد","c":"GI & antiemetics"},{"n":"Domperidone","a":"دومبيريدون","c":"GI & antiemetics"},{"n":"Lactulose","a":"لاكتيولوز","c":"GI & antiemetics"},{"n":"Bisacodyl","a":"بيساكوديل","c":"GI & antiemetics"},{"n":"Sucralfate","a":"سكرالفات","c":"GI & antiemetics"},{"n":"Octreotide","a":"أوكتريوتيد","c":"GI & antiemetics"},{"n":"Ursodeoxycholic acid","a":"حمض أورسوديوكسيكوليك","c":"GI & antiemetics"},{"n":"Levetiracetam","a":"ليفيتيراسيتام","c":"Neuro"},{"n":"Phenytoin","a":"فينيتوين","c":"Neuro"},{"n":"Sodium valproate","a":"فالبروات صوديوم","c":"Neuro"},{"n":"Carbamazepine","a":"كاربامازيبين","c":"Neuro"},{"n":"Lacosamide","a":"لاكوساميد","c":"Neuro"},{"n":"Mannitol","a":"مانيتول","c":"Neuro"},{"n":"Hypertonic saline 3%","a":"سالين مركز ٣٪","c":"Neuro"},{"n":"Thiamine","a":"ثيامين","c":"Neuro"},{"n":"Baclofen","a":"باكلوفين","c":"Neuro"},{"n":"Sumatriptan","a":"سوماتريبتان","c":"Neuro"},{"n":"Salbutamol","a":"سالبوتامول","c":"Respiratory"},{"n":"Ipratropium","a":"إبراتروبيوم","c":"Respiratory"},{"n":"Budesonide","a":"بوديسونيد","c":"Respiratory"},{"n":"Aminophylline","a":"أمينوفيلين","c":"Respiratory"},{"n":"Montelukast","a":"مونتيلوكاست","c":"Respiratory"},{"n":"Acetylcysteine","a":"أسيتيل سيستين","c":"Respiratory"},{"n":"Sodium chloride 0.9%","a":"سالين ٠.٩٪","c":"Electrolytes & fluids"},{"n":"Ringer's lactate","a":"رينجر لاكتات","c":"Electrolytes & fluids"},{"n":"Potassium chloride","a":"كلوريد بوتاسيوم","c":"Electrolytes & fluids"},{"n":"Calcium gluconate","a":"جلوكونات كالسيوم","c":"Electrolytes & fluids"},{"n":"Magnesium sulphate","a":"كبريتات ماغنسيوم","c":"Electrolytes & fluids"},{"n":"Sodium bicarbonate 8.4%","a":"بيكربونات صوديوم ٨.٤٪","c":"Electrolytes & fluids"},{"n":"Potassium phosphate","a":"فوسفات بوتاسيوم","c":"Electrolytes & fluids"},{"n":"Human albumin 20%","a":"ألبيومين بشري ٢٠٪","c":"Electrolytes & fluids"},{"n":"Vitamin K","a":"فيتامين ك","c":"Electrolytes & fluids"},{"n":"Levothyroxine","a":"ليفوثيروكسين","c":"Other chronic"},{"n":"Allopurinol","a":"ألوبيورينول","c":"Other chronic"},{"n":"Febuxostat","a":"فيبوكسوستات","c":"Other chronic"},{"n":"Colchicine","a":"كولشيسين","c":"Other chronic"},{"n":"Chlorpheniramine","a":"كلورفينيرامين","c":"Other chronic"},{"n":"Cetirizine","a":"سيتريزين","c":"Other chronic"},{"n":"Diphenhydramine","a":"ديفينهيدرامين","c":"Other chronic"},{"n":"Ferrous sulphate","a":"سلفات حديدوز","c":"Other chronic"},{"n":"Folic acid","a":"حمض فوليك","c":"Other chronic"},{"n":"Vitamin D3","a":"فيتامين د٣","c":"Other chronic"},{"n":"Calcium carbonate","a":"كربونات كالسيوم","c":"Other chronic"},{"n":"Filgrastim","a":"فيلجراستيم","c":"Other chronic"},{"n":"Erythropoietin","a":"إريثروبويتين","c":"Other chronic"},{"n":"Iron sucrose","a":"حديد سكروز","c":"Other chronic"},{"n":"Immunoglobulin IV","a":"إمنيوجلوبيولين وريدي","c":"Other chronic"}];
 function drugNorm(s){ return String(s||'').toLowerCase().replace(/[أإآا]/g,'ا').replace(/[ىي]/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').trim(); }
 function drugClasses(){ const out=[]; drugAll().forEach(function(d){ if(out.indexOf(d.c)<0) out.push(d.c); }); return out; }
@@ -1550,23 +1658,26 @@ function vtInfo(p){
 }
 function ventDerived(p){
  const t=vtInfo(p); if(!t) return '';
- let h='<div class="cline" style="margin-top:7px"><span class="ci">PBW '+t.pbw+' kg</span><span class="ci">VT 6 ml/kg = '+t.vt6+' ml</span><span class="ci">8 ml/kg = '+t.vt8+' ml</span>'+(t.mv?('<span class="ci">MV = '+t.mv+' L/min</span>'):'<span class="ci">MV — add RR</span>')+'</div>';
+ const inv=/intubat|invasive|ett|tube|ventilat/i.test(String((p&&p.vent&&p.vent.mode)||'')+' '+(p&&p.tags&&p.tags.indexOf('vent')>=0?'vent':''));
+ let h='<div class="cline" style="margin-top:7px"><span class="ci">PBW '+t.pbw+' kg</span><span class="ci">VT 6 ml/kg = '+t.vt6+' ml</span><span class="ci">8 ml/kg = '+t.vt8+' ml</span>'+(inv?(t.mv?('<span class="ci">VT×RR = '+t.mv+' L/min</span>'):'<span class="ci">VT×RR — add RR</span>'):'')+'</div>';
  return h;
 }
 function vasoConc(kind,o){
  const def=(kind==='nor')?4:250;
- const rawA=String(o&&o.amp!=null?o.amp:'').trim(), rawD=String(o&&o.dil!=null?o.dil:'').trim();
- const badA=(rawA!=='' && !(parseFloat(rawA)>0)), badD=(rawD!=='' && !(parseFloat(rawD)>0));
- const mg=badA?def:(parseFloat(rawA)||def), dil=badD?50:(parseFloat(rawD)||50);
- return {mg:mg,dil:dil,conc:Math.round(mg*1000/dil*10)/10,bad:(badA||badD),badA:badA,badD:badD};
+ const rawA=String(o&&o.amp!=null?o.amp:'').trim(), rawD=String(o&&o.dil!=null?o.dil:'').trim(), rawV=String(o&&o.dvol!=null?o.dvol:'').trim();
+ const badA=(rawA!=='' && !(numParse(rawA)>0)), badD=(rawD!=='' && !(numParse(rawD)>0));
+ const mg=badA?def:(numParse(rawA)||def), dil=badD?50:(numParse(rawD)||50), dvol=(numParse(rawV)||0);
+ const total=dil+dvol;
+ return {mg:mg,dil:dil,dvol:dvol,total:total,conc:Math.round(mg*1000/(total||1)*10)/10,bad:(badA||badD),badA:badA,badD:badD};
 }
 function vasoLive(kind){
  const p=curP(); if(!p) return;
  const o=(kind==='nor'?p.nor:p.dob)||{};
  const W=parseFloat(p.weight)||0;
- const ampEl=document.querySelector('[data-f="'+kind+'.amp"]'), dilEl=document.querySelector('[data-f="'+kind+'.dil"]'), rateEl=document.querySelector('[data-f="'+kind+'.rate"]');
+ const ampEl=document.querySelector('[data-f="'+kind+'.amp"]'), dilEl=document.querySelector('[data-f="'+kind+'.dil"]'), rateEl=document.querySelector('[data-f="'+kind+'.rate"]'), dvEl=document.querySelector('[data-f="'+kind+'.dvol"]');
  if(ampEl) o.amp=ampEl.value;
  if(dilEl) o.dil=dilEl.value;
+ if(dvEl) o.dvol=dvEl.value;
  if(rateEl) o.rate=rateEl.value;
  const c=vasoConc(kind,o);
  const rate=parseFloat(o.rate)||0;
@@ -1575,7 +1686,7 @@ function vasoLive(kind){
  o.dose=(d===null?'':String(d));
  const box=document.querySelector('[data-vdose="'+kind+'"]'); if(box) box.textContent=(d===null?'—':d);
  const w=document.querySelector('[data-vw="'+kind+'"]');
- if(w) w.textContent= c.bad ? ('قيمة غير موجبة — أدخل رقم أكبر من صفر \\ not a positive number') : (W? ('final vol '+c.dil+' ml → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+d+' mcg/kg/min') : 'Add the patient weight to convert.');
+ if(w) w.textContent= c.bad ? ('قيمة غير موجبة — أدخل رقم أكبر من صفر \\ not a positive number') : (W? ('total '+c.mg+' mg in '+c.total+' ml ('+c.dil+' diluent + '+c.dvol+' drug) → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+d+' mcg/kg/min') : 'Add the patient weight to convert.');
  saveSoon();
 }
 function vasoBlock(p){
@@ -1587,14 +1698,18 @@ function vasoBlock(p){
    const mcghr=rate*c.conc, mcgmin=mcghr/60;
    const doseCalc=W?Math.round(mcgmin/W*1000)/1000:null;
    const work=W
-     ?('final vol '+c.dil+' ml → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+doseCalc+' mcg/kg/min')
+     ?('total '+c.mg+' mg in '+c.total+' ml ('+c.dil+' diluent + '+c.dvol+' drug) → '+c.conc+' mcg/ml · '+rate+' ml/hr × '+c.conc+' = '+Math.round(mcghr)+' mcg/hr ÷ 60 = '+(Math.round(mcgmin*10)/10)+' mcg/min ÷ '+W+' kg = '+doseCalc+' mcg/kg/min')
      :'Add the patient weight to convert.';
+   const stopped=String(o.stoppedAt||'')!=='';
    const amps=(kind==='nor')?[['4','4 mg'],['8','8 mg']]:[['250','250 mg'],['500','500 mg']];
    return '<div class="vaso"><div class="vname">'+label+'</div>'+
     '<div class="vrow"><select data-f="'+kind+'.amp" onchange="vasoLive(\''+kind+'\')">'+amps.map(function(a){return '<option value="'+a[0]+'"'+(String(o.amp||amps[0][0])===a[0]?' selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+
-    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml نهائي \\ final vol</span></div>'+
+    '<input class="in vs" data-f="'+kind+'.dil" value="'+esc(o.dil||'50')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml مخفف \\ diluent</span>'+
+    '<input class="in vs" data-f="'+kind+'.dvol" value="'+esc(o.dvol||'0')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml دواء \\ drug vol</span></div>'+
     '<div class="vrow"><input class="in vs" data-f="'+kind+'.rate" value="'+esc(o.rate||'')+'" inputmode="decimal" oninput="vasoLive(\''+kind+'\')"><span class="vunit">ml/hr</span>'+
-    '<div class="in ro" data-vdose="'+kind+'" style="width:calc(74px * var(--sc));flex:none;text-align:center">'+(doseCalc===null?'—':doseCalc)+'</div><span class="vunit">mcg/kg/min (auto)</span></div>'+
+    '<div class="in ro" data-vdose="'+kind+'" style="width:calc(74px * var(--sc));flex:none;text-align:center">'+(doseCalc===null?'—':doseCalc)+'</div><span class="vunit">mcg/kg/min (auto)</span>'+
+    '<button class="mini" data-act="vasostop" data-kind="'+kind+'" title="stop">⏹</button></div>'+
+    '<div class="vrow"><span class="vunit">بدأ \\ started</span><input class="in vs" data-f="'+kind+'.started" value="'+esc(o.started||'')+'" placeholder="HH:MM" inputmode="numeric">'+(stopped?'<span class="vunit" style="color:#f0b429">متوقف \\ stopped '+esc(o.stoppedAt)+'</span>':'')+'</div>'+
     '<div class="vwork" data-vw="'+kind+'">'+esc(work)+'</div></div>';
  }
  return '<div class="scard"><div class="rhead"><b>مضخات الضغط \\ Vasopressor pumps</b><span>ampoule · diluent · ml/hr ⇄ mcg/kg/min</span></div>'+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>';
@@ -1800,7 +1915,7 @@ function sectionBody(p,sec,bed){
   const dcount={}; sets.forEach(function(s){ dcount[s.date]=(dcount[s.date]||0)+1; });
   sets.forEach(function(s,i){
    const dup=dcount[s.date]>1;
-   h+='<th class="lghd" data-act="editsetdate" data-lid="'+esc(s.id)+'" title="tap to change the date">'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+(dup&&s.time?'<br><span class="lgtm">'+esc(s.time)+'</span>':'')+'</th>';
+   h+='<th class="lghd" data-act="editsetdate" data-lid="'+esc(s.id)+'" title="tap to change the date">'+(i===0?'<span class="tagd">Admission</span>':'Set '+(i+1))+'<br>'+fmtDate(s.date).slice(0,5)+(dup&&s.time?'<br><span class="lgtm">'+esc(s.time)+'</span>':'')+'<button class="mini" style="display:block;margin:calc(2px * var(--sc)) auto 0;font-size:calc(11px * var(--sc));padding:0" data-act="dellab" data-lid="'+esc(s.id)+'" title="حذف المجموعة">✕</button></th>';
   });
   h+='<th class="lgt"><span class="lgtlbl">Trend</span><button class="setbtn2" data-act="newlab">+ set</button></th></tr></thead><tbody>';
   const cellRow=function(k,nameCell,unit,full){
@@ -2061,7 +2176,7 @@ function reminderBar(p){
  const label=(slot==='am')?'9:00 AM':'9:00 PM';
  let h='<div class="rembar"><b>⏰ '+label+' — سجّل العلامات الحيوية \\ Record vitals</b>';
  h+='<div class="remrow">';
- if(p.vitalsPrev&&(p.vitalsPrev.sbp||p.vitalsPrev.hr)) h+='<button class="btn sm3" data-act="fillprev">آخر قراءة \\ Fill from last round</button>';
+
  if('Notification' in window&&Notification.permission==='default') h+='<button class="btn sm3 ghost" data-act="enablenotif">🔔 تنبيهات الجهاز \\ Device alerts</button>';
  h+='<button class="btn sm3 ghost" data-act="dismissrem" data-key="'+key+'">تم \\ Dismiss</button></div></div>';
  return h;
@@ -2290,27 +2405,30 @@ function reportModel(p,bedNo){
  const devices=(p.devices||[]).filter(function(d){return d.name||d.date;}).map(function(d){
   return {name:d.name||'—',since:d.date?fmtDate(d.date):'',day:rptDayNo(d.date)};
  });
- const first=p.labs[0], last=p.labs[p.labs.length-1], two=p.labs.length>1;
+ const setsSorted=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
+ const two=setsSorted.length>1;
+ const valAt=function(st,k){ const v=st&&st.vals?st.vals[k]:undefined; return (v===undefined||v===null||String(v).trim()==='')?'':String(v); };
+ const firstWith=function(k){ for(let i=0;i<setsSorted.length;i++){ const v=valAt(setsSorted[i],k); if(v!=='') return {v:v,when:setsSorted[i].date||'',time:setsSorted[i].time||''}; } return null; };
+ const lastWith=function(k){ for(let i=setsSorted.length-1;i>=0;i--){ const v=valAt(setsSorted[i],k); if(v!=='') return {v:v,when:setsSorted[i].date||'',time:setsSorted[i].time||''}; } return null; };
  const labRows=[];
  const pushLabRow=function(k,nm){
-  const a=first?first.vals[k]:undefined, b=last?last.vals[k]:undefined;
-  const av=(a===undefined||a===null||String(a).trim()==='')?'':String(a);
-  const bv=(b===undefined||b===null||String(b).trim()==='')?'':String(b);
+  const A=firstWith(k), B=lastWith(k);
+  const av=A?A.v:'', bv=B?B.v:'';
   if(!av&&!bv) return;
   let delta='',dir='';
-  const na=parseFloat(av), nb=parseFloat(bv);
+  const na=numParse(av), nb=numParse(bv);
   if(av&&bv&&isFinite(na)&&isFinite(nb)&&na!==nb){
    const d=Math.round((nb-na)*100)/100;
    dir=d>0?'up':'down';
    delta=(d>0?'↑ ':'↓ ')+Math.abs(d);
   } else if(av&&bv) { delta='='; dir='same'; }
   else if(!av&&bv) { delta='new'; dir='new'; }
-  labRows.push({name:nm,adm:av,latest:bv,delta:delta,dir:dir,critA:!!av&&isCrit(k,av),critL:!!bv&&isCrit(k,bv)});
+  labRows.push({name:nm,adm:av,latest:bv,delta:delta,dir:dir,admWhen:A?A.when:'',latestWhen:B?B.when:'',latestTime:B?B.time:'',critA:!!av&&isCrit(k,av),critL:!!bv&&isCrit(k,bv)});
  };
  LAB_PANEL.forEach(function(g){g.items.forEach(function(it){ pushLabRow(it[0],it[1]); });});
  (p.labcustom||[]).forEach(function(cp){ pushLabRow(cp.key,cp.label||'—'); });
  const TRK=[['creat','Cr'],['hb','Hb'],['plt','Plt'],['crp','CRP']];
- const sortedLabs=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
+ const sortedLabs=setsSorted;
  const trends=[];
  TRK.forEach(function(t){
   const vals=sortedLabs.map(function(s){ const x=s.vals?s.vals[t[0]]:''; return (x===undefined||x===null||String(x).trim()==='')?null:String(x); }).filter(function(x){return x!==null;});
@@ -2355,7 +2473,7 @@ function reportModel(p,bedNo){
  const lp=latestPlan(p);
  const plan=lp?String(lp.text||'').split('\n').map(function(s){return s.trim();}).filter(Boolean):[];
  return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), vit:vit, vent:vent, inf:inf, devices:devices,
-  labs:{rows:labRows, trends:trends, adm:first?fmtDate(first.date):'', latest:last?fmtDate(last.date):'', two:two},
+  labs:{rows:labRows, trends:trends, adm:(setsSorted[0]?fmtDate(setsSorted[0].date):''), latest:(setsSorted.length?fmtDate(setsSorted[setsSorted.length-1].date):''), two:two},
   cultures:cultures, pending:pending, abx:abx, img:img, timeline:evs,
   fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:fd0?fmtDate(fd0.date):''},
   nutrition:(p.nutrition&&(p.nutrition.type||p.nutrition.amount))?{type:p.nutrition.type||'',amount:p.nutrition.amount||''}:null,
@@ -2432,12 +2550,13 @@ function reportView(bedId){
    return {text:d.name+(d.day?(' · d'+d.day):''),title:(d.since?('since '+d.since):'')};})):'<div class="rpt-empty">—</div>');
  let ls='';
  if(M.labs.rows.length){
-  ls+='<div class="rpt-note">Admission '+esc(M.labs.adm||'—')+(M.labs.two?(' · Latest '+esc(M.labs.latest)):'')+'</div>';
+  ls+='<div class="rpt-note">Admission '+esc(M.labs.adm||'—')+(M.labs.two?(' · each value carries its own date (newest set '+esc(M.labs.latest)+')'):'')+'</div>';
   ls+='<table class="rpt-table rpt-4"><thead><tr><th>Lab</th><th>Adm</th>'+(M.labs.two?'<th>Latest</th><th>Δ</th>':'<th>Value</th>')+'</tr></thead><tbody>';
   M.labs.rows.forEach(function(r){
    if(M.labs.two){
+    const lw=(r.latestWhen?fmtDate(r.latestWhen).slice(0,5):'');
     ls+='<tr><td class="n">'+esc(r.name)+'</td><td class="v'+(r.critA?' crit':'')+(r.adm?'':' emp')+'">'+(r.adm?esc(r.adm):'—')+'</td>'+
-      '<td class="v'+(r.critL?' crit':'')+(r.latest?'':' emp')+'">'+(r.latest?esc(r.latest):'—')+'</td>'+
+      '<td class="v'+(r.critL?' crit':'')+(r.latest?'':' emp')+'">'+(r.latest?esc(r.latest):'—')+(r.latest&&lw?'<i style="display:block;font-size:calc(8.5px * var(--sc));color:var(--dim);font-style:normal">'+esc(lw)+'</i>':'')+'</td>'+
       '<td class="d '+esc(r.dir)+'">'+(r.delta?esc(r.delta):'')+'</td></tr>';
    } else {
     ls+='<tr><td class="n">'+esc(r.name)+'</td><td class="v'+(r.critA?' crit':'')+(r.adm?'':' emp')+'" colspan="2">'+(r.adm?esc(r.adm):'—')+'</td></tr>';
@@ -3174,7 +3293,6 @@ document.addEventListener('click', function(e){
   if(pp){ pp.course=ds.v||''; pp.updatedAt=fmtDate(todayISO())+' '+nowTime(); persist(); }
   closeModal(); render(); return;
  }
- if(act==='fillprev'){ const p=curP(); if(!p||!p.vitalsPrev) return; const pv=p.vitalsPrev; ['sbp','dbp','hr','spo2','temp','gcs','urine'].forEach(function(k){ if(!String(p.vitals[k]||'').trim()&&String(pv[k]||'').trim()) p.vitals[k]=pv[k]; }); p.vitals.ts=nowTime(); p.updatedAt=fmtDate(todayISO())+' '+nowTime(); persist(); render(); toast('Filled from the last round'); return; }
  if(act==='dismissrem'){ try{ localStorage.setItem(ds.key,'1'); }catch(e){} render(); return; }
  if(act==='enablenotif'){ try{ Notification.requestPermission().then(function(){ render(); }); }catch(e){} return; }
  if(act==='bedgrid'){ UI.bedGrid=!UI.bedGrid; try{localStorage.setItem('icu-bedgrid',UI.bedGrid?'1':'0');}catch(e){} render(); return; }
@@ -3204,17 +3322,26 @@ document.addEventListener('click', function(e){
  }
  if(act==='addcdrug'&&p){ openDrugPick('chronic'); return; }
  if(act==='editweight'&&p){ askModal('الوزن \\ Weight','Weight (kg)',p.weight||'',function(v){ const t=String(v||'').replace(/[^0-9.]/g,'').trim(); if(t) p.weight=t; persist(); render(); },'inputmode="decimal"'); return; }
+ if(act==='vasostop'&&p){ const k=ds.kind==='dob'?'dob':'nor'; const o=(k==='nor'?p.nor:p.dob)||{}; o.rate=''; o.dose=''; o.stoppedAt=nowTime(); if(k==='nor') p.nor=o; else p.dob=o; persist(); render(); toast('Stopped'); return; }
  if(act==='deltask'&&p){ p.tasks=(p.tasks||[]).filter(function(x){return x.id!==ds.qid;}); persist(); render(); return; }
  if(act==='addcdrugfree'){ addCDrugFree(); return; }
  if(act==='pickmed'&&p){ openDrugPick('med',ds.mid); return; }
  if(act==='medadd'&&p){
-  p.meds=p.meds||[];
   const nm=String(ds.name||'').trim();
+  const hits=allergyHits(p,nm);
+  if(hits.length && !ds.force){
+   openModal('<h3 style="color:#ff9b9b">⚠ حساسية مسجّلة \\ Recorded allergy</h3>'+
+    '<p class="demo" style="color:#ffb3b3">الحساسية: '+esc(String(p.safety.allergy||''))+' · الدواء: '+esc(nm)+' ('+esc(hits.join(', '))+')</p>'+
+    '<button class="btn" style="background:#a3282d;color:#fff" data-act="medadd" data-name="'+esc(nm)+'" data-force="1">أضف رغم التحذير \\ Add anyway</button>'+
+    '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
+   return;
+  }
+  p.meds=p.meds||[];
   const dd=drugByName(nm);
   const mo={id:uid('m'),name:nm,dose:'',freq:'',status:'active',start:todayISO(),end:''};
   if(dd){ if(dd.fo&&dd.fo.length) mo.opts=dd.fo.slice(); if(dd.fr) mo.freq=dd.fr; if(dd.m) mo.meal=dd.m; }
   p.meds.push(mo);
-  persist(); render();
+  persist(); render(); closeModal();
   const q=document.getElementById('medq'); if(q) q.value='';
   return;
  }
@@ -3351,6 +3478,7 @@ document.addEventListener('click', function(e){
  if(act==='impmerge'){ impApply('merge'); return; }
  if(act==='savevitals'){ saveVitals(); return; }
  if(act==='impreplace'){ impApply('replace'); return; }
+ if(act==='impreplaceok'){ window.__restoreConfirmed=true; impApply('replace'); return; }
  if(act==='resetdemo'){ if(confirm('Reset to demo data? Your edits will be lost.')){ DB=seed(); persist(); closeModal(); render(); toast('Demo data restored'); } return; }
  if(act==='adddevice'&&p){ p.devices=p.devices||[]; p.devices.push({id:uid('dv'),name:'',date:todayISO()}); persist(); render(); return; }
  if(act==='deldevice'&&p){ p.devices=(p.devices||[]).filter(function(x){return x.id!==ds.did;}); persist(); render(); return; }
@@ -3505,10 +3633,12 @@ document.addEventListener('change', function(e){
  if(bn&&bn.getAttribute&&bn.getAttribute('data-bedno')){
   const id=bn.getAttribute('data-bedno');
   const b=(DB.beds||[]).filter(function(x){return x.id===id;})[0];
-  const v=String(bn.value||'').trim();
   if(!b) return;
+  const v=normDigits(String(bn.value||'')).trim();
   if(!v){ bn.value=b.no; return; }
   if(v===String(b.no)) return;
+  if(!/^[0-9]{1,4}$/.test(v)){ toast('رقم السرير لازم أرقام بس \ Bed number must be digits only'); bn.value=b.no; return; }
+  if(DB.beds.some(function(x){ return x.id!==b.id && String(x.no)===v; })){ toast('الرقم ده مستخدم في سرير تاني \ That bed number is already used'); bn.value=b.no; return; }
   b.no=v;
   if(b.pid&&DB.patients[b.pid]) DB.patients[b.pid].bedNo=v;
   persist(); render(); return;
@@ -4004,6 +4134,17 @@ function impApply(mode){
  const o=r.o;
  Object.keys(o.patients).forEach(function(k){ const p=o.patients[k]; if(p){ p.enc=p.enc||k; normP(p); } });
  if(mode==='replace'){
+  if(!window.__restoreConfirmed){
+   const n=Object.keys(o.patients||{}).length, b=(o.beds||[]).length;
+   const dates=Object.keys(o.patients||{}).map(function(k){ return (o.patients[k]||{}).adm||''; }).filter(Boolean).sort();
+   openModal('<h3>استبدال كل البيانات \\ Replace everything</h3>'+
+    '<p class="demo">الملف فيه <b>'+n+'</b> عيان و<b>'+b+'</b> سرير'+(dates.length?(' · أول دخول '+esc(fmtDate(dates[0]))+' · آخر دخول '+esc(fmtDate(dates[dates.length-1]))):'')+'.<br>ده هيمسح كل اللي على الجهاز دلوقتي. هتتعمل نسخة احتياطية تلقائي قبل الاستبدال.</p>'+
+    '<button class="btn" style="background:#a3282d;color:#fff" data-act="impreplaceok">امسح واستبدل \\ Replace now</button>'+
+    '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
+   return;
+  }
+  window.__restoreConfirmed=false;
+  try{ const snap=localStorage.getItem(KEY); if(snap){ const k=KEY+'-before-restore-'+Date.now(); localStorage.setItem(k,snap); idbPut(k, snap); } }catch(e){}
   o.archive=o.archive||[]; o.demo=false; DB=o; persist();
   if(!saveOk()){ toast('فشل الحفظ — الاستيراد مش محفوظ على الجهاز \\ Save failed — import not stored'); return; }
   closeModal(); render(); toast('تم الاستبدال \\ Replaced'); return;
@@ -4308,7 +4449,7 @@ function drawCard(blocks){
   }
  });
  x.textAlign='center'; x.fillStyle='#8a98a6'; x.font=FF(15);
- x.fillText('ICU Handover · demo build · fictional data',W/2,c.height-26);
+ x.fillText('ICU Handover · issued '+fmtDate(todayISO())+' '+nowTime(),W/2,c.height-26);
  c.__heads=heads; c.__starts=starts;
  return c;
 }
@@ -4415,35 +4556,9 @@ function calcBedNo(p){
  return b?b.no:'';
 }
 function calcPrefill(c){
- const p=calcPatient();
  const note=document.getElementById('calcsrc');
- if(!p){ if(note) note.textContent='No patient open — fill the fields by hand, or open a bed first to fill them from the file.'; return; }
- const v=p.vitals||{};
- const L={};
- labsSorted(p).forEach(function(l){ const vv=l.vals||{}; Object.keys(vv).forEach(function(k){ if(String(vv[k]).trim()!=='') L[k]=vv[k]; }); });
- const n=function(x){ return (x===undefined||x===null||String(x).trim()==='')?undefined:x; };
- const vals={};
- vals.age=n(p.age); vals.Age=n(p.age);
- vals.wt=n(p.weight); vals.w=n(p.weight); vals.weight=n(p.weight);
- vals.cr=n(L.creat); vals.creat=n(L.creat); vals.Creatinine=n(L.creat);
- vals.urea=n(L.urea); vals.Urea=n(L.urea); vals.bun=n(L.urea);
- ['na','k','cl','hco3','hb','plt','wbc','hct','bili','ast','alb','inr','ph','paco2','pao2','lac','glu','ca'].forEach(function(k){ vals[k]=n(L[k]); });
- vals.Lactate=n(L.lac); vals.lactate=n(L.lac);
- vals.sbp=n(v.sbp); vals.dbp=n(v.dbp); vals.map=n(mapOf(p)); vals.hr=n(v.hr);
- vals.rr=n(p.vent&&p.vent.rr); vals.temp=n(v.temp); vals.spo2=n(v.spo2); vals.gcs=n(v.gcs);
- vals.fio2=n(p.vent&&p.vent.fio2); vals.peep=n(p.vent&&p.vent.peep);
- vals.sex = p.sex==='Female'?1:(p.sex==='Male'?0:undefined);
- let filled=0;
- document.querySelectorAll('#app [data-k]').forEach(function(el){
-   if(String(el.value).trim()!=='') return;
-   const k=el.getAttribute('data-k'); const x=vals[k];
-   if(x===undefined) return;
-   el.value=x; filled++;
- });
- if(note){
-  const bn=calcBedNo(p);
-  note.textContent=filled? ('Auto-filled from '+(bn?('bed '+bn+' · '):'')+(p.name||'the patient file')+' — edit any value and it recalculates.') : ('Nothing in '+(p.name||'this patient')+' file has nothing that matches these fields — fill them by hand.');
- }
+ if(note) note.textContent='اكتب القيم بإيدك — التعبئة التلقائية مقفولة لحد ما خريطة الخانات تتظبط (FiO2 · Urea/BUN · MAP). \ Fill by hand — auto-fill is off until the field mapping is fixed.';
+ return;
 }
 function calcRun(c){
  if(!c) return;
