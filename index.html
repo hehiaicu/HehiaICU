@@ -189,6 +189,7 @@ h1,h2,h3,b{font-weight:600}
 .inbox{background:var(--card2);border-radius:calc(11px * var(--sc));padding:calc(10px * var(--sc));margin-top:calc(7px * var(--sc))}
 .in,.ta{width:100%;background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(9px * var(--sc));padding:calc(6px * var(--sc)) calc(8px * var(--sc));color:var(--text);font:inherit;font-size:calc(14px * var(--sc));outline:none}
 .in:focus,.ta:focus{border-color:var(--green)}
+.rd{background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(8px * var(--sc));padding:calc(5px * var(--sc)) calc(6px * var(--sc));color:var(--text);font:inherit;font-size:calc(12px * var(--sc));color-scheme:dark;min-height:calc(36px * var(--sc))}
 .ta{min-height:calc(70px * var(--sc));resize:vertical;line-height:1.5}
 .in.sm2{padding:calc(5px * var(--sc)) calc(7px * var(--sc));font-size:calc(12.5px * var(--sc))}
 .lbl{display:block;font-size:calc(11px * var(--sc));color:var(--muted);margin:calc(9px * var(--sc)) 0 calc(4px * var(--sc));letter-spacing:calc(.2px * var(--sc))}
@@ -968,7 +969,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \\ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='4fd9c15';
+const APP_BUILD='f9089f0';
 let __fromStorage=false;
 function persist(){
  try{
