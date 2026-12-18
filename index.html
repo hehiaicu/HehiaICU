@@ -1029,7 +1029,7 @@ function saveBanner(){
           : '✓ تم استرجاع آخر نسخة سليمة \ Restored the last good copy');
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
 }
-const APP_BUILD='346ef75';
+const APP_BUILD='82fe190';
 let __fromStorage=false;
 function persist(){
  if(__blocked){ try{ saveBanner(); }catch(e){} return; }
@@ -4572,7 +4572,7 @@ function calcRun(c){
    const f=(c.f||[]).filter(function(x){return x.k===k;})[0]||{};
    let n;
    if(el.tagName==='SELECT'){ n= el.value===''?undefined:Number(el.value); }
-   else { const s=String(el.value).trim(); n= s===''?undefined:Number(s); }
+   else { const s=String(el.value).trim(); n= s===''?undefined:numParse(s); }
    if(n!==undefined){
      if(!isFinite(n)){ bad.push((f.l||k)+' — مش رقم'); n=undefined; }
      else if((f.min!==undefined&&n<f.min)||(f.max!==undefined&&n>f.max)){ bad.push((f.l||k)+' ('+f.min+'–'+f.max+')'); n=undefined; }
