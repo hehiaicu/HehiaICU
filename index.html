@@ -1155,7 +1155,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-18.4';
+const APP_BUILD='2026-12-18.5';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
@@ -1864,8 +1864,7 @@ function vtInfo(p){
 }
 function ventDerived(p){
  const t=vtInfo(p); if(!t) return '';
- const inv=/intubat|invasive|ett|tube|ventilat/i.test(String((p&&p.vent&&p.vent.mode)||'')+' '+(p&&p.tags&&p.tags.indexOf('vent')>=0?'vent':''));
- let h='<div class="cline" style="margin-top:7px"><span class="ci">PBW '+t.pbw+' kg</span><span class="ci">VT 6 ml/kg = '+t.vt6+' ml</span><span class="ci">8 ml/kg = '+t.vt8+' ml</span>'+(inv?(t.mv?('<span class="ci">VT×RR = '+t.mv+' L/min</span>'):'<span class="ci">VT×RR — add RR</span>'):'')+'</div>';
+ let h='<div class="cline" style="margin-top:7px"><span class="ci">PBW '+t.pbw+' kg</span><span class="ci">VT 6 ml/kg = '+t.vt6+' ml</span><span class="ci">8 ml/kg = '+t.vt8+' ml</span>'+(t.mv?('<span class="ci">VT×RR = '+t.mv+' L/min</span>'):'<span class="ci">VT×RR — add RR</span>')+'</div>';
  return h;
 }
 function vasoConc(kind,o){
@@ -2338,7 +2337,7 @@ function sectionBody(p,sec,bed){
   '<div class="tags"><button class="tag vent'+(onVent?' on':'')+'" data-act="tag" data-t="vent">'+(onVent?'Ventilated ✓':'تنشيط \\ Activate')+'</button></div>'+
   (onVent?('<div class="sgrid3" style="margin-top:7px">'+fld('FiO2 %','vent.fio2',p.vent.fio2)+fld('PEEP','vent.peep',p.vent.peep)+fld('RR','vent.rate',p.vent.rate)+'</div>'+
    '<div class="sgrid3" style="margin-top:7px"><div class="fld"><span>Resp support</span><select data-f="vent.mode">'+['','MV','NIV','O2','None'].map(function(o){return '<option value="'+o+'"'+(String(p.vent.mode||'')===o?' selected':'')+'>'+(o||'—')+'</option>';}).join('')+'</select></div></div>'+
-   (String(p.vent.mode||'').trim()&&!/^none$/i.test(String(p.vent.mode||'').trim())?ventDerived(p):'')):'')+
+   '<div data-vtbox>'+(String(p.vent.mode||'').trim()&&!/^none$/i.test(String(p.vent.mode||'').trim())?ventDerived(p):'')+'</div>'):'')+
   '</div>';
  /* المدعمات — مقفولة لحد ما تتنشط */
  h+='<div class="scard"><div class="rhead"><b>المدعمات \\ Vasopressors</b><span>'+(onNor?'شغّالة':'مقفول')+'</span></div>'+
@@ -2353,15 +2352,6 @@ function sectionBody(p,sec,bed){
  h+='</div>';
  h+=urineAlert(p);
  h+=renalAlert(p);
- h+='<div class="scard"><div class="scard-h"><b>المهام \\ Tasks</b>'+(openTasks(p)?'<span class="num">'+openTasks(p)+'</span>':'')+'</div>';
- const allT=(p.tasks||[]).filter(taskShown).sort(function(a,b){
-  const pa=(a.status==='postponed')?1:0, pb=(b.status==='postponed')?1:0;
-  if(pa!==pb) return pa-pb;
-  return String(b.ts||'').localeCompare(String(a.ts||''));
- });
- h+= allT.length? allT.map(taskRowHtml).join('') : '<div class="empty">مفيش مهام مفتوحة \\ No open tasks</div>';
- h+='<div class="row2 taddrow" style="margin-top:8px;gap:calc(7px * var(--sc))"><input class="in" id="ntask-today" placeholder="مهمة جديدة \\ New task" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addTaskFromToday();}">'+
-  '<button class="addbtn" style="flex:none;margin:0;width:calc(38px * var(--sc));justify-content:center" data-act="addtasktoday">+</button></div></div>';
  h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
   '</div>';
  return h;
@@ -2632,10 +2622,11 @@ function reportModel(p,bedNo){
   {k:'Sedation',v:(p.proph&&p.proph.sedation)||'—'}
  ];
  const lp=latestPlan(p);
+ const changed=String((p.today&&p.today.changed)||'').trim();
  const vlog=(p.vitalsLog||[]).slice(-12).reverse().map(function(x){
   return {when:((x.date?fmtDate(x.date):'')+(x.time?(' '+x.time):'')).trim(), bp:(x.sbp||'—')+'/'+(x.dbp||'—'), hr:x.hr||'', spo2:x.spo2||'', temp:x.temp||'', gcs:x.gcs||'', urine:x.urine||''}; });
  const plan=lp?String(lp.text||'').split('\n').map(function(s){return s.trim();}).filter(Boolean):[];
- return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), vit:vit, vlog:vlog, vent:vent, inf:inf, devices:devices,
+ return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), changed:changed, vit:vit, vlog:vlog, vent:vent, inf:inf, devices:devices,
   labs:{rows:labRows, trends:trends, adm:(setsSorted[0]?fmtDate(setsSorted[0].date):''), latest:(setsSorted.length?fmtDate(setsSorted[setsSorted.length-1].date):''), two:two},
   cultures:cultures, pending:pending, abx:abx, img:img, timeline:evs,
   fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:RB.day?fmtDate(RB.day):''},
@@ -2699,6 +2690,7 @@ function reportView(bedId){
  let h='<a class="backlink" href="#/bed/'+bed.id+'">← Patient file</a>';
  h+=hdr('التقرير النهائي \\ Final report',esc(p.name||'')+' · Bed '+bed.no,'');
  const sPatient=rptSec('Patient',rptTiles(M.id));
+ const sChg=M.changed?rptSec('اللي اتغير من آخر راوند \\ What changed','<div class="rpt-p">'+esc(M.changed).replace(/\n/g,'<br>')+'</div>'):'';
  const sAdm=rptSec('Admission','<div class="rpt-k">Reason</div><div class="rpt-p">'+(M.reason?esc(M.reason):'—')+'</div>'+
   '<div class="rpt-k" style="margin-top:calc(6px * var(--sc))">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+(M.course?' <span class="cchip '+M.course.key+'">'+esc(M.course.label)+'</span>':'')+'</div>');
  const sTl=rptSec('Timeline',M.timeline.length?'<div class="rpt-tl">'+M.timeline.map(function(e){
@@ -2767,7 +2759,7 @@ function reportView(bedId){
  }
  const sMed=rptSec('Latest medicine patient on',ms.join(''));
  const sPlan=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
- h+=rptPrune(sPatient+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan);
+ h+=rptPrune(sPatient+sChg+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan);
  h+='<div class="pactions"><button class="act" data-act="reppdf">Download PDF</button><button class="act" data-act="repimg">Download image</button></div>';
  return h;
 }
@@ -3850,6 +3842,7 @@ document.addEventListener('input', function(e){
    document.querySelectorAll('[data-mappro]').forEach(function(x){ x.textContent=m; });
    document.querySelectorAll('[data-vc="MAP"]').forEach(function(x){ x.textContent=m; }); }
   if(f.indexOf('vitals.')===0||f.indexOf('nor.')===0||f.indexOf('dob.')===0||f.indexOf('vent.')===0||f.indexOf('bal.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); }
+  if(f.indexOf('vent.')===0){ const vb=document.querySelector('[data-vtbox]'); if(vb){ const mm=String(p.vent.mode||'').trim(); vb.innerHTML=(mm&&!/^none$/i.test(mm))?ventDerived(p):''; } }
   if(f.indexOf('vitals.')===0) autoVitalsSoon(p);
   saveSoon(); return;
  }
@@ -4493,6 +4486,7 @@ function finalBlocks(p,bedNo){
  B.push({t:'h',text:'Timeline'});
  if(M.timeline.length) B.push({t:'tl',items:M.timeline}); else B.push({t:'p',text:'—'});
  B.push({t:'h',text:'Current status'});
+ if(M.changed){ B.push({t:'h',text:'What changed'}); B.push({t:'p',text:M.changed}); }
  B.push({t:'sub',text:'Vitals'}); B.push({t:'tiles',items:M.vit});
  if(M.vlog&&M.vlog.length){ B.push({t:'sub',text:'Vitals log'});
   M.vlog.forEach(function(r){ B.push({t:'kv',k:r.when,v:'BP '+r.bp+' · HR '+(r.hr||'—')+' · SpO2 '+(r.spo2||'—')+' · T '+(r.temp||'—')+' · GCS '+(r.gcs||'—')+(r.urine?(' · Urine '+r.urine):'')}); }); }
