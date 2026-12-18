@@ -942,7 +942,38 @@ function normP(p){
  delete p.pending;
  p.updatedAt=p.updatedAt||'';
  p.adm=p.adm||((p.labs&&p.labs[0]&&p.labs[0].date)||todayISO());
+ sanitizeIds(p);
  return p;
+}
+function safeKey(v,pre){ const t=String(v==null?'':v).replace(/[^A-Za-z0-9_-]/g,''); return t||(pre+uid('').toUpperCase()); }
+/* an imported file can only ever carry plain keys, ids and dates into the page */
+function sanitizeImport(o){
+ const map={}, P={};
+ Object.keys(o.patients||{}).forEach(function(k){
+  const p=o.patients[k]; if(!p||typeof p!=='object') return;
+  const nk=safeKey(k,'ENC-');
+  map[k]=nk;
+  p.enc=String(p.enc||nk).replace(/[^A-Za-z0-9_-]/g,'')||nk;
+  if(p.id) p.id=String(p.id).replace(/[^A-Za-z0-9_-]/g,'')||nk;
+  P[nk]=p;
+ });
+ o.patients=P;
+ (o.beds||[]).forEach(function(b){ if(!b) return;
+  b.id=safeKey(b.id,'bed-');
+  if(b.pid&&!o.patients[b.pid]) b.pid=map[b.pid]||null;
+ });
+ (o.archive||[]).forEach(function(e,i){ if(typeof e==='string') o.archive[i]=map[e]||e; });
+ return o;
+}
+function sanitizeIds(o){
+ const walk=function(x){
+  if(!x||typeof x!=='object') return;
+  if(Array.isArray(x)){ x.forEach(walk); return; }
+  if(typeof x.id==='string') x.id=x.id.replace(/[^A-Za-z0-9_-]/g,'')||uid('x');
+  if(typeof x.key==='string') x.key=x.key.replace(/[^A-Za-z0-9_-]/g,'')||uid('k');
+  Object.keys(x).forEach(function(k){ if(k!=='id') walk(x[k]); });
+ };
+ walk(o); return o;
 }
 let __blocked=null;          // saved data we could not read: nothing is written over it until the user chooses
 let __booted=false;
@@ -1988,8 +2019,8 @@ function culturesCard(p){
   h+='<div class="crow" style="background:var(--card2);border-radius:11px;padding:8px;margin-bottom:7px">'+
    '<div class="row2" style="gap:6px"><input class="in" style="flex:1;min-width:0" data-f="culture.specimen" data-cid="'+c.id+'" value="'+esc(c.specimen)+'" placeholder="Specimen e.g. Sputum">'+
    '<button class="mini" data-act="delculture" data-cid="'+c.id+'">✕</button></div>'+
-   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="width:110px;flex:none" data-f="culture.date" data-cid="'+c.id+'" value="'+esc(c.date)+'">'+
-   '<input class="in sm2" style="flex:1.4;min-width:0" data-f="culture.result" data-cid="'+c.id+'" value="'+esc(c.result)+'" placeholder="Result"></div></div>';
+   '<div class="row2" style="gap:6px;margin-top:6px"><input type="date" class="rd" style="width:100%;flex:none" data-f="culture.date" data-cid="'+esc(c.id)+'" value="'+esc(c.date)+'"></div>'+
+   '<input class="in" style="width:100%;margin-top:6px" data-f="culture.result" data-cid="'+esc(c.id)+'" value="'+esc(c.result)+'" placeholder="Result"></div>';
  });
  h+='<button class="addbtn" data-act="addculture">+ مزرعة \\ Culture</button></div>';
  return h;
@@ -2086,7 +2117,7 @@ function sectionBody(p,sec,bed){
    g.items.forEach(function(it){ h+=cellRow(it[0],esc(it[1]),it[2],it[3]); pcount++; });
    if(gi===LAB_PANEL.length-1){
     (p.labcustom||[]).forEach(function(cp){
-     h+=cellRow(cp.key,'<span class="cname"><button class="cnamebtn" data-act="renamelabparam" data-k="'+cp.key+'" title="'+esc(cp.label)+'">'+esc(cp.label||'—')+'</button><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
+     h+=cellRow(cp.key,'<span class="cname"><button class="cnamebtn" data-act="renamelabparam" data-k="'+esc(cp.key)+'" title="'+esc(cp.label)+'">'+esc(cp.label||'—')+'</button><button class="mini" data-act="dellabparam" data-k="'+cp.key+'">✕</button></span>','');
     });
     h+='<tr><td colspan="'+(sets.length+2)+'" style="padding:7px 4px"><button class="addbtn" data-act="addlabparam" style="margin:0">+ تحليل جديد \\ Add lab</button></td></tr>';
    }
@@ -2191,12 +2222,12 @@ function sectionBody(p,sec,bed){
   let h='<div class="scard"><div class="scard-h"><b>الأشعة \\ Radiology</b><span>one row per study</span></div>';
   h+=p.rad.map(function(r){
    const imgs=(r.imgs||[]).map(function(im){
-    return '<div class="rimg"><img src="'+im.src+'" data-act="viewimg" data-src="'+im.src+'" alt=""><div class="rimgside"><input class="in sm2" data-f="radimgnote" data-rid="'+r.id+'" data-iid="'+im.id+'" value="'+esc(im.note||'')+'" placeholder="تعليق على الصورة \\ Image comment"><button class="mini" data-act="delradimg" data-rid="'+r.id+'" data-iid="'+im.id+'">✕</button></div></div>';
+    return '<div class="rimg"><img src="'+esc(im.src)+'" data-act="viewimg" data-src="'+esc(im.src)+'" alt=""><div class="rimgside"><input class="in sm2" data-f="radimgnote" data-rid="'+esc(r.id)+'" data-iid="'+esc(im.id)+'" value="'+esc(im.note||'')+'" placeholder="تعليق على الصورة \\ Image comment"><button class="mini" data-act="delradimg" data-rid="'+esc(r.id)+'" data-iid="'+esc(im.id)+'">✕</button></div></div>';
    }).join('');
-   return '<div class="rad"><div class="rh"><input class="rn" data-f="radname" data-rid="'+r.id+'" value="'+esc(r.name)+'" placeholder="CT brain / Echo …">'+
-   '<input type="date" class="rd" data-f="raddate" data-rid="'+r.id+'" value="'+esc(r.date)+'">'+
-   '<button class="mini" data-act="delrad" data-rid="'+r.id+'">✕</button></div>'+
-   '<textarea class="ta" data-f="radtext" data-rid="'+r.id+'" placeholder="Report…">'+esc(r.text)+'</textarea>'+
+   return '<div class="rad"><div class="rh"><input class="rn" data-f="radname" data-rid="'+esc(r.id)+'" value="'+esc(r.name)+'" placeholder="CT brain / Echo …">'+
+   '<input type="date" class="rd" data-f="raddate" data-rid="'+esc(r.id)+'" value="'+esc(r.date)+'">'+
+   '<button class="mini" data-act="delrad" data-rid="'+esc(r.id)+'">✕</button></div>'+
+   '<textarea class="ta" data-f="radtext" data-rid="'+esc(r.id)+'" placeholder="Report…">'+esc(r.text)+'</textarea>'+
    (imgs?'<div class="rimgs">'+imgs+'</div>':'')+
    '<label class="addbtn" style="cursor:pointer">+ صورة \\ Image<input type="file" accept="image/*" style="display:none" data-file="radimg" data-rid="'+r.id+'"></label>'+
    '</div>';
@@ -2338,32 +2369,6 @@ function reminderBar(p){
  h+='<button class="btn sm3 ghost" data-act="dismissrem" data-key="'+key+'">تم \\ Dismiss</button></div></div>';
  return h;
 }
-function labSet(p,si){
- const s=p.labs[si];
- let h='<div class="lset"><div class="lset-h"><span class="dt">'+fmtDate(s.date)+(s.time?' '+esc(s.time):'')+'</span>'+(si===0?'<span class="tagd">Admission</span>':'')+
- '<span class="sp"></span><button class="mini" data-act="dellab" data-si="'+si+'">✕</button></div>'+
- '<div class="lset-sub"><input type="date" data-f="labdate" data-si="'+si+'" value="'+esc(s.date)+'"><input type="time" data-f="labtime" data-si="'+si+'" value="'+esc(s.time||'')+'"></div>';
- h+=LAB_PANEL.map(function(g){
-  const key=si+'-'+g.g;
-  const has=g.items.some(function(it){const v=s.vals[it[0]];return v!==undefined&&v!==null&&String(v).trim()!=='';});
-  const open=UI.lgrp[key]===undefined?has:UI.lgrp[key];
-  let body='<div class="lbody">';
-  g.items.forEach(function(it){
-   const k=it[0], val=s.vals[k]===undefined?'':s.vals[k], ex=labExplicit(p,si,k), auto=labPrev(p,si,k);
-   const nameCell=(k==='x1'||k==='x2')
-    ? '<input class="in sm2" style="font-size:12px;padding:5px 7px" data-f="slot" data-k="'+k+'" value="'+esc(p.slots[k]||'')+'" placeholder="Custom test">'
-    : '<div class="lname"><span>'+esc(it[1])+'</span>'+(it[2]?'<span class="u">'+esc(it[2])+'</span>':'')+'</div>';
-   body+='<div class="lrow">'+nameCell+'<div class="lvals">'+
-    '<input class="lin big'+(isCrit(k,val)?' crit':'')+'" inputmode="decimal" data-f="lab" data-si="'+si+'" data-k="'+k+'" value="'+esc(val)+'" placeholder="—">'+
-    '<label class="lpv"><span>prev</span><input class="lin pv" inputmode="decimal" data-f="labprev" data-si="'+si+'" data-k="'+k+'" value="'+esc(ex)+'" placeholder="'+(auto===null?'—':esc(auto))+'"></label>'+
-    '</div><div class="flagwrap" data-fw="'+si+'-'+k+'">'+flagHtml(k,val,auto)+'</div></div>';
-  });
-  body+='</div>';
-  return '<div class="lgrp'+(open?'':' closed')+'"><button class="lgh" data-act="lgrp" data-k="'+key+'"><span>'+g.g+'</span><span class="cv">▾</span></button>'+body+'</div>';
- }).join('');
- return h+'</div>';
-}
-
 function plansView(){
  const occ=visibleBeds();
  const F=UI.bedFilter||{};
@@ -4307,7 +4312,7 @@ function saveOk(){
 function impApply(mode){
  const r=impParse();
  if(!r||r.err){ toast(r&&r.err?r.err:'Import failed'); return; }
- const o=r.o;
+ const o=sanitizeImport(r.o);
  Object.keys(o.patients).forEach(function(k){ const p=o.patients[k]; if(p){ p.enc=p.enc||k; normP(p); } });
  if(mode==='replace'){
   if(!window.__restoreConfirmed){
