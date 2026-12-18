@@ -735,7 +735,7 @@ function isCrit(key,val){
 
 /* ================= state ================= */
 const KEY='icu-handover-v2';
-let DB=null;
+let DB={v:1,beds:[],patients:{},archive:[],touched:0};  /* real data is read from IndexedDB at boot */
 const UI={lgrp:{},openG:{},labclosed:{}};
 let params = new URLSearchParams((location.hash.split('?')[1]||''));
 
@@ -944,35 +944,137 @@ function normP(p){
  p.adm=p.adm||((p.labs&&p.labs[0]&&p.labs[0].date)||todayISO());
  return p;
 }
-let __blocked=null;
-function loadDB(){
- const prevK=KEY+'-prev', badK=KEY+'-bad';
- let raw=null;
- try{ raw=localStorage.getItem(KEY); }catch(e){ raw=null; }
- if(raw){
-  let ok=false;
-  try{ const o=JSON.parse(raw); if(o&&o.v===1&&o.beds&&o.patients){ Object.keys(o.patients).forEach(function(k){ normP(o.patients[k]); }); DB=o; ok=true; } }catch(e){}
-  if(ok) return;
-  try{ localStorage.setItem(KEY+'-corrupt-'+Date.now(), raw); }catch(e){}
-  try{ localStorage.setItem(badK, raw); }catch(e){}
-  let rec=null;
+let __blocked=null;          // saved data we could not read: nothing is written over it until the user chooses
+let __booted=false;
+let __storageMode='idb';     // 'idb': patient data lives in IndexedDB. 'ls': old localStorage fallback only
+let __lastGoodTxt=null;      // the exact text last written to IndexedDB, kept for the one-step-back copy
+let __dirty=false, __unsaved=false, __writeChain=Promise.resolve();
+const IDB_NAME='icu-handover', IDB_STORE='kv', IDB_DB='db', IDB_PREV='db-prev', IDB_BAD='db-bad';
+const MIGRATED='icu-idb-migrated', JOURNAL=KEY+'-journal';
+const __tabId=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function emptyDB(){ return {v:1,beds:[],patients:{},archive:[],touched:0}; }
+function parseDB(txt){
+ if(!txt) return null;
+ try{ const o=JSON.parse(txt); if(o&&o.v===1&&o.beds&&o.patients){ Object.keys(o.patients).forEach(function(k){ normP(o.patients[k]); }); return o; } }catch(e){}
+ return null;
+}
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+/* ---- IndexedDB: the only place the patient data is stored ---- */
+let __idbP=null;
+function idbOpen(){
+ if(__idbP) return __idbP;
+ __idbP=new Promise(function(res){
+  let done=false;
+  const fail=function(){ if(done) return; done=true; __idbP=null; res(null); };
   try{
-   const pr=localStorage.getItem(prevK);
-   if(pr){ const o2=JSON.parse(pr); if(o2&&o2.v===1&&o2.beds&&o2.patients){ Object.keys(o2.patients).forEach(function(k){ normP(o2.patients[k]); }); rec=o2; } }
-  }catch(e){}
-  window.__corrupt=true;
-  __blocked={raw:raw, reason:rec?'corrupt-with-prev':'corrupt', recovered:rec};
-  DB=rec||{v:1,beds:[],patients:{},archive:[],touched:0};
-  if(rec) window.__recovered=true;
+   if(!window.indexedDB) return fail();
+   const r=indexedDB.open(IDB_NAME,1);
+   r.onupgradeneeded=function(){ try{ if(!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); }catch(e){} };
+   r.onsuccess=function(){ const db=r.result; if(done) return; done=true;
+    try{ db.onversionchange=function(){ try{ db.close(); }catch(e){} __idbP=null; }; db.onclose=function(){ __idbP=null; }; }catch(e){}
+    res(db); };
+   r.onerror=function(){ fail(); };
+   r.onblocked=function(){ /* another tab still holds an older version: keep waiting */ };
+  }catch(e){ fail(); }
+ });
+ return __idbP;
+}
+function idbGet(k){
+ return idbOpen().then(function(db){
+  if(!db) return {err:'open'};
+  return new Promise(function(res){
+   let out=null;
+   try{
+    const tx=db.transaction(IDB_STORE,'readonly');
+    const rq=tx.objectStore(IDB_STORE).get(k);
+    rq.onsuccess=function(){ out=(rq.result===undefined)?null:rq.result; };
+    tx.oncomplete=function(){ res({v:out}); };
+    tx.onerror=function(){ res({err:'read'}); };
+    tx.onabort=function(){ res({err:'read'}); };
+   }catch(e){ res({err:'read'}); }
+  });
+ });
+}
+function idbSet(pairs){
+ return idbOpen().then(function(db){
+  if(!db) return {err:'open'};
+  return new Promise(function(res){
+   try{
+    const tx=db.transaction(IDB_STORE,'readwrite');
+    const st=tx.objectStore(IDB_STORE);
+    pairs.forEach(function(p){ st.put(p[1],p[0]); });
+    tx.oncomplete=function(){ res({ok:true}); };
+    tx.onerror=function(){ res({err:'write'}); };
+    tx.onabort=function(){ res({err:'write'}); };
+   }catch(e){ res({err:'write'}); }
+  });
+ });
+}
+
+/* ---- boot: read IndexedDB first, then the old localStorage copy once ---- */
+function bootLoad(){
+ const legacy=lsGet(KEY);
+ return idbGet(IDB_DB).then(function(r){
+  if(r.err) return bootLS(legacy);
+  const j=parseDB(lsGet(JOURNAL));
+  if(r.v){
+   const o=parseDB(r.v);
+   if(o){
+    lsDel(JOURNAL);
+    if(j && (+j.touched||0) > (+o.touched||0)){ DB=j; return writeNow(); }
+    DB=o; __lastGoodTxt=r.v; return;
+   }
+   return idbGet(IDB_PREV).then(function(p){
+    const prev=(!p.err&&p.v)?parseDB(p.v):null;
+    idbSet([[IDB_BAD, r.v]]);
+    window.__corrupt=true; window.__recovered=!!prev;
+    __blocked={raw:r.v, reason:prev?'corrupt-with-prev':'corrupt', recovered:prev||null};
+    DB=prev||emptyDB();
+    if(prev) __lastGoodTxt=p.v;
+   });
+  }
+  if(j){ lsDel(JOURNAL); DB=j; return writeNow(); }
+  const lo=parseDB(legacy);
+  if(lo && !lsGet(MIGRATED)){
+   DB=lo;
+   return writeNow().then(function(){ lsSet(MIGRATED, todayISO()); });
+  }
+  if(lo && lsGet(MIGRATED)){ window.__legacyAvail=true; DB=emptyDB(); return; }
+  DB=seed();
+  return writeNow();
+ });
+}
+function bootLS(legacy){
+ __storageMode='ls'; window.__storageNote=true;
+ const o=parseDB(legacy);
+ if(o){ DB=o; return; }
+ if(legacy){
+  lsSet(KEY+'-bad', legacy); lsSet(KEY+'-corrupt-'+Date.now(), legacy);
+  const prev=parseDB(lsGet(KEY+'-prev'));
+  window.__corrupt=true; window.__recovered=!!prev;
+  __blocked={raw:legacy, reason:prev?'corrupt-with-prev':'corrupt', recovered:prev||null};
+  DB=prev||emptyDB();
   return;
  }
- DB=seed(); persist();
+ DB=seed();
+ return writeNow();
+}
+function useLegacyCopy(){
+ const o=parseDB(lsGet(KEY));
+ if(!o){ toast('مفيش نسخة قديمة مقروءة \ No readable old copy'); return; }
+ DB=o; window.__legacyAvail=false;
+ writeNow();
+ try{ saveBanner(); render(true); toast('اترجعت النسخة القديمة \ Old copy restored'); }catch(e){}
 }
 function unblockSave(){
  if(!__blocked) return;
- try{ localStorage.setItem(KEY+'-corrupt-'+Date.now(), __blocked.raw||''); }catch(e){}
- __blocked=null; window.__corrupt=false; window.__recovered=false;
- persist(); saveBanner(); render(); toast('تم الحفظ على الجهاز \ Saved on this device');
+ __blocked=null; window.__corrupt=false;
+ writeNow();
+ try{ saveBanner(); render(true); toast('تم الحفظ على الجهاز \ Saved on this device'); }catch(e){}
 }
 function downloadCorrupt(){
  try{
@@ -981,81 +1083,105 @@ function downloadCorrupt(){
   document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },400);
  }catch(e){ toast('مش قادر أنزّل الملف'); }
 }
-function idbOpen(){
- return new Promise(function(res){
-  try{ const r=indexedDB.open('icu-handover',1);
-   r.onupgradeneeded=function(){ try{ r.result.createObjectStore('kv'); }catch(e){} };
-   r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ res(null); };
-  }catch(e){ res(null); }
- });
-}
-function idbPut(k,v){ idbOpen().then(function(db){ if(!db) return; try{ db.transaction('kv','readwrite').objectStore('kv').put(v,k); }catch(e){} }); }
-function idbGet(k){ return idbOpen().then(function(db){ return new Promise(function(res){ if(!db) return res(null);
-  try{ const rq=db.transaction('kv','readonly').objectStore('kv').get(k); rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ res(null); }; }catch(e){ res(null); } }); }); }
-function idbBootCheck(){
- idbGet('db').then(function(txt){
-  if(!txt||__blocked) return;
-  let o=null; try{ o=JSON.parse(txt); }catch(e){ return; }
-  if(!(o&&o.v===1&&o.beds&&o.patients)) return;
-  const live=localStorage.getItem(KEY);
-  if(live){ try{ const l=JSON.parse(live); if(l&&l.v===1&&l.patients&&Object.keys(l.patients).length) return; }catch(e){} }
-  Object.keys(o.patients).forEach(function(k){ normP(o.patients[k]); });
-  DB=o; window.__recovered=true; try{ saveBanner(); render(); }catch(e){}
- });
-}
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 
 function saveBanner(){
  let el=document.getElementById('__savebar');
+ const mk=function(){ if(!el){ el=document.createElement('div'); el.id='__savebar'; el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:600 12.5px/1.5 system-ui,sans-serif;text-align:center;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.4)'; document.body.appendChild(el); } return el; };
+ const btn=function(bg,txt){ return '<button style="padding:7px 10px;border-radius:8px;border:0;background:'+bg+';color:#fff;font:inherit">'+txt+'</button>'; };
  if(__blocked){
-  if(!el){ el=document.createElement('div'); el.id='__savebar'; el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:600 12.5px/1.5 system-ui,sans-serif;text-align:center;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.4)'; document.body.appendChild(el); }
-  el.style.background='#a3282d';
+  el=mk(); el.style.background='#a3282d';
   const n=(__blocked.recovered&&__blocked.recovered.patients)?Object.keys(__blocked.recovered.patients).length:0;
   el.innerHTML='<div style="margin-bottom:6px">⚠ البيانات المحفوظة مش مقروءة — مفيش أي كتابة عليها \ Saved data could not be read — nothing is being written over it</div>'+
    '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+
    (n?('<button id="__ub1" style="padding:7px 10px;border-radius:8px;border:0;background:#2f9e6f;color:#fff;font:inherit">استخدم النسخة السليمة ('+n+' عيان) \ Use the good copy</button>'):'')+
    '<button id="__ub2" style="padding:7px 10px;border-radius:8px;border:1px solid #fff6;background:none;color:#fff;font:inherit">نزّل الملف التالف \ Download the unreadable copy</button>'+
    '</div>';
-  const b1=document.getElementById('__ub1'); if(b1) b1.onclick=function(){ if(__blocked.recovered){ DB=__blocked.recovered; } unblockSave(); };
+  const b1=document.getElementById('__ub1'); if(b1) b1.onclick=function(){ if(__blocked&&__blocked.recovered){ DB=__blocked.recovered; __lastGoodTxt=null; } unblockSave(); };
   const b2=document.getElementById('__ub2'); if(b2) b2.onclick=downloadCorrupt;
   return;
  }
- const bad=window.__saveFail, rec=window.__recovered, cor=window.__corrupt;
- if(!bad&&!rec&&!cor){ if(el) el.remove(); return; }
- if(!el){ el=document.createElement('div'); el.id='__savebar'; el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:600 12.5px/1.5 system-ui,sans-serif;text-align:center;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.4)'; document.body.appendChild(el); }
- el.style.background=bad?'#a3282d':(cor?'#a3282d':'#8a6a1f');
+ if(window.__legacyAvail){
+  el=mk(); el.style.background='#8a6a1f';
+  const n=(function(){ const o=parseDB(lsGet(KEY)); return o?Object.keys(o.patients).length:0; })();
+  el.innerHTML='<div style="margin-bottom:6px">التخزين الجديد فاضي — النسخة القديمة اللي على الجهاز لسه موجودة ('+n+' عيان) \ New storage is empty — the old copy is still on this device</div>'+
+   '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+
+   '<button id="__lg1" style="padding:7px 10px;border-radius:8px;border:0;background:#2f9e6f;color:#fff;font:inherit">استخدم النسخة القديمة \ Use the old copy</button>'+
+   '<button id="__lg2" style="padding:7px 10px;border-radius:8px;border:1px solid #fff6;background:none;color:#fff;font:inherit">ابدأ من جديد \ Start fresh</button>'+
+   '</div>';
+  const b1=document.getElementById('__lg1'); if(b1) b1.onclick=useLegacyCopy;
+  const b2=document.getElementById('__lg2'); if(b2) b2.onclick=function(){ window.__legacyAvail=false; saveBanner(); };
+  return;
+ }
+ const bad=window.__saveFail, rec=window.__recovered, cor=window.__corrupt, note=window.__storageNote;
+ if(!bad&&!rec&&!cor&&!note){ if(el) el.remove(); return; }
+ el=mk();
+ el.style.background=bad?'#a3282d':(cor?'#a3282d':(note?'#8a6a1f':'#8a6a1f'));
  el.textContent = bad ? '⚠ الحفظ فشل — البيانات مش محفوظة على الجهاز \ SAVE FAILED — not stored on this device'
    : (cor ? '⚠ البيانات المحفوظة كانت تالفة — شغال على نسخة جديدة \ Saved data was corrupt — running fresh'
-          : '✓ تم استرجاع آخر نسخة سليمة \ Restored the last good copy');
- el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; saveBanner(); };
+          : (rec ? '✓ تم استرجاع آخر نسخة سليمة \ Restored the last good copy'
+                 : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
+ el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
 const APP_BUILD='cedad77';
 let __fromStorage=false;
+function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
+ if(!__booted) return;
  if(__blocked){ try{ saveBanner(); }catch(e){} return; }
- try{
-  const cur=localStorage.getItem(KEY);
-  if(cur){ let okPrev=false; try{ const o=JSON.parse(cur); okPrev=!!(o&&o.v===1&&o.beds&&o.patients); }catch(e){}
-   if(okPrev) localStorage.setItem(KEY+'-prev', cur); }
-  DB.touched=Date.now();
-  const txt=JSON.stringify(DB);
-  localStorage.setItem(KEY, txt);
-  window.__saveFail=false;
-  try{ idbPut('db', txt); }catch(e){}
- }catch(e){ window.__saveFail=true; }
+ DB.touched=Date.now();
+ __dirty=true; __unsaved=true;
+ __writeChain=__writeChain.then(flushWrites,flushWrites);
  try{ saveBanner(); }catch(e){}
 }
-function storageSync(e){
- if(!e||e.key!==KEY||__fromStorage) return;
- __fromStorage=true;
- try{ loadDB(); }catch(err){}
- try{ render(); }catch(err){}
- try{ toast('الملف اتحدّث من تاب تاني \\ Updated from another tab'); }catch(err){}
- __fromStorage=false;
+function flushWrites(){
+ if(!__dirty) return Promise.resolve();
+ __dirty=false;
+ const txt=JSON.stringify(DB), touched=DB.touched;
+ if(__storageMode==='ls'){
+  try{
+   const cur=lsGet(KEY);
+   if(cur && parseDB(cur)) lsSet(KEY+'-prev', cur);
+   localStorage.setItem(KEY, txt);
+   __lastGoodTxt=txt; window.__saveFail=false;
+   if(DB.touched===touched) __unsaved=false;
+  }catch(e){ window.__saveFail=true; }
+  try{ saveBanner(); }catch(e){}
+  return Promise.resolve();
+ }
+ const pairs=[];
+ if(__lastGoodTxt) pairs.push([IDB_PREV, __lastGoodTxt]);
+ pairs.push([IDB_DB, txt]);
+ return idbSet(pairs).then(function(w){
+  if(w.ok){ __lastGoodTxt=txt; window.__saveFail=false; if(DB.touched===touched) __unsaved=false; pingTabs(); }
+  else { window.__saveFail=true; }
+  try{ saveBanner(); }catch(e){}
+ });
 }
-window.addEventListener('storage',storageSync);
+function journalWrite(){
+ if(!__booted||__blocked||__storageMode!=='idb'||!__unsaved) return;
+ try{ const txt=JSON.stringify(DB); if(txt.length<4500000) lsSet(JOURNAL, txt); }catch(e){}
+}
+let __bc=null;
+try{ if('BroadcastChannel' in window) __bc=new BroadcastChannel('icu-handover'); }catch(e){ __bc=null; }
+function pingTabs(){ try{ if(__bc) __bc.postMessage({type:'saved', touched:DB.touched, from:__tabId}); }catch(e){} }
+if(__bc) __bc.onmessage=function(e){
+ const d=e.data||{};
+ if(d.type!=='saved'||d.from===__tabId) return;
+ if(__dirty||__unsaved||!__booted||__blocked) return;
+ if(DB&&DB.touched&&d.touched&&d.touched<=DB.touched) return;
+ idbGet(IDB_DB).then(function(r){
+  if(r.err||!r.v) return;
+  const o=parseDB(r.v); if(!o) return;
+  if(DB&&DB.touched&&o.touched&&o.touched<=DB.touched) return;
+  DB=o; __lastGoodTxt=r.v; window.__recovered=false;
+  try{ saveBanner(); }catch(e){}
+  try{ render(); }catch(err){}
+  try{ toast('الملف اتحدّث من تاب تاني \\ Updated from another tab'); }catch(err){}
+ });
+};
 let _saveT=null;
-function saveSoon(){ clearTimeout(_saveT); _saveT=setTimeout(persist,300); }
+function saveSoon(){ clearTimeout(_saveT); _saveT=setTimeout(function(){ _saveT=null; persist(); },300); }
 
 const bedById = id => DB.beds.find(function(b){return b.id===id;});
 const activeBeds = () => DB.beds.filter(function(b){return b.pid&&DB.patients[b.pid];}).sort(function(a,b){return +a.no-+b.no;});
@@ -1303,6 +1429,7 @@ function render(force){
 }
 let __lastRoute=null;
 function renderCore(){
+ if(!__booted) return;
  rollDays(); maybeNotify();
  const path=currentRoute();
  let html='', tab='patients';
@@ -1358,8 +1485,8 @@ document.addEventListener('change', function(e){
  if(iso!==el.value) el.value=iso;
  el.dispatchEvent(new Event('input',{bubbles:true}));
 }, true);
-window.addEventListener('pagehide', function(){ try{ if(_saveT){ clearTimeout(_saveT); _saveT=null; persist(); } }catch(e){} });
-document.addEventListener('visibilitychange', function(){ try{ if(document.hidden && _saveT){ clearTimeout(_saveT); _saveT=null; persist(); } }catch(e){} });
+window.addEventListener('pagehide', function(){ try{ if(_saveT){ clearTimeout(_saveT); _saveT=null; persist(); } }catch(e){} try{ journalWrite(); }catch(e){} });
+document.addEventListener('visibilitychange', function(){ try{ if(document.hidden){ if(_saveT){ clearTimeout(_saveT); _saveT=null; persist(); } journalWrite(); } }catch(e){} });
 const ALLERGY_CLASSES=[
  {k:'Penicillin', re:/penicillin|بنسلين|amoxicillin|ampicillin|augmentin|أموكسيسيلين|أمبيسيلين/i, drugs:/penicillin|amoxicillin|ampicillin|amoxi|augmentin|clavulan|piperacillin|tazobactam|flucloxacillin|oxacillin|nafcillin|ampiclox/i},
  {k:'Cephalosporin', re:/cephalosporin|cefalosporin|سيفالوسبورين|ceph|cef|سيف/i, drugs:/^cef|ceph|ceftriaxone|cefepime|cefazolin|cefotaxime|ceftazidime|cefuroxime|cefixime|cephalexin|ceftaroline/i},
@@ -4123,13 +4250,16 @@ function impParse(){
  return {o:o};
 }
 function saveOk(){
- try{
-  if(window.__saveFail) return false;
-  const raw=localStorage.getItem(KEY);
-  if(!raw) return false;
-  const o=JSON.parse(raw);
+ if(window.__saveFail) return Promise.resolve(false);
+ if(__storageMode==='ls'){
+  const o=parseDB(lsGet(KEY));
+  return Promise.resolve(!!(o&&Object.keys(o.patients).length));
+ }
+ return idbGet(IDB_DB).then(function(r){
+  if(r.err||!r.v) return false;
+  const o=parseDB(r.v);
   return !!(o&&o.patients&&Object.keys(o.patients).length);
- }catch(e){ return false; }
+ },function(){ return false; });
 }
 function impApply(mode){
  const r=impParse();
@@ -4147,10 +4277,13 @@ function impApply(mode){
    return;
   }
   window.__restoreConfirmed=false;
-  try{ const snap=localStorage.getItem(KEY); if(snap){ const k=KEY+'-before-restore-'+Date.now(); localStorage.setItem(k,snap); idbPut(k, snap); } }catch(e){}
+  try{ const snap=__lastGoodTxt||JSON.stringify(DB); if(snap){ const k=KEY+'-before-restore-'+Date.now(); if(__storageMode==='ls') lsSet(k,snap); else idbSet([[k,snap]]); } }catch(e){}
   o.archive=o.archive||[]; o.demo=false; DB=o; persist();
-  if(!saveOk()){ toast('فشل الحفظ — الاستيراد مش محفوظ على الجهاز \\ Save failed — import not stored'); return; }
-  closeModal(); render(); toast('تم الاستبدال \\ Replaced'); return;
+  __writeChain.then(function(){ return saveOk(); }).then(function(ok){
+   if(!ok){ toast('فشل الحفظ — الاستيراد مش محفوظ على الجهاز \\ Save failed — import not stored'); return; }
+   closeModal(); render(); toast('تم الاستبدال \\ Replaced');
+  });
+  return;
  }
  const byNo={}; DB.beds.forEach(function(b){ byNo[String(b.no)]=b; });
  let added=0, upd=0;
@@ -4171,9 +4304,11 @@ function impApply(mode){
   }
  });
  DB.demo=false; persist();
- if(!saveOk()){ toast('فشل الحفظ — الاستيراد مش محفوظ على الجهاز \\ Save failed — import not stored'); return; }
- closeModal(); render();
- toast('تم الدمج \\ Merged · '+added+' جديد \\ new · '+upd+' محدّث \\ updated');
+ __writeChain.then(function(){ return saveOk(); }).then(function(ok){
+  if(!ok){ toast('فشل الحفظ — الاستيراد مش محفوظ على الجهاز \\ Save failed — import not stored'); return; }
+  closeModal(); render();
+  toast('تم الدمج \\ Merged · '+added+' جديد \\ new · '+upd+' محدّث \\ updated');
+ });
 }
 function copyPlans(){
  const occ=visibleBeds();
@@ -4525,9 +4660,8 @@ function exportReport(p,bedNo,kind){
  else cvs.toBlob(function(b){ downloadBlob('icu-final-report-bed-'+bedNo+'-'+todayISO()+'.png',b); toast('Image downloaded'); },'image/png');
 }
 /* ================= init ================= */
-loadDB();
 if(!location.hash) location.hash='#/';
-render();
+bootLoad().then(function(){ __booted=true; try{ saveBanner(); }catch(e){} try{ render(true); }catch(e){} },function(){ __booted=true; try{ saveBanner(); }catch(e){} try{ render(true); }catch(e){} });
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('sw.js').then(function(reg){
   reg.addEventListener('updatefound',function(){
