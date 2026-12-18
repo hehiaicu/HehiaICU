@@ -42,7 +42,7 @@ h1,h2,h3,b{font-weight:600}
 .bed{display:block;width:100%;text-align:left;font-family:inherit;color:inherit;background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(20px * var(--sc));padding:calc(14px * var(--sc));margin-bottom:calc(11px * var(--sc));cursor:pointer}
 .bed.pend{border-color:#5c3418}
 .btop{display:flex;align-items:center;gap:calc(10px * var(--sc))}
-.bname{flex:1;min-width:0;font-size:calc(18px * var(--sc));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bname{flex:1;min-width:0;font-size:calc(18px * var(--sc));font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;word-break:break-word;line-height:1.22}
 .gchip{flex:none;min-width:calc(22px * var(--sc));height:calc(22px * var(--sc));padding:0 calc(5px * var(--sc));border-radius:calc(6px * var(--sc));background:#17324a;color:#9fd8ff;display:grid;place-items:center;font-size:calc(12px * var(--sc));font-weight:700;line-height:1}
 .bno{flex:none;min-width:calc(42px * var(--sc));height:calc(40px * var(--sc));padding:0 calc(8px * var(--sc));border-radius:calc(11px * var(--sc));background:var(--green);color:#fff;display:grid;place-items:center;font-size:calc(16px * var(--sc));font-weight:700}
 .bed.pend .bno{background:var(--orange)}
@@ -285,7 +285,7 @@ details.old>summary::-webkit-details-marker{display:none}
 .pactions .act{flex:1;font-family:inherit;font-size:calc(12px * var(--sc));padding:calc(10px * var(--sc)) 0;border-radius:calc(10px * var(--sc));border:calc(1px * var(--sc)) solid var(--line);background:var(--card);color:#c8d8e6;cursor:pointer}
 .pactions .act.danger{color:#f3a19b;border-color:#5c2c2c;background:rgba(92,44,44,.18)}
 /* nav */
-.nav{position:fixed;bottom:0;left:0;right:0;max-width:calc(440px * var(--sc));margin:0 auto;background:#0b1826;border-top:calc(1px * var(--sc)) solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:calc(8px * var(--sc)) calc(1px * var(--sc)) calc(16px * var(--sc));z-index:5}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:min(calc(440px * var(--sc)),100%);margin:0 auto;background:#0b1826;border-top:calc(1px * var(--sc)) solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:calc(8px * var(--sc)) calc(1px * var(--sc)) calc(16px * var(--sc));z-index:5}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:calc(1px * var(--sc));color:#7e93a8;text-decoration:none;font-size:calc(10.5px * var(--sc));line-height:1.25;font-weight:600}
 .nav .nv-ar{font-family:"Noto Sans Arabic","Segoe UI",sans-serif}
 .nav .nv-en{font-size:calc(8.5px * var(--sc));opacity:.65;letter-spacing:calc(.2px * var(--sc))}
@@ -1154,7 +1154,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='cedad77';
+const APP_BUILD='2026-12-18.3';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
@@ -1955,7 +1955,7 @@ function careView(){
  let h=hdr('تسليم العناية','ICU Handover · '+occ.length+' of '+beds.length+' beds in use',
   '<button class="pillbtn" data-act="addbed2">+ Bed</button>'+
   '<button class="iconbtn" data-act="bedgrid" title="grid / list">'+(grid?'☰':'▦')+'</button>'+
-  '<button class="iconbtn" data-act="settings">'+GEAR+'</button>');
+  '<button class="iconbtn" data-act="settings" aria-label="الإعدادات \\ Settings" title="الإعدادات \\ Settings">'+GEAR+'</button>');
  h+=demoBanner();
  h+='<a class="archlink" href="#/archive">'+ARCHIVE+'<span>الأرشيف \\ Archive'+((DB.archive||[]).length?' · '+(DB.archive||[]).length:'')+'</span></a>';
  h+='<button class="archlink" data-act="importjson" style="cursor:pointer;background:none;font:inherit">⤓<span>استيراد \\ Import</span></button>';
@@ -2566,7 +2566,7 @@ function reportModel(p,bedNo){
   {k:'Came from',v:p.source||'—',wide:true}
  ];
  const vit=[
-  {k:'BP',v:(v.sbp||'—')+'/'+(v.dbp||'—'),s:'MAP '+mapOf(p)},
+  {k:'BP',v:(v.sbp||'—')+'/'+(v.dbp||'—'),s:(mapOf(p)?('MAP '+mapOf(p)):'')},
   {k:'HR',v:v.hr||'—'},
   {k:'SpO2',v:(v.spo2||'—')+'%'},
   {k:'Temp',v:v.temp||'—'},
@@ -2800,6 +2800,8 @@ function calcView(){
  }
  const c=calcById(id);
  if(!c) return '<a class="backlink" href="#/calc">← Calculators</a>'+hdr('Not found','','');
+ const __cpv=calcPrefillVals(c);
+ if(Object.keys(__cpv).length) setTimeout(function(){ try{ calcRun(calcById(id)); }catch(e){} },0);
  let h='<a class="backlink" href="#/calc">← Calculators</a>'+hdr(c.name,c.ar+' · '+c.src,'');
  h+='<div class="sheet" style="margin-bottom:10px">'+c.f.map(function(f){
   if(f.type==='choice'){
@@ -2808,7 +2810,7 @@ function calcView(){
   if(f.type==='ro'){
    return '<div class="krow"><span>'+esc(f.l)+'</span><b class="roval" data-ro="'+f.k+'" style="color:var(--dim);font-weight:600">—</b></div>';
   }
-  return '<div class="krow"><span>'+esc(f.l)+(f.u?' <span style="font-size:10.5px;color:var(--dim)">'+esc(f.u)+'</span>':'')+'</span><input data-k="'+f.k+'" type="text" inputmode="decimal" autocomplete="off" placeholder="—" oninput="calcRun(calcById(\''+c.id+'\'))"></div>';
+  return '<div class="krow"><span>'+esc(f.l)+(f.u?' <span style="font-size:10.5px;color:var(--dim)">'+esc(f.u)+'</span>':'')+'</span><input data-k="'+f.k+'" type="text" inputmode="decimal" autocomplete="off" placeholder="—" value="'+esc(__cpv[f.k]||'')+'" oninput="calcRun(calcById(\''+c.id+'\'))"></div>';
  }).join('')+'</div>';
  h+='<p id="calcsrc"></p>';
  h+='<div class="sheet" id="calcres"><p class="ref" style="margin:0">Fill the fields to see the result.</p></div>';
@@ -3461,6 +3463,12 @@ document.addEventListener('keydown', function(e){
  else { const b=box.querySelector('[data-act="createnp"]'); if(b) b.focus(); }
 });
 function closeModal(){ $('#modal').innerHTML=''; fitModal(); }
+function confirmSheet(title,text,okLabel,onOk){
+ openModal('<h3>'+esc(title)+'</h3><p class="demo">'+text+'</p>'+
+  '<button class="btn" id="cfok" style="background:#a3282d;color:#fff">'+esc(okLabel||'امسح \\ Delete')+'</button>'+
+  '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>', true);
+ const b=document.getElementById('cfok'); if(b) b.onclick=function(){ closeModal(); try{ onOk(); }catch(e){} };
+}
 function setPath(o,path,val){ const parts=path.split('.'); let t=o; for(let i=0;i<parts.length-1;i++){ t[parts[i]]=t[parts[i]]||{}; t=t[parts[i]]; } t[parts[parts.length-1]]=val; }
 
 function addCDrugFree(){ const el=document.getElementById('cdrugx'); const n=(el&&el.value||'').trim(); if(!n) return;
@@ -3599,7 +3607,7 @@ document.addEventListener('click', function(e){
  if(act==='scale-'){ setScale(-1); return; }
  if(act==='newpt'){ openNewPatient(ds.bed); return; }
  if(act==='tag'&&p){ const t=ds.t; p.tags=p.tags||[]; const i=p.tags.indexOf(t); if(i>=0)p.tags.splice(i,1); else p.tags.push(t); persist(); render(); return; }
- if(act==='addtag'&&p){ const v=prompt('Tag name:'); if(v&&v.trim()){ p.customTags=p.customTags||[]; p.customTags.push(v.trim()); persist(); render(); } return; }
+ if(act==='addtag'&&p){ askModal('تاج جديد \\ New tag','اسم التاج \\ Tag name','',function(v){ const t=String(v||'').trim(); if(t){ p.customTags=p.customTags||[]; p.customTags.push(t); persist(); render(); } }); return; }
  if(act==='untag'&&p){ p.customTags.splice(+ds.i,1); persist(); render(); return; }
  if(act==='addchronic'&&p){ p.history.chronic.push({id:uid('c'),name:'',since:'',tx:''}); persist(); render(); return; }
  if(act==='delchronic'&&p){ p.history.chronic=p.history.chronic.filter(function(c){return c.id!==ds.cid;}); persist(); render(); return; }
@@ -3633,24 +3641,32 @@ document.addEventListener('click', function(e){
  if(act==='addconsult'&&p){ p.consults=p.consults||[]; p.consults.push({id:uid('cs'),spec:'',from:'',reason:'',date:todayISO(),time:nowTime(),status:'requested',reply:''}); persist(); render(); return; }
  if(act==='delconsult'&&p){ p.consults=(p.consults||[]).filter(function(x){return x.id!==ds.kid;}); persist(); render(); return; }
  if(act==='delfitem'&&p){ const d=(p.fluids||[]).find(function(x){return x.id===ds.fid;}); if(d){ d.items=d.items.filter(function(i){return i.id!==ds.iid;}); persist(); render(); } return; }
- if(act==='delfday'&&p){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); return; }
- if(act==='editallergy'&&p){ const v=prompt('الحساسية / Allergies:',p.safety.allergy||''); if(v===null) return; p.safety.allergy=v.trim(); persist(); render(); return; }
- if(act==='editisolation'&&p){ const v=prompt('العزل / Isolation:',p.safety.isolation||''); if(v===null) return; p.safety.isolation=v.trim(); persist(); render(); return; }
- if(act==='editheight'&&p){ const v=prompt('الطول / Height (cm):',p.safety.height||''); if(v===null) return; const t=numTxt(v).trim(); p.safety.height=(t&&isFinite(numParse(t)))?t:v.trim(); persist(); render(); return; }
- if(act==='editcode'&&p){ const v=prompt('Code status: Full / DNR / DNI / Ceiling: ward',p.safety.code||'Full'); if(v===null) return; p.safety.code=v.trim()||'Full'; persist(); render(); return; }
+ if(act==='delfday'&&p){
+  const d0=(p.fluids||[]).filter(function(x){return x.id===ds.fid;})[0]; if(!d0) return;
+  const tt=fluidTotals(d0);
+  confirmSheet('امسح يوم السوائل؟ \\ Delete this fluid day?','يوم '+esc(fmtDate(d0.date))+' فيه '+((d0.items||[]).length)+' بند (داخل '+tt.in+' · خارج '+tt.out+' مل) — مسحه بيمسح اليوم كله من الرصيد.<br><b>مفيش رجوع.</b>','امسح اليوم \\ Delete day',function(){ p.fluids=p.fluids.filter(function(x){return x.id!==ds.fid;}); persist(); render(); toast('اليوم اتمسح \\ Day deleted'); });
+  return;
+ }
+ if(act==='editallergy'&&p){ askModal('الحساسية \\ Allergy','الحساسية \\ Allergy (free text)',p.safety.allergy||'',function(v){ p.safety.allergy=String(v||'').trim(); persist(); render(); }); return; }
+ if(act==='editisolation'&&p){ askModal('العزل \\ Isolation','العزل \\ Isolation',p.safety.isolation||'',function(v){ p.safety.isolation=String(v||'').trim(); persist(); render(); }); return; }
+ if(act==='editheight'&&p){ askModal('الطول \\ Height','Height (cm)',p.safety.height||'',function(v){ const t=numTxt(v).trim(); p.safety.height=(t&&isFinite(numParse(t)))?t:String(v||'').trim(); persist(); render(); },'inputmode="decimal"'); return; }
+ if(act==='editcode'&&p){ openCode(p); return; }
  if(act==='labgrp'){ const gi=ds.g; UI.labclosed[gi]=UI.labclosed[gi]?0:1; render(); return; }
  if(act==='addlabparam'&&p){
-  const nm=prompt('اسم التحليل / Lab name:','');
-  if(nm===null) return;
-  p.labcustom=p.labcustom||[];
-  p.labcustom.push({key:'c'+uid('x'),label:(nm||'').trim()||'New lab'});
-  persist(); render(); return;
+  askModal('تحليل جديد \\ New lab test','اسم التحليل \\ Lab name','',function(nm){
+   const t=String(nm||'').trim(); if(!t) return;
+   p.labcustom=p.labcustom||[];
+   p.labcustom.push({key:'c'+uid('x'),label:t});
+   persist(); render();
+  });
+  return;
  }
  if(act==='renamelabparam'&&p){
   const cp=(p.labcustom||[]).find(function(c){return c.key===ds.k;}); if(!cp) return;
-  const nm=prompt('اسم التحليل / Lab name:',cp.label||'');
-  if(nm===null) return;
-  cp.label=(nm||'').trim(); persist(); render(); return;
+  askModal('اسم التحليل \\ Lab name','اسم التحليل \\ Lab name',cp.label||'',function(nm){
+   cp.label=String(nm||'').trim(); persist(); render();
+  });
+  return;
  }
  if(act==='dellabparam'&&p){
   const k=ds.k;
@@ -3705,7 +3721,11 @@ document.addEventListener('click', function(e){
  if(act==='impreplaceok'){ window.__restoreConfirmed=true; impApply('replace'); return; }
  if(act==='resetdemo'){ if(confirm('Reset to demo data? Your edits will be lost.')){ DB=seed(); persist(); closeModal(); render(); toast('Demo data restored'); } return; }
  if(act==='adddevice'&&p){ p.devices=p.devices||[]; p.devices.push({id:uid('dv'),name:'',date:todayISO()}); persist(); render(); return; }
- if(act==='deldevice'&&p){ p.devices=(p.devices||[]).filter(function(x){return x.id!==ds.did;}); persist(); render(); return; }
+ if(act==='deldevice'&&p){
+  const dv=(p.devices||[]).filter(function(x){return x.id===ds.did;})[0];
+  confirmSheet('امسح الجهاز؟ \\ Delete this device?',(dv?('«'+esc(dv.name||'—')+'»'+(dv.date?(' · '+esc(fmtDate(dv.date))):'')):'الجهاز')+' هيتشال من الملف.<br><b>مفيش رجوع.</b>','امسح \\ Delete',function(){ p.devices=(p.devices||[]).filter(function(x){return x.id!==ds.did;}); persist(); render(); toast('الجهاز اتمسح \\ Device deleted'); });
+  return;
+ }
  if(act==='addculture'&&p){ p.cultures=p.cultures||[]; p.cultures.push({id:uid('cu'),specimen:'',date:todayISO(),result:''}); persist(); render(); return; }
  if(act==='delculture'&&p){ p.cultures=(p.cultures||[]).filter(function(x){return x.id!==ds.cid;}); persist(); render(); return; }
  if(act==='archive'){ openArchive(); return; }
@@ -3742,8 +3762,9 @@ document.addEventListener('input', function(e){
  if(f==='slot'){ p.slots[el.getAttribute('data-k')]=v; saveSoon(); return; }
  if(f==='med.freq'&&el.value==='__custom'){
   const mm=(p.meds||[]).find(function(x){return x.id===el.getAttribute('data-mid');});
-  const vv=(window.prompt('اكتب التكرار \\ Type the frequency','q48h')||'').trim();
-  if(mm){ if(vv) mm.freq=vv; persist(); render(); }
+  askModal('التكرار \\ Frequency','اكتب التكرار \\ Type the frequency',(mm&&mm.freq)?mm.freq:'q48h',function(vv){
+   vv=String(vv||'').trim(); if(mm&&vv){ mm.freq=vv; persist(); render(); }
+  });
   return;
  }
  if(isNumField(f)&&v!==undefined){ v=numTxt(v); }
@@ -4114,6 +4135,7 @@ function openOutForm(p,kind){
 }
 function doOut(p,kind){
  const d=($('#out-date')||{}).value||todayISO(), t=($('#out-time')||{}).value||nowTime(), r=($('#out-reason')||{}).value||'';
+ if(p.adm && d && d<p.adm){ toast('تاريخ الخروج قبل الدخول ('+fmtDate(p.adm)+') \\ Exit date is before admission'); return; }
  const bed=DB.beds.find(function(b){return b.pid===p.enc;});
  if(bed){ p.outBed=bed.no; p.outBedId=bed.id; bed.pid=null; }
  p.status=(kind==='death')?'died':kind;
@@ -4164,7 +4186,8 @@ function openSettings(){
  const __lg=(__storageMode==='idb')?lsGet(KEY):null;
  if(__lg) h+='<button class="btn sm3" data-act="dellegacy" style="margin-bottom:7px;color:#f0ce8b;border-color:#5c4a2c">امسح النسخة القديمة ('+(__lg.length<1024?(__lg.length+' بايت'):(Math.round(__lg.length/1024)+' ك.ب'))+') \\ Delete the old copy</button>';
  h+='<button class="btn sm3" data-act="resetdemo" style="margin-bottom:11px;color:#f0ce8b;border-color:#5c4a2c">Reset demo data</button>';
- h+='<p class="ref">Build '+esc(APP_BUILD)+' · v1 · data stored on this device only. Add to home screen for a full-screen app.</p>';
+ const __lm=(function(){ try{ const d=new Date(document.lastModified); return isNaN(d.getTime())?'':(d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')); }catch(e){ return ''; } })();
+ h+='<p class="ref">Build '+esc(APP_BUILD)+(__lm?(' · ملف الصفحة '+esc(__lm)):'')+' · v1 · data stored on this device only. Add to home screen for a full-screen app.</p>';
  h+='<button class="btn ghost" data-act="closemodal">Close</button>';
  openModal(h);
 }
@@ -4229,7 +4252,7 @@ function archivedView(enc){
   (p.outReason?'<div class="inbox" style="margin:6px 0 0;font-size:12px;color:var(--dim)">سبب الخروج \\ Exit note: '+esc(p.outReason)+'</div>':'')+'</div>';
  const v=p.vitals||{};
  h+='<div class="scard"><div class="scard-h"><b>آخر علامات حيوية \\ Last vitals</b></div>'+
-  roRow('BP',(v.sbp||'—')+'/'+(v.dbp||'—')+' (MAP '+mapOf(p)+')')+roRow('HR',v.hr)+roRow('SpO2',v.spo2?(v.spo2+'%'):'')+roRow('Temp',v.temp)+roRow('GCS',v.gcs)+
+  roRow('BP',(v.sbp||'—')+'/'+(v.dbp||'—')+(mapOf(p)?(' (MAP '+mapOf(p)+')'):''))+roRow('HR',v.hr)+roRow('SpO2',v.spo2?(v.spo2+'%'):'')+roRow('Temp',v.temp)+roRow('GCS',v.gcs)+
   (p.vent&&p.vent.fio2?roRow('Vent','FiO2 '+p.vent.fio2+'% · PEEP '+p.vent.peep):'')+'</div>';
  const labs=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
  const first=labs[0], last=labs[labs.length-1];
@@ -4438,7 +4461,7 @@ function cardBlocks(p,bedNo){
  const B=[], v=p.vitals||{};
  B.push({t:'hero',bed:bedNo,name:p.name||'—',sub:[p.age?p.age+' y':'',p.sex,'ICU day '+icuDay(p)].filter(Boolean).join(' · ')+(DB&&DB.demo!==false?' · DEMO DATA':''),enc:p.enc,basic:p.pres.dx||'',date:fmtDate(todayISO())});
  B.push({t:'h',text:'Snapshot'});
- B.push({t:'p',text:'BP '+(v.sbp||'—')+'/'+(v.dbp||'—')+' (MAP '+mapOf(p)+') · HR '+(v.hr||'—')+' · SpO2 '+(v.spo2||'—')+'% · Temp '+(v.temp||'—')+' · GCS '+(v.gcs||'—')+' · Urine '+(v.urine||'—')+' ml/kg/h'});
+ B.push({t:'p',text:'BP '+(v.sbp||'—')+'/'+(v.dbp||'—')+(mapOf(p)?(' (MAP '+mapOf(p)+')'):'')+' · HR '+(v.hr||'—')+' · SpO2 '+(v.spo2||'—')+'% · Temp '+(v.temp||'—')+' · GCS '+(v.gcs||'—')+' · Urine '+(v.urine||'—')+' ml/kg/h'});
  const __xb=balOf(p);
  if(p.nor.dose||p.vent.fio2||__xb.cum) B.push({t:'p',text:(p.nor.dose?('Noradrenaline '+p.nor.dose+' mcg/kg/min '+(p.nor.trend||'')+'. '):'')+(p.vent.fio2?('FiO2 '+p.vent.fio2+'% · PEEP '+(p.vent.peep||'—')+'. '):'')+(__xb.cum?('Balance '+(__xb.cum>0?'+':'')+__xb.cum+' mL.'):'')});
  B.push({t:'h',text:'Safety'});
@@ -4801,9 +4824,24 @@ function calcBedNo(p){
  const b=(DB.beds||[]).filter(function(x){return x.pid===p.id;})[0];
  return b?b.no:'';
 }
+/* values the patient file already holds, so a calculator opens filled in and still editable */
+function calcPrefillVals(c){
+ const out={};
+ try{
+  const p=calcPatient(); if(!p) return out;
+  const sets=labsSorted(p); const last=sets[sets.length-1]; const src=(last&&last.vals)||{};
+  const map={ph:'ph',paco2:'pco2',hco3:'hco3',na:'na',k:'k',lac:'lac',alb:'alb',po2:'po2',glu:'glu',hb:'hb',plt:'plt',creat:'creat',urea:'urea',crp:'crp',wbc:'wbc'};
+  (c.f||[]).forEach(function(f){
+   const lk=map[f.k]; if(!lk) return;
+   const v=src[lk]; if(v!==undefined&&v!==null&&String(v).trim()!=='') out[f.k]=String(v);
+  });
+ }catch(e){}
+ return out;
+}
 function calcPrefill(c){
  const note=document.getElementById('calcsrc');
- if(note) note.textContent='اكتب القيم بإيدك — التعبئة التلقائية مقفولة لحد ما خريطة الخانات تتظبط (FiO2 · Urea/BUN · MAP). \ Fill by hand — auto-fill is off until the field mapping is fixed.';
+ const n=Object.keys(calcPrefillVals(c)).length;
+ if(note) note.textContent=n?(n+' قيمة مسحوبة من آخر تحليل في ملف العيان — تقدر تعدّلها - '+n+' values taken from the patient file, edit any of them.'):'';
  return;
 }
 function calcRun(c){
