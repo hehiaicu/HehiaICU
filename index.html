@@ -1154,7 +1154,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-18.3';
+const APP_BUILD='2026-12-18.4';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
@@ -2003,6 +2003,8 @@ function patientView(bedId){
  if(!bed) return hdr('Bed not found','','')+'<a class="backlink" href="#/">← Back</a>';
  const p=pOfBed(bed);
  if(!p) return '<a class="backlink" href="#/">← Patients</a>'+hdr('Bed '+bed.no,'Empty','<button class="pillbtn" data-act="newpt" data-bed="'+bed.id+'">+ Patient</button>');
+ /* the patient you are looking at is the one the calculators fill themselves from */
+ UI.lastPid=bed.pid; try{ localStorage.setItem('icu-last-pid',bed.pid); localStorage.setItem('icu-last-bed',bed.id); }catch(e){}
  const sec=params.get('s')||'today';
  const pbw=pbwOf(p);
  let h='<a class="backlink" href="#/">← Patients</a>';
@@ -2805,7 +2807,7 @@ function calcView(){
  let h='<a class="backlink" href="#/calc">← Calculators</a>'+hdr(c.name,c.ar+' · '+c.src,'');
  h+='<div class="sheet" style="margin-bottom:10px">'+c.f.map(function(f){
   if(f.type==='choice'){
-   return '<div class="krow"><span>'+esc(f.l)+'</span><select data-k="'+f.k+'" onchange="calcRun(calcById(\''+c.id+'\'))"><option value="">—</option>'+f.opts.map(function(o){return '<option value="'+o[1]+'">'+esc(o[0])+'</option>';}).join('')+'</select></div>';
+   return '<div class="krow"><span>'+esc(f.l)+'</span><select data-k="'+f.k+'" onchange="calcRun(calcById(\''+c.id+'\'))"><option value="">—</option>'+f.opts.map(function(o){return '<option value="'+o[1]+'"'+(__cpv[f.k]!==undefined&&String(__cpv[f.k])===String(o[1])?' selected':'')+'>'+esc(o[0])+'</option>';}).join('')+'</select></div>';
   }
   if(f.type==='ro'){
    return '<div class="krow"><span>'+esc(f.l)+'</span><b class="roval" data-ro="'+f.k+'" style="color:var(--dim);font-weight:600">—</b></div>';
@@ -4829,19 +4831,39 @@ function calcPrefillVals(c){
  const out={};
  try{
   const p=calcPatient(); if(!p) return out;
-  const sets=labsSorted(p); const last=sets[sets.length-1]; const src=(last&&last.vals)||{};
-  const map={ph:'ph',paco2:'pco2',hco3:'hco3',na:'na',k:'k',lac:'lac',alb:'alb',po2:'po2',glu:'glu',hb:'hb',plt:'plt',creat:'creat',urea:'urea',crp:'crp',wbc:'wbc'};
+  const sets=labsSorted(p);
+  const map={ph:'ph',paco2:'pco2',hco3:'hco3',na:'na',k:'k',lac:'lac',alb:'alb',po2:'po2',glu:'glu',hb:'hb',plt:'plt',creat:'creat',cr:'creat',pcr:'creat',urea:'urea',crp:'crp',wbc:'wbc'};
   (c.f||[]).forEach(function(f){
    const lk=map[f.k]; if(!lk) return;
-   const v=src[lk]; if(v!==undefined&&v!==null&&String(v).trim()!=='') out[f.k]=String(v);
+   for(let i=sets.length-1;i>=0;i--){                       /* newest set that really holds that analyte */
+    const v=(sets[i].vals||{})[lk];
+    if(v!==undefined&&v!==null&&String(v).trim()!==''){ out[f.k]=String(v); break; }
+   }
   });
+  /* patient data the file already holds (not lab values): weight, age, height */
+  const pf={wt:p.weight, age:p.age, ht:(p.safety||{}).height};
+  (c.f||[]).forEach(function(f){
+   if(out[f.k]!==undefined) return;
+   const v=pf[f.k]; if(v===undefined||v===null||String(v).trim()==='') return;
+   const n=numParse(v); if(isFinite(n)) out[f.k]=String(n);
+  });
+  /* sex is a choice field: 0 = Male, 1 = Female */
+  if(out.sex===undefined && (c.f||[]).some(function(f){return f.k==='sex'&&f.type==='choice';})){
+   const sx=String(p.sex||'').toLowerCase();
+   if(sx==='male') out.sex='0'; else if(sx==='female') out.sex='1';
+  }
+  /* CrCl weight basis: start on the same basis the patient page already shows (AdjBW only when above IBW) */
+  if(out.basis===undefined && (c.f||[]).some(function(f){return f.k==='basis'&&f.type==='choice';}) && out.wt!==undefined){
+   let wb=null; try{ wb=wtBasisOf(p); }catch(e){}
+   out.basis=(wb&&wb.basis==='AdjBW')?'2':'0';
+  }
  }catch(e){}
  return out;
 }
 function calcPrefill(c){
  const note=document.getElementById('calcsrc');
  const n=Object.keys(calcPrefillVals(c)).length;
- if(note) note.textContent=n?(n+' قيمة مسحوبة من آخر تحليل في ملف العيان — تقدر تعدّلها - '+n+' values taken from the patient file, edit any of them.'):'';
+ if(note) note.textContent=n?(n+' قيمة مسحوبة من ملف العيان (وزن، سن، طول، آخر تحليل) — تقدر تعدّلها - '+n+' values taken from the patient file (weight, age, height, latest labs), edit any of them.'):'';
  return;
 }
 function calcRun(c){
