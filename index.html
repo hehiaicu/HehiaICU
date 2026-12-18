@@ -1155,7 +1155,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-18.5';
+const APP_BUILD='2026-12-18.6';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
@@ -2352,8 +2352,6 @@ function sectionBody(p,sec,bed){
  h+='</div>';
  h+=urineAlert(p);
  h+=renalAlert(p);
- h+='<div class="scard"><div class="scard-h"><b>اللي اتغير من آخر راوند \\ Since last round</b></div><textarea class="ta" data-f="today.changed" placeholder="What changed…">'+esc(p.today.changed)+'</textarea>'+
-  '</div>';
  return h;
 }
 function fld(label,path,val,on,ph){
@@ -2622,11 +2620,10 @@ function reportModel(p,bedNo){
   {k:'Sedation',v:(p.proph&&p.proph.sedation)||'—'}
  ];
  const lp=latestPlan(p);
- const changed=String((p.today&&p.today.changed)||'').trim();
  const vlog=(p.vitalsLog||[]).slice(-12).reverse().map(function(x){
   return {when:((x.date?fmtDate(x.date):'')+(x.time?(' '+x.time):'')).trim(), bp:(x.sbp||'—')+'/'+(x.dbp||'—'), hr:x.hr||'', spo2:x.spo2||'', temp:x.temp||'', gcs:x.gcs||'', urine:x.urine||''}; });
  const plan=lp?String(lp.text||'').split('\n').map(function(s){return s.trim();}).filter(Boolean):[];
- return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), changed:changed, vit:vit, vlog:vlog, vent:vent, inf:inf, devices:devices,
+ return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), vit:vit, vlog:vlog, vent:vent, inf:inf, devices:devices,
   labs:{rows:labRows, trends:trends, adm:(setsSorted[0]?fmtDate(setsSorted[0].date):''), latest:(setsSorted.length?fmtDate(setsSorted[setsSorted.length-1].date):''), two:two},
   cultures:cultures, pending:pending, abx:abx, img:img, timeline:evs,
   fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:RB.day?fmtDate(RB.day):''},
@@ -2690,7 +2687,6 @@ function reportView(bedId){
  let h='<a class="backlink" href="#/bed/'+bed.id+'">← Patient file</a>';
  h+=hdr('التقرير النهائي \\ Final report',esc(p.name||'')+' · Bed '+bed.no,'');
  const sPatient=rptSec('Patient',rptTiles(M.id));
- const sChg=M.changed?rptSec('اللي اتغير من آخر راوند \\ What changed','<div class="rpt-p">'+esc(M.changed).replace(/\n/g,'<br>')+'</div>'):'';
  const sAdm=rptSec('Admission','<div class="rpt-k">Reason</div><div class="rpt-p">'+(M.reason?esc(M.reason):'—')+'</div>'+
   '<div class="rpt-k" style="margin-top:calc(6px * var(--sc))">Diagnosis</div><div class="rpt-p">'+(M.dx?esc(M.dx):'—')+(M.course?' <span class="cchip '+M.course.key+'">'+esc(M.course.label)+'</span>':'')+'</div>');
  const sTl=rptSec('Timeline',M.timeline.length?'<div class="rpt-tl">'+M.timeline.map(function(e){
@@ -2759,7 +2755,7 @@ function reportView(bedId){
  }
  const sMed=rptSec('Latest medicine patient on',ms.join(''));
  const sPlan=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
- h+=rptPrune(sPatient+sChg+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan);
+ h+=rptPrune(sPatient+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan);
  h+='<div class="pactions"><button class="act" data-act="reppdf">Download PDF</button><button class="act" data-act="repimg">Download image</button></div>';
  return h;
 }
@@ -4486,7 +4482,6 @@ function finalBlocks(p,bedNo){
  B.push({t:'h',text:'Timeline'});
  if(M.timeline.length) B.push({t:'tl',items:M.timeline}); else B.push({t:'p',text:'—'});
  B.push({t:'h',text:'Current status'});
- if(M.changed){ B.push({t:'h',text:'What changed'}); B.push({t:'p',text:M.changed}); }
  B.push({t:'sub',text:'Vitals'}); B.push({t:'tiles',items:M.vit});
  if(M.vlog&&M.vlog.length){ B.push({t:'sub',text:'Vitals log'});
   M.vlog.forEach(function(r){ B.push({t:'kv',k:r.when,v:'BP '+r.bp+' · HR '+(r.hr||'—')+' · SpO2 '+(r.spo2||'—')+' · T '+(r.temp||'—')+' · GCS '+(r.gcs||'—')+(r.urine?(' · Urine '+r.urine):'')}); }); }
