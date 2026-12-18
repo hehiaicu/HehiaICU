@@ -1240,9 +1240,30 @@ function fluidHint(it){
  if(!(h>0)) return 'حدد المدة \\ set hours';
  return 'موصوف \\ prescribed: '+r+' mL/h × '+h+' h = '+Math.round(r*h)+' mL';
 }
-function fluidTotals(day){ let i=0,o=0; (day.items||[]).forEach(function(x){ const v=itemVol(x); if(x.kind==='in') i+=v; else o+=v; }); return {in:i,out:o,net:i-o}; }
+function fluidTotals(day){ let i=0,o=0; (day.items||[]).forEach(function(x){ const v=parseFloat(itemVol(x))||0; if(x.kind==='in') i+=v; else o+=v; }); return {in:i,out:o,net:i-o}; }
 function fluidCum(p){ let c=0; (p.fluids||[]).forEach(function(d){ c+=fluidTotals(d).net; }); return c; }
 function fluidDay(p,date){ return (p.fluids||[]).find(function(d){return d.date===date;}); }
+/* ---- one definition of the fluid balance ----
+   The fluids log is the source of truth: today's in/out come from the logged items of the day,
+   and the cumulative is the running total of every logged day, so it carries across midnight
+   instead of resetting. The typed snapshot (bal.in/out/cum) is used only while no fluids are logged. */
+function balSnapshot(p){
+ const b=p.bal||{};
+ const i=(+normDigits(b.in)||0), o=(+normDigits(b.out)||0);
+ const c=(b.cum===''||b.cum==null)?(i-o):(+normDigits(b.cum)||0);
+ return {in:i,out:o,net:i-o,cum:c,src:'snapshot',day:''};
+}
+function balOf(p){
+ const days=(p.fluids||[]).slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+ const logged=days.filter(function(d){ return (d.items||[]).length; });
+ if(!logged.length) return balSnapshot(p);
+ const t=todayISO();
+ const todayDay=days.filter(function(d){ return d.date===t; })[0];
+ const day=(todayDay&&(todayDay.items||[]).length)?todayDay:logged[logged.length-1];
+ const ft=fluidTotals(day);
+ let cum=0; logged.forEach(function(d){ cum+=fluidTotals(d).net; });
+ return {in:ft.in,out:ft.out,net:ft.net,cum:cum,src:'log',day:day.date};
+}
 function isUrine(it){ return /urine|بول/i.test(String((it&&it.label)||'')); }
 function urineMode(it){ return (it&&it.umode)==='6h' ? '6h' : 'h'; }
 function urineUval(it){ return urineMode(it)==='6h' ? (it.dose||'') : (it.rate||''); }
@@ -1362,7 +1383,13 @@ function rollDays(){
   try{ if(rollFluids(p)) changed=true; }catch(e){}
   try{
    if(!p.balDay) p.balDay=t;
-   else if(p.balDay!==t){ p.bal={in:'',out:'',cum:''}; p.balDay=t; changed=true; }
+   else if(p.balDay!==t){
+    const b0=p.bal||{};
+    const i0=(+normDigits(b0.in)||0), o0=(+normDigits(b0.out)||0);
+    const c0=(b0.cum===''||b0.cum==null)?0:(+normDigits(b0.cum)||0);
+    const run=c0+(i0-o0);
+    p.bal={in:'',out:'',cum:run?String(run):''}; p.balDay=t; changed=true;
+   }
   }catch(e){}
   try{
    const ls=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
@@ -1572,7 +1599,8 @@ function snapCells(p){
  if(p.nor&&p.nor.dose) bits.push('Nor '+esc(p.nor.dose)+' mcg/kg/min '+(p.nor.trend==='up'?'↑':p.nor.trend==='down'?'↓':'→'));
  if(p.vent&&(p.vent.fio2||p.vent.peep)) bits.push('FiO2 '+(p.vent.fio2||'—')+'% · PEEP '+(p.vent.peep||'—'));
  if(v.urine) bits.push('Urine '+esc(v.urine)+' ml/kg/h');
- if(p.bal&&p.bal.cum) bits.push('Balance '+esc(p.bal.cum)+' mL');
+ const __bal=balOf(p);
+ if(__bal.cum) bits.push('Balance '+esc((__bal.cum>0?'+':'')+__bal.cum)+' mL');
  if(bits.length) h+='<div class="cline">'+bits.map(function(b){return '<span class="ci">'+b+'</span>';}).join('')+'</div>';
  return h;
 }
@@ -2027,15 +2055,12 @@ function sectionBody(p,sec,bed){
  }
  if(sec==='labs'){
   const sets=(p.labs||[]).slice().sort(function(a,b){return ((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''));});
-  const fdays=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
-  const fd0=fdays[0], ft0=fd0?fluidTotals(fd0):{in:0,out:0,net:0}, fcum0=fluidCum(p);
-  const hasFluids=!!(fd0&&(fd0.items||[]).length);
-  const bal=p.bal||{};
-  const vIn=hasFluids?ft0.in:(+normDigits(bal.in)||0), vOut=hasFluids?ft0.out:(+normDigits(bal.out)||0);
-  const vNet=hasFluids?ft0.net:(vIn-vOut), vCum=hasFluids?fcum0:(bal.cum===''||bal.cum==null?vNet:(+normDigits(bal.cum)||0));
+  const B=balOf(p);
+  const hasFluids=(B.src==='log');
+  const vIn=B.in, vOut=B.out, vNet=B.net, vCum=B.cum;
   let h='<div class="scard"><div class="scard-h"><b>التحاليل \\ Labs</b><span>'+sets.length+' set'+(sets.length===1?'':'s')+(sets.length>3?' · swipe →':'')+'</span></div>';
   h+='<div class="fsum"><div class="fc"><span>In</span><b>'+vIn+'</b></div><div class="fc"><span>Out</span><b>'+vOut+'</b></div><div class="fc"><span>Net 24h</span><b class="'+(vNet<0?'neg':'pos')+'">'+(vNet>0?'+':'')+vNet+'</b></div><div class="fc"><span>Cumulative</span><b class="'+(vCum<0?'neg':'pos')+'">'+(vCum>0?'+':'')+vCum+'</b></div></div>';
-  h+='<div class="lnote" style="margin:0 0 7px">'+(hasFluids?'Totals from the fluids log for '+esc(fd0.date)+'.':'No fluids logged yet — showing the snapshot figures.')+'</div>';
+  h+='<div class="lnote" style="margin:0 0 7px">'+(hasFluids?'Totals from the fluids log for '+esc(B.day)+' · cumulative since the log started.':'No fluids logged yet — showing the snapshot figures.')+'</div>';
   if(!sets.length){ return h+'<div class="empty">No labs yet</div><button class="addbtn" data-act="newlab">+ set</button></div>'+culturesCard(p)+renalAlert(p)+fluidTrend(p); }
   const gridW=Math.round((40+sets.length*54+42)*curScale());
   h+='<div class="labscroll"><table class="labgrid" style="width:'+gridW+'px"><thead><tr><th class="lgn">Test</th>';
@@ -2266,8 +2291,13 @@ function sectionBody(p,sec,bed){
   '<div class="fld"><span>Dob mcg/kg/min</span><input class="in" data-f="dob.dose" value="'+esc(p.dob.dose)+'"></div>'+
   '</div>'+(String(p.vent.mode||'').trim()&&!/^none$/i.test(String(p.vent.mode||'').trim())?ventDerived(p):'')+
   '<div class="sgrid3" style="margin-top:7px">'+
-  fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',p.bal.cum)+
-  '</div>';
+  (function(){ const B=balOf(p);
+   if(B.src==='log') return '<div class="fld"><span>In (mL)</span><div class="in ro">'+esc(String(B.in))+'</div></div>'+
+    '<div class="fld"><span>Out (mL)</span><div class="in ro">'+esc(String(B.out))+'</div></div>'+
+    '<div class="fld"><span>Cumulative</span><div class="in ro">'+esc((B.cum>0?'+':'')+B.cum)+'</div></div>';
+   return fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',p.bal.cum);
+  })()+
+  '</div>'+(balOf(p).src==='log'?'<p class="lnote" style="margin:7px 0 0">الميزان بيتحسب من سجل السوائل — عدّله من هناك \\ Balance is computed from the fluids log — edit it there.</p>':'');
  if(!onNor||!onVent) h+='<p class="lnote" style="margin:7px 0 0">'+(!onNor?'Nor / Nor trend: شغّل تاج «Noradrenaline». ':'')+(!onVent?'FiO2 / PEEP: شغّل تاج «Ventilated».':'')+'</p>';
  h+=tagsHtml(p,true)+'</div>';
  h+='<div class="scard"><div class="scard-h"><b>قياسات محفوظة \\ Saved readings</b>'+(p.vitalsLog&&p.vitalsLog.length?'<span class="num">'+p.vitalsLog.length+'</span>':'')+'</div>';
@@ -2562,14 +2592,9 @@ function reportModel(p,bedNo){
   if(vals.length>1) trends.push({k:t[1],text:vals.join('  →  ')});
  });
  const glu=(function(){ for(var i=sortedLabs.length-1;i>=0;i--){ const g=sortedLabs[i].vals&&sortedLabs[i].vals.glu; if(g!==undefined&&g!==null&&String(g).trim()!=='') return String(g); } return ''; })();
- const fd=(p.fluids||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
- const fd0=fd[0];
- const hasFluids=!!(fd0&&(fd0.items||[]).length);
- const ft=hasFluids?fluidTotals(fd0):{in:0,out:0,net:0};
- const bal=p.bal||{};
- const bIn=hasFluids?ft.in:(+normDigits(bal.in)||0), bOut=hasFluids?ft.out:(+normDigits(bal.out)||0);
- const bNet=hasFluids?ft.net:(bIn-bOut);
- const bCum=hasFluids?fluidCum(p):(bal.cum===''||bal.cum==null?bNet:(+normDigits(bal.cum)||0));
+ const RB=balOf(p);
+ const hasFluids=(RB.src==='log');
+ const bIn=RB.in, bOut=RB.out, bNet=RB.net, bCum=RB.cum;
  const cultures=(p.cultures||[]).filter(function(c){return c.specimen||c.result;}).map(function(c){
   return {when:c.date?fmtDate(c.date):'',text:(c.specimen||'—')+(c.result?(' — '+c.result):' — pending')};});
  const pending=(p.cultures||[]).filter(function(c){return !c.result&&c.specimen;}).map(function(c){return c.specimen;});
@@ -2602,7 +2627,7 @@ function reportModel(p,bedNo){
  return {id:id, reason:p.pres.complaint||'', dx:p.pres.dx||'', course:courseInfo(p), vit:vit, vent:vent, inf:inf, devices:devices,
   labs:{rows:labRows, trends:trends, adm:(setsSorted[0]?fmtDate(setsSorted[0].date):''), latest:(setsSorted.length?fmtDate(setsSorted[setsSorted.length-1].date):''), two:two},
   cultures:cultures, pending:pending, abx:abx, img:img, timeline:evs,
-  fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:fd0?fmtDate(fd0.date):''},
+  fluid:{in:bIn,out:bOut,net:bNet,cum:bCum,has:hasFluids,date:RB.day?fmtDate(RB.day):''},
   nutrition:(p.nutrition&&(p.nutrition.type||p.nutrition.amount))?{type:p.nutrition.type||'',amount:p.nutrition.amount||''}:null,
   sugar:glu, proph:proph, hist:hist, on:on, off:off, extra:extra, plan:plan, planDate:lp?fmtDate(lp.date):''};
 }
@@ -3404,6 +3429,22 @@ document.addEventListener('click', function(e){
  if(act==='sec'){ go('#/bed/'+(bed?bed.id:'')+'?s='+ds.s); return; }
  if(act==='openguidefile'){ const pid=UI.lastPid||localStorage.getItem('icu-last-pid'); const beds=(DB.beds||[]); const b=beds.filter(function(x){return x.pid===pid;})[0]||beds.filter(function(x){return x.id===localStorage.getItem('icu-last-bed');})[0]; if(b){ go('#/bed/'+b.id); } else { toast('افتح ملف عيان الأول \ Open a patient first'); } return; }
  if(act==='settings'){ openSettings(); return; }
+ if(act==='dellegacy'){
+  const t=(__storageMode==='idb')?lsGet(KEY):null;
+  if(!t){ toast('مفيش نسخة قديمة \\ No old copy'); return; }
+  openModal('<h3>امسح النسخة القديمة؟ \\ Delete the old copy?</h3>'+
+   '<p class="demo">دي نسخة مجمّدة من قبل ما البيانات تتنقل للتخزين الجديد ('+(t.length<1024?(t.length+' بايت'):(Math.round(t.length/1024)+' ك.ب'))+'). مسحها بيفضي مساحة على الجهاز. البيانات اللي شغال عليها دلوقتي في التخزين الجديد مش هتتأثر.<br><b>مفيش رجوع بعد المسح.</b></p>'+
+   '<button class="btn" style="background:#a3282d;color:#fff" data-act="dellegacyok">امسح \\ Delete</button>'+
+   '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
+  return;
+ }
+ if(act==='dellegacyok'){
+  if(__storageMode!=='idb'){ toast('مش متاح هنا \\ Not available here'); return; }
+  lsDel(KEY); lsDel(KEY+'-prev');
+  window.__legacyAvail=false;
+  closeModal(); saveBanner(); render(true); toast('النسخة القديمة اتمسحت \\ Old copy deleted');
+  return;
+ }
  if(act==='gview'){ UI.gview=ds.v; render(); return; }
  if(act==='setcourse'){
   const b=bedById(ds.bed), pp=pOfBed(b);
@@ -4066,6 +4107,8 @@ function openSettings(){
  h+='<button class="btn sm3" data-act="exportjson" style="margin-bottom:7px">نسخة احتياطية \\ Backup (JSON)</button>';
  h+='<button class="btn sm3" data-act="importjson" style="margin-bottom:7px">استيراد \\ Import (JSON)</button>';
  h+='<button class="btn sm3" data-act="archive" style="margin-bottom:7px">Archived patients ('+DB.archive.length+')</button>';
+ const __lg=(__storageMode==='idb')?lsGet(KEY):null;
+ if(__lg) h+='<button class="btn sm3" data-act="dellegacy" style="margin-bottom:7px;color:#f0ce8b;border-color:#5c4a2c">امسح النسخة القديمة ('+(__lg.length<1024?(__lg.length+' بايت'):(Math.round(__lg.length/1024)+' ك.ب'))+') \\ Delete the old copy</button>';
  h+='<button class="btn sm3" data-act="resetdemo" style="margin-bottom:11px;color:#f0ce8b;border-color:#5c4a2c">Reset demo data</button>';
  h+='<p class="ref">Build '+esc(APP_BUILD)+' · v1 · data stored on this device only. Add to home screen for a full-screen app.</p>';
  h+='<button class="btn ghost" data-act="closemodal">Close</button>';
@@ -4331,7 +4374,8 @@ function cardBlocks(p,bedNo){
  B.push({t:'hero',bed:bedNo,name:p.name||'—',sub:[p.age?p.age+' y':'',p.sex,'ICU day '+icuDay(p)].filter(Boolean).join(' · '),enc:p.enc,basic:p.pres.dx||'',date:fmtDate(todayISO())});
  B.push({t:'h',text:'Snapshot'});
  B.push({t:'p',text:'BP '+(v.sbp||'—')+'/'+(v.dbp||'—')+' (MAP '+mapOf(p)+') · HR '+(v.hr||'—')+' · SpO2 '+(v.spo2||'—')+'% · Temp '+(v.temp||'—')+' · GCS '+(v.gcs||'—')+' · Urine '+(v.urine||'—')+' ml/kg/h'});
- if(p.nor.dose||p.vent.fio2||p.bal.cum) B.push({t:'p',text:(p.nor.dose?('Noradrenaline '+p.nor.dose+' mcg/kg/min '+(p.nor.trend||'')+'. '):'')+(p.vent.fio2?('FiO2 '+p.vent.fio2+'% · PEEP '+(p.vent.peep||'—')+'. '):'')+(p.bal.cum?('Balance '+p.bal.cum+' mL.'):'')});
+ const __xb=balOf(p);
+ if(p.nor.dose||p.vent.fio2||__xb.cum) B.push({t:'p',text:(p.nor.dose?('Noradrenaline '+p.nor.dose+' mcg/kg/min '+(p.nor.trend||'')+'. '):'')+(p.vent.fio2?('FiO2 '+p.vent.fio2+'% · PEEP '+(p.vent.peep||'—')+'. '):'')+(__xb.cum?('Balance '+(__xb.cum>0?'+':'')+__xb.cum+' mL.'):'')});
  B.push({t:'h',text:'Safety'});
  B.push({t:'p',text:'Allergies: '+(p.safety.allergy||'none known')+' · Weight '+(p.weight||'—')+' kg'+(pbwOf(p)?(' · PBW '+pbwOf(p)+' kg'):'')+' · Code status '+p.safety.code+' · Isolation '+(p.safety.isolation||'none')});
  B.push({t:'h',text:'History'});
