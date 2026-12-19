@@ -101,7 +101,7 @@ h1,h2,h3,b{font-weight:600}
 .lset-sub input{flex:1;min-width:0;background:#0f2437;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(8px * var(--sc));padding:calc(6px * var(--sc));color:var(--text);font:inherit;font-size:calc(12px * var(--sc));color-scheme:dark}
 /* side rail */
 .pwrap{display:flex;gap:calc(6px * var(--sc));align-items:flex-start}
-.rail{order:1;flex:none;width:calc(58px * var(--sc));display:flex;flex-direction:column;gap:calc(3px * var(--sc));position:sticky;top:calc(6px * var(--sc))}
+.rail{order:1;flex:none;width:min(calc(58px * var(--sc)), calc(72px));display:flex;flex-direction:column;gap:calc(3px * var(--sc));position:sticky;top:calc(6px * var(--sc))}
 .railbtn{font-size:calc(8.5px * var(--sc));padding:calc(6px * var(--sc)) calc(2px * var(--sc));line-height:1.2;border-radius:calc(8px * var(--sc));min-height:calc(44px * var(--sc));display:flex;flex-direction:column;justify-content:center;background:var(--card);border:calc(1px * var(--sc)) solid var(--line);color:#b9c9d8;text-align:center;line-height:1.2;font-family:inherit;cursor:pointer}
 .railbtn.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .railbtn .r-ar{display:block;font-family:"Noto Sans Arabic","Segoe UI",sans-serif;font-size:calc(8px * var(--sc));line-height:1.25;overflow-wrap:anywhere}
@@ -361,7 +361,7 @@ details.old>summary::-webkit-details-marker{display:none}
 .rrow .v{text-align:right;flex:1 1 0;min-width:0;overflow-wrap:anywhere}
 @media (max-width:400px){
  .app{padding:calc(10px * var(--sc))}
- .rail{width:calc(54px * var(--sc))}
+ .rail{width:min(calc(54px * var(--sc)), calc(66px))}
  .railbtn{padding:calc(5px * var(--sc)) calc(2px * var(--sc));font-size:calc(8px * var(--sc));min-height:calc(42px * var(--sc))}
  .railbtn .r-ar{font-size:calc(8px * var(--sc))}
  .railbtn.long{min-height:calc(54px * var(--sc))}
@@ -392,13 +392,16 @@ html,body{font-size:calc(17px * var(--sc))}
 .bplan{font-size:calc(16px * var(--sc));-webkit-line-clamp:3}
 .bupd{font-size:calc(12.5px * var(--sc))}
 .repbtn{font-size:calc(15px * var(--sc));padding:calc(10px * var(--sc)) calc(14px * var(--sc))}
-.pname,.pname-in{font-size:calc(25px * var(--sc))}
+.pname,.pname-in{font-size:min(calc(25px * var(--sc)), calc(31px))}
 .psub{font-size:calc(14px * var(--sc))}
 .chips{gap:calc(6px * var(--sc));margin:calc(8px * var(--sc)) 0 calc(3px * var(--sc))}
+.hchips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:calc(2px * var(--sc))}
+.hchips::-webkit-scrollbar{display:none}
+.hchips .chip{flex:none}
 .chip{font-size:calc(14px * var(--sc));padding:calc(7px * var(--sc)) calc(13px * var(--sc))}
 .chip.ghost{font-size:calc(12px * var(--sc));padding:calc(6px * var(--sc)) calc(11px * var(--sc))}
 .pwrap{gap:calc(5px * var(--sc))}
-.rail{width:calc(60px * var(--sc));gap:calc(4px * var(--sc))}
+.rail{width:min(calc(60px * var(--sc)), calc(72px));gap:calc(4px * var(--sc))}
 .railbtn{min-height:calc(56px * var(--sc));padding:calc(6px * var(--sc)) calc(2px * var(--sc));border-radius:calc(10px * var(--sc));font-size:calc(11px * var(--sc))}
 .railbtn .r-ar{font-size:calc(11.5px * var(--sc));line-height:1.2}
 .railbtn .r-en{font-size:calc(8.5px * var(--sc));line-height:1.2}
@@ -922,6 +925,7 @@ function normP(p){
  p.dob=p.dob||{dose:'',ts:'',amp:'250',dil:'50',rate:''};
  p.vent=p.vent||{fio2:'',peep:'',mode:'',rate:''};
  p.bal=p.bal||{in:'',out:'',cum:''};
+ if(p.bal.auto===undefined) p.bal.auto=(p.bal.cum===''||p.bal.cum==null);
  p.safety=p.safety||{allergy:'',code:'full',isolation:'',height:''};
  try{ ['nor','dob'].forEach(function(k){ const o=p[k]; if(!o) return; const W=numParse(p.weight)||0, rate=numParse(o.rate)||0;
   if(W>0&&rate>0){ const c=vasoConc(k,o); o.dose=String(Math.round((rate*c.conc/60/W)*1000)/1000); } }); }catch(e){}
@@ -1166,7 +1170,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-18.8';
+const APP_BUILD='2026-12-19.1';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function persist(){
@@ -1299,7 +1303,8 @@ function fluidDay(p,date){ return (p.fluids||[]).find(function(d){return d.date=
 function balSnapshot(p){
  const b=p.bal||{};
  const i=(+normDigits(b.in)||0), o=(+normDigits(b.out)||0);
- const c=(b.cum===''||b.cum==null)?(i-o):(+normDigits(b.cum)||0);
+ const auto=(b.auto!==false)||b.cum===''||b.cum==null;
+ const c=auto?(i-o):(+normDigits(b.cum)||0);
  return {in:i,out:o,net:i-o,cum:c,src:'snapshot',day:''};
 }
 function balOf(p){
@@ -1564,7 +1569,8 @@ document.addEventListener('change', function(e){
  el.dispatchEvent(new Event('input',{bubbles:true}));
 }, true);
 window.addEventListener('pagehide', function(){ try{ if(_saveT){ clearTimeout(_saveT); _saveT=null; persist(); } }catch(e){} try{ journalWrite(); }catch(e){} });
-document.addEventListener('visibilitychange', function(){ try{ if(document.hidden){ if(_saveT){ clearTimeout(_saveT); _saveT=null; persist(); } journalWrite(); } }catch(e){} });
+document.addEventListener('visibilitychange', function(){ try{ if(document.hidden){ try{ flushVitals(null,true); }catch(e){} if(_saveT){ clearTimeout(_saveT); _saveT=null; persist(); } journalWrite(); } }catch(e){} });
+window.addEventListener('pagehide', function(){ try{ flushVitals(null,true); }catch(e){} });
 const ALLERGY_CLASSES=[
  {k:'Penicillin', re:/penicillin|بنسلين|amoxicillin|ampicillin|augmentin|أموكسيسيلين|أمبيسيلين/i, drugs:/penicillin|amoxicillin|ampicillin|amoxi|augmentin|clavulan|piperacillin|tazobactam|flucloxacillin|oxacillin|nafcillin|ampiclox/i},
  {k:'Cephalosporin', re:/cephalosporin|cefalosporin|سيفالوسبورين|ceph|cef|سيف/i, drugs:/^cef|ceph|ceftriaxone|cefepime|cefazolin|cefotaxime|ceftazidime|cefuroxime|cefixime|cephalexin|ceftaroline/i},
@@ -2025,7 +2031,7 @@ function patientView(bedId){
  let h='<a class="backlink" href="#/">← Patients</a>';
  h+='<div class="hd"><div class="t"><div class="nrow"><input class="pname-in" data-f="name" value="'+esc(p.name||'')+'" placeholder="Patient name"></div><div class="row2" style="margin-top:5px"><input class="in sm2" style="width:calc(64px * var(--sc));flex:none;text-align:center" data-f="age" value="'+esc(p.age||'')+'" placeholder="Age" inputmode="numeric"><select class="in sm2" style="width:calc(88px * var(--sc));flex:none" data-f="sex"><option'+(p.sex==='Male'?' selected':'')+'>Male</option><option'+(p.sex==='Female'?' selected':'')+'>Female</option></select><span class="psub" style="margin:0;align-self:center">Bed <input class="bedno-in" data-bedno="'+esc(bed.id)+'" value="'+esc(bed.no)+'" inputmode="numeric" title="Bed number"> · ICU day '+icuDay(p)+'</span></div></div>'+
  '<button class="pillbtn" data-act="exportimg">Export</button></div>';
- h+='<div class="chips">';
+ h+='<div class="chips hchips">';
  if(p.safety.allergy) h+='<button class="chip alert" data-act="editallergy">⚠ '+esc(p.safety.allergy)+'</button>';
  if(p.safety.isolation) h+='<button class="chip warn" data-act="editisolation">عزل · '+esc(p.safety.isolation)+'</button>';
  h+='<button class="chip" data-act="editheight">'+(p.safety.height?esc(p.safety.height)+' cm':'الطول \\ Height')+'</button>';
@@ -2346,7 +2352,7 @@ function sectionBody(p,sec,bed){
    if(B.src==='log') return '<div class="fld"><span>In (mL)</span><div class="in ro">'+esc(String(B.in))+'</div></div>'+
     '<div class="fld"><span>Out (mL)</span><div class="in ro">'+esc(String(B.out))+'</div></div>'+
     '<div class="fld"><span>Cumulative</span><div class="in ro">'+esc((B.cum>0?'+':'')+B.cum)+'</div></div>';
-   return fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',p.bal.cum);
+   return fld('In (mL)','bal.in',p.bal.in)+fld('Out (mL)','bal.out',p.bal.out)+fld('Cumulative','bal.cum',(p.bal.auto===false&&p.bal.cum!=='')?p.bal.cum:String(B.cum));
   })()+
   '</div>'+(balOf(p).src==='log'?'<p class="lnote" style="margin:7px 0 0">الميزان بيتحسب من سجل السوائل — عدّله من هناك \\ Balance is computed from the fluids log — edit it there.</p>':'');
  h+=tagsHtml(p,true,['vent','nor'])+'</div>';
@@ -3711,9 +3717,9 @@ document.addEventListener('click', function(e){
  if(act==='importjson'){ openImport(); return; }
  if(act==='impfile'){ impPickFile(); return; }
  if(act==='impmerge'){ impApply('merge'); return; }
- if(act==='impmergeok'){ window.__mergeConfirmed=true; impApply('merge'); return; }
+ if(act==='impmergeok'){ window.__mergeConfirmed=true; impApply('merge', window.__impPending); return; }
  if(act==='impreplace'){ impApply('replace'); return; }
- if(act==='impreplaceok'){ window.__restoreConfirmed=true; impApply('replace'); return; }
+ if(act==='impreplaceok'){ window.__restoreConfirmed=true; impApply('replace', window.__impPending); return; }
  if(act==='resetdemo'){ if(confirm('Reset to demo data? Your edits will be lost.')){ DB=seed(); persist(); closeModal(); render(); toast('Demo data restored'); } return; }
  if(act==='adddevice'&&p){ p.devices=p.devices||[]; p.devices.push({id:uid('dv'),name:'',date:todayISO()}); persist(); render(); return; }
  if(act==='deldevice'&&p){
@@ -3864,13 +3870,26 @@ document.addEventListener('input', function(e){
    document.querySelectorAll('[data-mappro]').forEach(function(x){ x.textContent=m; });
    document.querySelectorAll('[data-vc="MAP"]').forEach(function(x){ x.textContent=m; }); }
   if(f.indexOf('vitals.')===0||f.indexOf('nor.')===0||f.indexOf('dob.')===0||f.indexOf('vent.')===0||f.indexOf('bal.')===0){ p.updatedAt=fmtDate(todayISO())+' '+nowTime(); }
+  if(f==='bal.in'||f==='bal.out'){
+   if(p.bal.auto!==false){ const B2=balSnapshot(p); p.bal.cum=String(B2.cum);
+    const cel=document.querySelector('[data-f="bal.cum"]'); if(cel&&document.activeElement!==cel) cel.value=String(B2.cum); }
+  }
+  if(f==='bal.cum'){ p.bal.auto=false; }
   if(f.indexOf('vent.')===0){ const vb=document.querySelector('[data-vtbox]'); if(vb){ const mm=String(p.vent.mode||'').trim(); vb.innerHTML=(mm&&!/^none$/i.test(mm))?ventDerived(p):''; } }
   if(f.indexOf('vitals.')===0) autoVitalsSoon(p);
   saveSoon(); return;
  }
 });
+document.addEventListener('focusout', function(e){
+ const ft=e.target;
+ if(!ft||!ft.getAttribute||String(ft.getAttribute('data-f')||'').indexOf('vitals.')!==0) return;
+ const nx=e.relatedTarget;
+ const stays=(nx&&nx.getAttribute&&String(nx.getAttribute('data-f')||'').indexOf('vitals.')===0);
+ if(stays) scheduleVitalsFlush(); else flushVitals();
+}, true);
 document.addEventListener('change', function(e){
  const bn=e.target;
+ if(bn&&bn.getAttribute&&String(bn.getAttribute('data-f')||'').indexOf('vitals.')===0){ autoVitalsSoon(curP()); }
  if(bn&&bn.getAttribute&&bn.getAttribute('data-bedno')){
   const id=bn.getAttribute('data-bedno');
   const b=(DB.beds||[]).filter(function(x){return x.id===id;})[0];
@@ -4304,9 +4323,24 @@ function vitalsSnap(p){
  return {sbp:String(v.sbp||''),dbp:String(v.dbp||''),map:String(mapOf(p)||''),hr:String(v.hr||''),
   spo2:String(v.spo2||''),temp:String(v.temp||''),gcs:String(v.gcs||''),urine:String(v.urine||''),rr:String(vt.rate||'')};
 }
-function autoVitalsSoon(p){
- try{ clearTimeout(__vlogTimer); }catch(e){}
- __vlogTimer=setTimeout(function(){ autoVitals(p); },1500);
+let __vlogDirty=false, __vlogP=null, __vlogT=null;
+function autoVitalsSoon(p){ __vlogDirty=true; __vlogP=p||null; }
+function scheduleVitalsFlush(p){
+ __vlogDirty=true; __vlogP=p||__vlogP;
+ try{ clearTimeout(__vlogT); }catch(e){}
+ __vlogT=setTimeout(function(){ __vlogT=null; flushVitals(); },1200);
+}
+function vitalsFocused(){
+ try{ const a=document.activeElement; return !!(a&&a.getAttribute&&String(a.getAttribute('data-f')||'').indexOf('vitals.')===0); }catch(e){ return false; }
+}
+function flushVitals(p, force){
+ try{ if(__vlogT){ clearTimeout(__vlogT); __vlogT=null; } }catch(e){}
+ if(!force && vitalsFocused()) return;
+ if(!__vlogDirty) return;
+ __vlogDirty=false;
+ const q=p||__vlogP||curP();
+ __vlogP=null;
+ if(q) autoVitals(q);
 }
 function autoVitals(p){
  const q=p||curP(); if(!q) return;
@@ -4330,9 +4364,10 @@ function downloadBlob(name, blob){
 }
 function exportJSON(){ downloadBlob('icu-handover-backup-'+todayISO()+'.json', new Blob([JSON.stringify(DB,null,1)],{type:'application/json'})); toast('Backup downloaded'); }
 function openImport(){
+ window.__impPending=null; window.__restoreConfirmed=false; window.__mergeConfirmed=false;
  let h='<h3>استيراد \\ Import</h3>';
  h+='<p class="demo">الصق نسخة JSON أو اختار ملف. «دمج» بيضيف على اللي موجود من غير ما يمسحه. \\ Paste a JSON backup or pick a file. Merge adds without deleting anything already on this device.</p>';
- h+='<textarea id="impTA" class="ta" style="min-height:calc(110px * var(--sc))" placeholder="الصق JSON هنا \\ Paste JSON here"></textarea>';
+ h+='<textarea id="impTA" class="ta" style="min-height:calc(110px * var(--sc));max-height:min(calc(190px * var(--sc)), calc(210px));overflow:auto;word-break:break-all" placeholder="الصق JSON هنا \\ Paste JSON here"></textarea>';
  h+='<button class="btn sm3" data-act="impfile" style="margin:calc(7px * var(--sc)) 0">اختار ملف \\ Choose file</button>';
  h+='<button class="btn green" data-act="impmerge" style="margin:calc(4px * var(--sc)) 0 7px">دمج مع الموجود \\ Merge</button>';
  h+='<button class="btn sm3" data-act="impreplace" style="margin-bottom:7px;color:#f0ce8b;border-color:#5c4a2c">استبدال كل البيانات \\ Replace all</button>';
@@ -4378,14 +4413,15 @@ function saveOk(){
   return !!(o&&o.patients&&Object.keys(o.patients).length);
  },function(){ return false; });
 }
-function impApply(mode){
- const r=impParse();
+function impApply(mode, pre){
+ const r=(pre&&pre.patients)?{o:pre}:impParse();
  if(!r||r.err){ toast(r&&r.err?r.err:'Import failed'); return; }
  const o=sanitizeImport(r.o);
  Object.keys(o.patients).forEach(function(k){ const p=o.patients[k]; if(p){ p.enc=p.enc||k; normP(p); } });
  if(mode==='replace'){
   if(!window.__restoreConfirmed){
    const n=Object.keys(o.patients||{}).length, b=(o.beds||[]).length;
+   window.__impPending=r.o;
    const dates=Object.keys(o.patients||{}).map(function(k){ return (o.patients[k]||{}).adm||''; }).filter(Boolean).sort();
    openModal('<h3>استبدال كل البيانات \\ Replace everything</h3>'+
     '<p class="demo">الملف فيه <b>'+n+'</b> عيان و<b>'+b+'</b> سرير'+(dates.length?(' · أول دخول '+esc(fmtDate(dates[0]))+' · آخر دخول '+esc(fmtDate(dates[dates.length-1]))):'')+'.<br>ده هيمسح كل اللي على الجهاز دلوقتي. هتتعمل نسخة احتياطية تلقائي قبل الاستبدال.</p>'+
@@ -4393,7 +4429,7 @@ function impApply(mode){
     '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
    return;
   }
-  window.__restoreConfirmed=false;
+  window.__restoreConfirmed=false; window.__impPending=null;
   try{ const snap=__lastGoodTxt||JSON.stringify(DB); if(snap){ const k=KEY+'-before-restore-'+Date.now(); if(__storageMode==='ls') lsSet(k,snap); else idbSet([[k,snap]]); } }catch(e){}
   o.archive=o.archive||[]; o.demo=false; DB=o; persist();
   __writeChain.then(function(){ return saveOk(); }).then(function(ok){
@@ -4404,13 +4440,14 @@ function impApply(mode){
  }
  if(!window.__mergeConfirmed){
   const n=Object.keys(o.patients||{}).length, nb=(o.beds||[]).length;
+  window.__impPending=r.o;
   openModal('<h3>دمج مع الموجود \\ Merge into this device</h3>'+
    '<p class="demo">الملف فيه <b>'+n+'</b> عيان و<b>'+nb+'</b> سرير. الدمج بيحدّث عيان السرير اللي بنفس الرقم: لو رقم السرير موجود في الملف، عيان السرير الحالي هيتستبدل بيه، والعيان اللي مالوش سرير في الملف مش هيظهر في الجريد.<br>هتتعمل نسخة احتياطية قبل الدمج.</p>'+
    '<button class="btn green" data-act="impmergeok">امسح وادمج \\ Merge now</button>'+
    '<button class="btn ghost" data-act="closemodal" style="margin-top:7px">إلغاء \\ Cancel</button>');
   return;
  }
- window.__mergeConfirmed=false;
+ window.__mergeConfirmed=false; window.__impPending=null;
  try{ const snap=__lastGoodTxt||JSON.stringify(DB); if(snap){ const bk=KEY+'-before-merge-'+Date.now(); if(__storageMode==='ls') lsSet(bk,snap); else idbSet([[bk,snap]]); } }catch(e){}
  const byNo={}; DB.beds.forEach(function(b){ byNo[String(b.no)]=b; });
  let added=0, upd=0;
