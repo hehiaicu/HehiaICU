@@ -2039,7 +2039,7 @@ window.PROTOCOLS = {
   "src_date": "2012",
   "url": "https://kdigo.org/guidelines/acute-kidney-injury/",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "The definition rests on two things: a rising creatinine or a falling urine output. Not a single lab value, not an absolute number.",
    "Stage is set by the worse of the two criteria (creatinine or urine), and the worse one drives the decision.",
@@ -2081,7 +2081,7 @@ window.PROTOCOLS = {
   "src_date": "2012",
   "url": "https://kdigo.org/guidelines/acute-kidney-injury/",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Modality follows haemodynamics: a stable patient can take intermittent therapy, an unstable one needs continuous therapy.",
    "Dose is set on the volume actually delivered, not the prescribed one, because of downtime.",
@@ -2094,15 +2094,11 @@ window.PROTOCOLS = {
     "v": "20–25 mL/kg/h"
    },
    {
-    "k": "Citrate",
-    "v": "ionised calcium target per unit protocol"
-   },
-   {
     "k": "Starting RRT",
     "v": "on complications, not on a creatinine number"
    }
   ],
-  "judge": "The citrate protocol, calcium limits and the daily stop decision in our unit are local, and belong in the patient plan rather than here.",
+  "judge": "The citrate protocol and its ionised calcium target, the calcium limits and the daily stop decision in our unit are local, and belong in the patient plan rather than here.",
   "links": [
    "aki_crrt"
   ]
@@ -2118,7 +2114,7 @@ window.PROTOCOLS = {
   "src_date": "2024",
   "url": "https://diabetesjournals.org/care/article/47/8/1257/156808/Hyperglycemic-Crises-in-Adults-With-Diabetes-A",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "DKA is a triad: high glucose, ketones, and acidosis with a raised anion gap. It can also present at near-normal glucose on an SGLT2 inhibitor.",
    "HHS: very high glucose and high osmolality with minimal ketosis and an altered conscious level.",
@@ -2129,11 +2125,11 @@ window.PROTOCOLS = {
   "numbers": [
    {
     "k": "DKA",
-    "v": "glucose ≥250 mg/dL · pH <7.3 or HCO3 <18"
+    "v": "glucose ≥200 mg/dL (or known diabetes) · ketones ≥3.0 mmol/L or urine 2+ · pH <7.3 and/or HCO3 <18"
    },
    {
     "k": "HHS",
-    "v": "glucose ≥600 mg/dL · osmolality >320"
+    "v": "glucose ≥600 mg/dL · effective osmolality >300 mOsm/kg (or total >320)"
    },
    {
     "k": "Insulin",
@@ -2141,7 +2137,7 @@ window.PROTOCOLS = {
    },
    {
     "k": "Potassium",
-    "v": "<3.3 → no insulin until corrected · <5.2 → give potassium"
+    "v": "<3.5 → hold insulin until corrected · <5.0 → replace, target 4–5 mmol/L"
    }
   ],
   "judge": "Cerebral oedema monitoring in younger patients, and our dextrose starting dose, are local protocol.",
@@ -2160,7 +2156,7 @@ window.PROTOCOLS = {
   "src_date": "2025-02-27",
   "url": "https://www.acc.org/guidelines/guidelines/2025/02/27/17/21/acute-coronary-syndromes-2025",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Every ACS: aspirin loading plus a P2Y12 inhibitor plus a parenteral anticoagulant, without delay.",
    "STEMI: immediate reperfusion. Primary PCI is best; fibrinolysis is the alternative when PCI is not available in time.",
@@ -2171,15 +2167,15 @@ window.PROTOCOLS = {
   "numbers": [
    {
     "k": "Aspirin",
-    "v": "162–325 mg chewed loading, then 81 mg daily"
+    "v": "162–325 mg chewed loading, then 75–100 mg daily"
    },
    {
-    "k": "Door-to-balloon",
-    "v": "≤90 minutes"
+    "k": "First medical contact to device",
+    "v": "≤90 minutes (≤120 for transfer patients)"
    },
    {
     "k": "Fibrinolysis",
-    "v": "≤30 minutes of arrival when PCI is not available within 120 minutes"
+    "v": "only when primary PCI is not possible within 120 minutes of first medical contact — then transfer to a PCI centre"
    }
   ],
   "judge": "Catheter-lab timing and availability in our hospital decide the reperfusion strategy, not the guideline alone.",
@@ -2196,7 +2192,7 @@ window.PROTOCOLS = {
   "src_date": "2023-11-30",
   "url": "https://www.acc.org/guidelines/guidelines/2023/11/30/12/05/atrial-fibrillation-2023-guideline",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Rate control first in most patients; rhythm control in selected ones (symptoms, younger age, heart failure).",
    "Anticoagulation follows the risk score (CHA2DS2-VASc), not the pattern of AF or the presence of symptoms.",
@@ -2207,11 +2203,11 @@ window.PROTOCOLS = {
   "numbers": [
    {
     "k": "CHA2DS2-VASc",
-    "v": "≥2 men / ≥3 women → anticoagulate · 1 and 2 → individual discussion"
+    "v": "≥2 men / ≥3 women (≥2%/year) → anticoagulate · 1 men / 2 women → reasonable, discuss"
    },
    {
     "k": "Rate target",
-    "v": "usually under 110/min in the stable patient"
+    "v": "resting <100 to 110/min"
    },
    {
     "k": "Cardioversion",
@@ -2247,7 +2243,7 @@ window.PROTOCOLS = {
    },
    {
     "k": "Fluids",
-    "v": "30 mL/kg crystalloid in the first 3 hours"
+    "v": "at least 30 mL/kg crystalloid in the first 3 hours"
    },
    {
     "k": "Lactate",
@@ -2255,7 +2251,7 @@ window.PROTOCOLS = {
    },
    {
     "k": "Hydrocortisone",
-    "v": "when not stable on the vasopressor"
+    "v": "200 mg/day IV (50 mg every 6 h or infusion) when shock persists on vasopressors"
    }
   ],
   "judge": "The empirical antibiotic choice is entirely local and antibiogram-driven — see the Antibiotics tab and the Egyptian policy.",
@@ -2274,7 +2270,7 @@ window.PROTOCOLS = {
   "src_date": "2016",
   "url": "https://www.idsociety.org/practice-guideline/hap_vap/",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Diagnosis is clinical plus imaging, with a respiratory culture before antibiotics without delaying them.",
    "Empirical cover follows the resistance risk (prior IV antibiotics, long stay, shock).",
@@ -2308,7 +2304,7 @@ window.PROTOCOLS = {
   "src_date": "2020",
   "url": "https://www.hematology.org/resources/clinical-practice-guidelines/venous-thromboembolism-guidelines/treatment",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Treat with a DOAC first (apixaban or rivaroxaban) or LMWH; warfarin is an alternative.",
    "At least 3 months, then extend according to the cause: transient, persistent, or unprovoked.",
@@ -2322,12 +2318,12 @@ window.PROTOCOLS = {
     "v": "3 months"
    },
    {
-    "k": "Apixaban",
-    "v": "10 mg twice daily for 7 days, then 5 mg twice daily"
+    "k": "Extended, lower dose",
+    "v": "rivaroxaban 10 mg daily, or apixaban 2.5 mg twice daily"
    },
    {
-    "k": "Rivaroxaban",
-    "v": "15 mg twice daily for 21 days, then 20 mg once daily"
+    "k": "Secondary prevention",
+    "v": "indefinite for unprovoked or cancer-associated VTE, with regular review"
    }
   ],
   "judge": "Dose adjustment in renal impairment and the re-assessment timing in our unit are local.",
@@ -2346,7 +2342,7 @@ window.PROTOCOLS = {
   "src_date": "2021-05",
   "url": "https://journals.lww.com/ajg/fulltext/10.14309/ajg.0000000000001245~acg-clinical-guideline-upper-gastrointestinal-and-ulcer",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Resuscitate first, and transfuse restrictively — not for a low haemoglobin alone.",
    "IV proton-pump inhibitor before endoscopy, and endoscopy within 24 hours of arrival.",
@@ -2357,7 +2353,7 @@ window.PROTOCOLS = {
   "numbers": [
    {
     "k": "Transfusion",
-    "v": "target Hb 7 g/dL (8 in ischaemic heart disease)"
+    "v": "target Hb 7 g/dL (8 in existing cardiovascular disease)"
    },
    {
     "k": "Endoscopy",
@@ -2384,7 +2380,7 @@ window.PROTOCOLS = {
   "src_date": "2026-03",
   "url": "https://journals.lww.com/ajg/fulltext/10.14309/ajg.0000000000003899~acg-clinical-guideline-hepatic-encephalopathy",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Find and treat the precipitant: infection, bleeding, electrolytes, sedatives, constipation.",
    "Lactulose is first line, with the dose titrated to stool frequency.",
@@ -2399,7 +2395,7 @@ window.PROTOCOLS = {
    },
    {
     "k": "Rifaximin",
-    "v": "550 mg every 8 hours (secondary prophylaxis)"
+    "v": "550 mg twice daily (secondary prophylaxis)"
    }
   ],
   "judge": "Our practice on ammonia testing and the feeding policy in this unit are local.",
