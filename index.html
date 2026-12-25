@@ -1233,7 +1233,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-21.1';
+const APP_BUILD='2026-12-26.1';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function fmtDur(s){ s=Math.max(0,Math.round(+s||0)); const m=Math.floor(s/60), r=s%60; return m+':'+String(r).padStart(2,'0'); }
