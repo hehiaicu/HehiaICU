@@ -2228,7 +2228,7 @@ window.PROTOCOLS = {
   "src_date": "2021",
   "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-guidelines-2021",
   "verified": "2026-12-26",
-  "numflag": true,
+  "numflag": false,
   "points": [
    "Sepsis is infection plus organ dysfunction. Septic shock is needing a vasopressor to hold pressure with a raised lactate.",
    "Crystalloid in the first 3 hours with repeated reassessment, not a blind fixed pour.",
@@ -2246,8 +2246,8 @@ window.PROTOCOLS = {
     "v": "at least 30 mL/kg crystalloid in the first 3 hours"
    },
    {
-    "k": "Lactate",
-    "v": ">2 with a vasopressor requirement defines septic shock"
+    "k": "Septic shock (Sepsis-3)",
+    "v": "vasopressor to keep MAP ≥65 mmHg + lactate >2 mmol/L after adequate fluids"
    },
    {
     "k": "Hydrocortisone",
