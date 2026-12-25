@@ -2026,5 +2026,384 @@ window.PROTOCOLS = {
    "item_en": "Massive bleeding protocol with numbers (1:1:1 component transfusion etc.)",
    "reason_en": "The EHC massive bleeding guideline exists and is available, but its numbers need separate extraction and review."
   }
- ]
+ ],
+ "topics": [
+ {
+  "id": "aki",
+  "org": "KDIGO",
+  "org_full": "Kidney Disease: Improving Global Outcomes",
+  "topic_ar": "القصور الكلوي الحاد",
+  "topic_en": "AKI — definition, staging, first response",
+  "src_title": "KDIGO Clinical Practice Guideline for Acute Kidney Injury",
+  "src_ver": "2012",
+  "src_date": "2012",
+  "url": "https://kdigo.org/guidelines/acute-kidney-injury/",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "التعريف قايم على حاجتين: كرياتينين طالع أو بول قليل. مش تحليل واحد ومش رقم مطلق.",
+   "المرحلة بتتحدد بأسوأ معيار من الاتنين (كرياتينين أو بول)، والأسوأ هو اللي بيوجّه القرار.",
+   "أول خطوة دايمًا: وقف السبب المحتمل (أدوية، صبغة، انسداد، هبوط ضغط) وضبط السوائل والضغط.",
+   "الاستبدال الكلوي بيتقرر على المضاعفات المستعصية (بوتاسيوم، حمل سوائل، حمض، يوريميا) مش على رقم كرياتينين لوحده.",
+   "بعد التحسن: متابعة وظيفة الكلى، لأن AKI بيسيب خطر CKD بعد كده."
+  ],
+  "numbers": [
+   {
+    "k": "مرحلة 1",
+    "v": "كرياتينين +0.3 مجم/دل في 48 ساعة، أو ×1.5–1.9 في 7 أيام"
+   },
+   {
+    "k": "مرحلة 2",
+    "v": "×2.0–2.9 من خط الأساس"
+   },
+   {
+    "k": "مرحلة 3",
+    "v": "×3.0 أو 4.0 مجم/دل أو بدء استبدال كلوي"
+   },
+   {
+    "k": "البول",
+    "v": "أقل من 0.5 مل/كجم/ساعة لمدة 6 ساعات"
+   }
+  ],
+  "judge_ar": "عتبات بدء الاستبدال الكلوي عندنا (مثلاً بوتاسيوم فوق 6.5 مع تغييرات ECG، أو حمل سوائل مش بيتحمل) قرار سريري محلي ومحتاج تأكيد الاستشاري — مش من الجايدلاين.",
+  "links": [
+   "aki_crrt"
+  ]
+ },
+ {
+  "id": "crrt",
+  "org": "KDIGO",
+  "org_full": "Kidney Disease: Improving Global Outcomes",
+  "topic_ar": "الاستبدال الكلوي المستمر",
+  "topic_en": "CRRT — modality, dose, anticoagulation",
+  "src_title": "KDIGO Clinical Practice Guideline for Acute Kidney Injury — Renal Replacement Therapy",
+  "src_ver": "2012 (فصل RRT)",
+  "src_date": "2012",
+  "url": "https://kdigo.org/guidelines/acute-kidney-injury/",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "اختيار الطريقة على استقرار الضغط: المستقر ممكن IRRT، وغير المستقر CRRT.",
+   "الجرعة بتتحسب على الحجم المسلَّم فعليًا، مش على الموصوف، عشان التوقفات.",
+   "مضاد التخثر: سترات أول خط لو مفيش مانع كبدي، ومتابعة الكالسيوم المتأين.",
+   "الإنهاء لما الوظيفة ترجع أو البول يكفي، مع مراجعة الأدوية اللي بتتشال بالديلزة."
+  ],
+  "numbers": [
+   {
+    "k": "الجرعة المسلَّمة",
+    "v": "20–25 مل/كجم/ساعة"
+   },
+   {
+    "k": "السترات",
+    "v": "هدف الكالسيوم المتأين حسب بروتوكول الوحدة"
+   },
+   {
+    "k": "بدء RRT",
+    "v": "على المضاعفات، مش على رقم كرياتينين"
+   }
+  ],
+  "judge_ar": "بروتوكول السترات وحدود الكالسيوم عندنا محلي، وكذلك قرار الإيقاف اليومي — بيتكتب في خطة المريض مش هنا.",
+  "links": [
+   "aki_crrt"
+  ]
+ },
+ {
+  "id": "dka",
+  "org": "ADA",
+  "org_full": "American Diabetes Association",
+  "topic_ar": "الحُماض الكيتوني وفرط الأسمولية",
+  "topic_en": "DKA / HHS",
+  "src_title": "Hyperglycemic Crises in Adults With Diabetes: A Consensus Report (Diabetes Care 47(8):1257)",
+  "src_ver": "2024",
+  "src_date": "2024",
+  "url": "https://diabetesjournals.org/care/article/47/8/1257/156808/Hyperglycemic-Crises-in-Adults-With-Diabetes-A",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "DKA تشخيصه ثلاثي: سكر عالي + كيتونات + حُماض/فرق أنيوني. وممكن يحصل بسكر شبه طبيعي مع أدوية SGLT2.",
+   "HHS: سكر عالي جدًا وأسمولالية عالية مع كيتونات قليلة وتغير في الوعي.",
+   "السوائل قبل الإنسولين. البوتاسيوم يتصحح قبل ما الإنسولين يبدأ لو منخفض.",
+   "الإنسولين وريدي مستمر، والدكستروز يتضاف لما السكر ينزل، والإنسولين يكمّل لحد ما الكيتونات تقفل — مش لحد ما السكر يظبط.",
+   "البيكربونات مش روتينية، والمُحرّض (عدوى، عدم التزام، أدوية) لازم يتلاقى."
+  ],
+  "numbers": [
+   {
+    "k": "DKA",
+    "v": "سكر ≥250 مجم/دل · pH <7.3 أو HCO3 <18"
+   },
+   {
+    "k": "HHS",
+    "v": "سكر ≥600 مجم/دل · أسمولالية >320"
+   },
+   {
+    "k": "إنسولين",
+    "v": "0.1 وحدة/كجم/ساعة وريدى"
+   },
+   {
+    "k": "بوتاسيوم",
+    "v": "<3.3 → ممنوع إنسولين لحد التصحيح · <5.2 → يتضاف بوتاسيوم"
+   }
+  ],
+  "judge_ar": "مراقبة وذمة المخ في المرضى الشباب وجرعة الدكستروز عندنا — بروتوكول محلي.",
+  "links": [
+   "dka_adult"
+  ]
+ },
+ {
+  "id": "acs",
+  "org": "ACC/AHA",
+  "org_full": "American College of Cardiology / American Heart Association",
+  "topic_ar": "المتلازمة التاجية الحادة",
+  "topic_en": "ACS — STEMI and NSTE-ACS",
+  "src_title": "2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes",
+  "src_ver": "2025",
+  "src_date": "2025-02-27",
+  "url": "https://www.acc.org/guidelines/guidelines/2025/02/27/17/21/acute-coronary-syndromes-2025",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "كل ACS: أسبرين تحميل + مثبط P2Y12 + مضاد تخثر وريدى، من غير تأخير.",
+   "STEMI: إعادة تروية فورية — قسطرة أولية هي الأفضل، والإذابة بديل لما القسطرة مش متاحة في الوقت.",
+   "NSTE-ACS: تقييم خطر أول (GRACE)، والاستراتيجية الغزوية المبكرة للحالات عالية الخطر.",
+   "بعد الدعامة: مضاد صفائح مزدوج لمدة محددة، ومضاد تخثر حسب الوضع، مع ستاتين عالي الشدة.",
+   "مضادات الالتهاب غير الستيرويدية مش مطلوبة، والأكسجين لو التشبع منخفض بس."
+  ],
+  "numbers": [
+   {
+    "k": "أسبرين",
+    "v": "162–325 مجم تحميل (مضغ) ثم 81 مجم يوميًا"
+   },
+   {
+    "k": "door-to-balloon",
+    "v": "≤90 دقيقة"
+   },
+   {
+    "k": "إذابة",
+    "v": "≤30 دقيقة من الوصول لو PCI مش متاح في ≤120 دقيقة"
+   }
+  ],
+  "judge_ar": "توقيت وتوافر القسطرة في مستشفانا هو اللي بيحدد اختيار إعادة التروية — مش الجايدلاين لوحده.",
+  "links": []
+ },
+ {
+  "id": "af",
+  "org": "ACC/AHA",
+  "org_full": "American College of Cardiology / American Heart Association",
+  "topic_ar": "الرجفان الأذيني",
+  "topic_en": "AF — rate, rhythm, anticoagulation",
+  "src_title": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation",
+  "src_ver": "2023",
+  "src_date": "2023-11-30",
+  "url": "https://www.acc.org/guidelines/guidelines/2023/11/30/12/05/atrial-fibrillation-2023-guideline",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "التحكم في المعدل أول في معظم المرضى، والتحكم في الإيقاع في حالات مختارة (أعراض، سن أصغر، قصور قلب).",
+   "قرار مضاد التخثر على درجة الخطر (CHA2DS2-VASc) مش على نوع الرجفان أو وجود أعراض.",
+   "DOAC أفضل من الوارفارين، إلا صمام ميكانيكي أو ضيق مِترالي متوسط-شديد.",
+   "رجفان مع عدم استقرار دموي → كهربة فورية.",
+   "لازم ندوّر على السبب المُحرّض ونعالجه (عدوى، اضطراب كهارل، فرط نشاط الغدة، كحول)."
+  ],
+  "numbers": [
+   {
+    "k": "CHA2DS2-VASc",
+    "v": "≥2 رجال / ≥3 ستات → مضاد تخثر · 1 و2 → نقاش فردي"
+   },
+   {
+    "k": "معدل الهدف",
+    "v": "عادة أقل من 110/دقيقة في المريض المستقر"
+   },
+   {
+    "k": "الكهربة",
+    "v": "فورية عند عدم الاستقرار"
+   }
+  ],
+  "judge_ar": "أداة تقييم خطر النزيف المستخدمة عندنا (HAS-BLED أو غيرها) محلية، وقرار الإيقاع بيتاخد مع استشاري القلب.",
+  "links": []
+ },
+ {
+  "id": "sepsis",
+  "org": "SSC",
+  "org_full": "Surviving Sepsis Campaign (SCCM/ESICM)",
+  "topic_ar": "الإنتان والصدمة الإنتانية",
+  "topic_en": "Sepsis and septic shock — first hours",
+  "src_title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+  "src_ver": "2021",
+  "src_date": "2021",
+  "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-guidelines-2021",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "الإنتان = عدوى + خلل عضو. الصدمة الإنتانية = حاجة لفازوبريسر للحفاظ على الضغط مع لاكتات عالي.",
+   "سوائل بلورية في أول 3 ساعات مع إعادة تقييم مستمرة، مش صبّ وبس.",
+   "نورأدرينالين أول فازوبريسر، وفازوبريسين يتضاف لو الجرعة عالية.",
+   "مضاد حيوي خلال ساعة في الصدمة، والمزارع تتسحب قبل لو مش هتأخر.",
+   "اللاكتات بيتقاس للمتابعة مش للتشخيص لوحده."
+  ],
+  "numbers": [
+   {
+    "k": "MAP",
+    "v": "≥65 مم زئبق"
+   },
+   {
+    "k": "سوائل",
+    "v": "30 مل/كجم بلوري في أول 3 ساعات"
+   },
+   {
+    "k": "لاكتات",
+    "v": ">2 مع حاجة لفازوبريسر = صدمة إنتانية"
+   },
+   {
+    "k": "هيدروكورتيزون",
+    "v": "لو مش مستقر على الفازوبريسر"
+   }
+  ],
+  "judge_ar": "اختيار المضاد الحيوي التجريبي محلي بالكامل ومبني على الأنتيبيوجرام — راجع تاب المضادات والسياسة المصرية.",
+  "links": [
+   "sepsis_septic_shock"
+  ]
+ },
+ {
+  "id": "hapvap",
+  "org": "IDSA/ATS",
+  "org_full": "Infectious Diseases Society of America / American Thoracic Society",
+  "topic_ar": "الالتهاب الرئوي المكتسب من المستشفى والمنفسة",
+  "topic_en": "HAP / VAP",
+  "src_title": "Management of Adults With Hospital-acquired and Ventilator-associated Pneumonia: 2016 Clinical Practice Guidelines",
+  "src_ver": "2016",
+  "src_date": "2016",
+  "url": "https://www.idsociety.org/practice-guideline/hap_vap/",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "التشخيص سريري + أشعة، مع مزرعة تنفسية قبل المضاد من غير ما نأخر العلاج.",
+   "التغطية التجريبية على حسب خطر المقاومة (مضاد وريدى سابق، تنويم طويل، صدمة).",
+   "تغطية MRSA لو فيه خطر، ومضاعفة تغطية السودوموناس في المرضى عالي الخطر.",
+   "مدة العلاج 7 أيام كافية في الأغلب مع استجابة سريرية، والتقصير على حسب الاستجابة.",
+   "الوقاية أهم: رفع الرأس، تقليل التهدئة، بروتوكولات الفطام."
+  ],
+  "numbers": [
+   {
+    "k": "مدة العلاج",
+    "v": "7 أيام"
+   },
+   {
+    "k": "خطر مقاومة",
+    "v": "مضاد وريدى في آخر 90 يوم · تنويم ≥5 أيام · صدمة · ARDS"
+   }
+  ],
+  "judge_ar": "قائمة الأدوية التجريبية عندنا من الأنتيبيوجرام المحلي، مش من الجايدلاين.",
+  "links": [
+   "vap_prevention"
+  ]
+ },
+ {
+  "id": "vte",
+  "org": "ASH",
+  "org_full": "American Society of Hematology",
+  "topic_ar": "علاج الجلطات الوريدية",
+  "topic_en": "VTE — DVT and PE treatment",
+  "src_title": "American Society of Hematology 2020 Guidelines for Management of Venous Thromboembolism: Treatment of DVT and PE",
+  "src_ver": "2020",
+  "src_date": "2020",
+  "url": "https://www.hematology.org/resources/clinical-practice-guidelines/venous-thromboembolism-guidelines/treatment",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "العلاج بـDOAC أول (أبيكسابان أو ريفاروكسابان) أو LMWH، والوارفارين بديل.",
+   "3 شهور على الأقل، والامتداد حسب السبب: مُحرّض عابر ولا مستمر ولا مجهول.",
+   "الجلطة الرئوية بعدم استقرار دموي → إذابة، والقرار السريع أهم من التفاصيل.",
+   "مرضى السرطان: DOAC أو LMWH حسب خطر النزيف والتفاعلات.",
+   "في القصور الكلوي الشديد الجرعات بتتعدل — راجع تاب المضادات/الحاسبات."
+  ],
+  "numbers": [
+   {
+    "k": "الحد الأدنى",
+    "v": "3 شهور"
+   },
+   {
+    "k": "أبيكسابان",
+    "v": "10 مجم مرتين يوميًا لمدة 7 أيام ثم 5 مجم مرتين"
+   },
+   {
+    "k": "ريفاروكسابان",
+    "v": "15 مجم مرتين لمدة 21 يوم ثم 20 مجم مرة يوميًا"
+   }
+  ],
+  "judge_ar": "تعديل الجرعات في القصور الكلوي وتوقيت إعادة التقييم عندنا محلي.",
+  "links": [
+   "vte_prophylaxis"
+  ]
+ },
+ {
+  "id": "ugib",
+  "org": "ACG",
+  "org_full": "American College of Gastroenterology",
+  "topic_ar": "نزيف الجهاز الهضمي العلوي",
+  "topic_en": "Upper GI and ulcer bleeding",
+  "src_title": "ACG Clinical Guideline: Upper Gastrointestinal and Ulcer Bleeding (Am J Gastroenterol 116(5):899)",
+  "src_ver": "2021",
+  "src_date": "2021-05",
+  "url": "https://journals.lww.com/ajg/fulltext/10.14309/ajg.0000000000001245~acg-clinical-guideline-upper-gastrointestinal-and-ulcer",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "إنعاش أول، ونقل دم مقيّد — مش نقل لمجرد إن الهيموجلوبين نازل.",
+   "PPI وريدى قبل المنظار، ومنظار خلال 24 ساعة من الوصول.",
+   "علاج منظاري للمصدر النازف، وبعده PPI وريدى في الحالات عالية الخطر.",
+   "مضادات التخثر/الصفائح: توقف مؤقت وتُعاد حسب خطر الجلطة وخطر النزيف.",
+   "الصفائح مش بتتنقل روتينيًا في النزيف غير المستعصي."
+  ],
+  "numbers": [
+   {
+    "k": "نقل الدم",
+    "v": "الهدف Hb 7 مجم/دل (8 في مرض الشريان التاجي)"
+   },
+   {
+    "k": "المنظار",
+    "v": "خلال 24 ساعة"
+   },
+   {
+    "k": "PPI",
+    "v": "بلعة ثم تسريب مستمر 72 ساعة في عالي الخطر"
+   }
+  ],
+  "judge_ar": "توافر المنظار بالليل وسياسة نقل الدم عندنا محليين.",
+  "links": [
+   "upper_gi_bleed"
+  ]
+ },
+ {
+  "id": "he",
+  "org": "ACG",
+  "org_full": "American College of Gastroenterology",
+  "topic_ar": "الاعتلال الدماغي الكبدي",
+  "topic_en": "Hepatic encephalopathy",
+  "src_title": "ACG Clinical Guideline: Hepatic Encephalopathy (Am J Gastroenterol 121(3):588)",
+  "src_ver": "2026",
+  "src_date": "2026-03",
+  "url": "https://journals.lww.com/ajg/fulltext/10.14309/ajg.0000000000003899~acg-clinical-guideline-hepatic-encephalopathy",
+  "verified": "2026-12-26",
+  "numflag": true,
+  "points_ar": [
+   "دوّر على المُحرّض وعالجه: عدوى، نزيف، اضطراب كهارل، أدوية مهدئة، إمساك.",
+   "لاكتيولوز أول خط، والجرعة بتتعدل على عدد مرات التبرز.",
+   "ريفاكسيمين إضافة للوقاية من التكرار، مش بديل عن اللاكتيولوز.",
+   "ممنوع المهدئات البنزوديازيبينية، وتقييد البروتين مش مطلوب — المريض محتاج تغذية.",
+   "الأمونيا مش لازمة لتشخيص الشدة أو متابعة الاستجابة."
+  ],
+  "numbers": [
+   {
+    "k": "لاكتيولوز",
+    "v": "بداية ثم تعديل لحد 2–3 مرات تبرز يوميًا"
+   },
+   {
+    "k": "ريفاكسيمين",
+    "v": "550 مجم كل 8 ساعات (وقاية ثانوية)"
+   }
+  ],
+  "judge_ar": "قياس الأمونيا في العيادة عندنا وسياسة التغذية محليين.",
+  "links": []
+ }
+]
 };

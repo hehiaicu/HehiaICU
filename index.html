@@ -703,6 +703,32 @@ html,body{font-size:calc(17px * var(--sc))}
 .medadd #medsug:empty{display:none}
 .brow-c .cchip{cursor:pointer;margin-inline-start:0;border:0;font-family:inherit}
 .bedno-in{width:calc(34px * var(--sc));background:#12222f;border:calc(1px * var(--sc)) solid #2a4257;border-radius:calc(4px * var(--sc));color:var(--text);font:inherit;font-weight:700;text-align:center;padding:0 calc(2px * var(--sc))}
+/* ---------- guideline topics (inside the existing Protocols/Guidelines tab) ---------- */
+.gtopic{display:flex;gap:calc(10px * var(--sc));align-items:flex-start;background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(14px * var(--sc));padding:calc(11px * var(--sc)) calc(12px * var(--sc));margin-bottom:calc(9px * var(--sc));text-decoration:none;color:inherit}
+.gtopic .tx{flex:1;min-width:0}
+.gtopic b{display:block;font-size:calc(14px * var(--sc));line-height:1.35}
+.gtopic .src{display:block;font-size:calc(11px * var(--sc));color:var(--dim);margin-top:calc(3px * var(--sc))}
+.gtopic .arrow{flex:none;color:var(--dim);align-self:center;font-size:calc(14px * var(--sc))}
+.gsrcchip{display:inline-flex;align-items:center;gap:calc(5px * var(--sc));font-size:calc(10px * var(--sc));font-weight:700;padding:calc(2px * var(--sc)) calc(8px * var(--sc));border-radius:calc(6px * var(--sc));background:var(--card2);border:calc(1px * var(--sc)) solid var(--line);color:#9fd8ff;white-space:nowrap}
+.gsrcchip.k{color:#a9f0dc;border-color:#12a07f}
+.gsrcchip.w{color:#f0b429;border-color:#8a6a14}
+.gt-head{background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(16px * var(--sc));padding:calc(13px * var(--sc));margin-bottom:calc(10px * var(--sc))}
+.gt-head h2{margin:0 0 calc(6px * var(--sc));font-size:calc(19px * var(--sc));line-height:1.3}
+.gt-head .sub{font-size:calc(11.5px * var(--sc));color:var(--dim)}
+.gt-meta{display:flex;flex-wrap:wrap;gap:calc(6px * var(--sc));margin-top:calc(8px * var(--sc))}
+.gt-sec{background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(14px * var(--sc));padding:calc(11px * var(--sc)) calc(12px * var(--sc));margin-bottom:calc(9px * var(--sc))}
+.gt-sec h3{margin:0 0 calc(7px * var(--sc));font-size:calc(13px * var(--sc));color:#dbe7f1}
+.gt-sec ul{margin:0;padding-inline-start:calc(16px * var(--sc))}
+.gt-sec li{font-size:calc(12.5px * var(--sc));line-height:1.6;color:#cddced;margin-bottom:calc(5px * var(--sc))}
+.gt-num{padding:calc(6px * var(--sc)) 0;border-bottom:calc(1px * var(--sc)) solid rgba(34,64,90,.6);font-size:calc(12px * var(--sc))}
+.gt-num:last-child{border-bottom:0}
+.gt-num .k{display:block;font-size:calc(10.5px * var(--sc));color:var(--dim);font-weight:700;letter-spacing:.2px}
+.gt-num .v{display:block;color:#eaf2f8;line-height:1.5;margin-top:calc(1px * var(--sc))}
+.gt-judge{background:rgba(240,180,41,.09);border:calc(1px * var(--sc)) solid #8a6a14;border-radius:calc(14px * var(--sc));padding:calc(11px * var(--sc)) calc(12px * var(--sc));margin-bottom:calc(9px * var(--sc))}
+.gt-judge h3{margin:0 0 calc(5px * var(--sc));font-size:calc(12.5px * var(--sc));color:#f0b429}
+.gt-judge p{margin:0;font-size:calc(12px * var(--sc));line-height:1.6;color:#f6d4bb}
+.gt-open{display:block;text-align:center;background:var(--green);color:#fff;font-weight:700;border-radius:calc(11px * var(--sc));padding:calc(11px * var(--sc));font-size:calc(13px * var(--sc));text-decoration:none}
+.gt-hint{font-size:calc(10.5px * var(--sc));color:var(--dim);text-align:center;margin-top:calc(6px * var(--sc))}
 </style>
 </head>
 <body>
@@ -1560,6 +1586,7 @@ function renderCore(){
  else if(path==='/calc'){ html=calcView(); tab='calc'; }
  else if(path==='/guidelines'){ html=guidelinesView(); tab='guidelines'; }
  else if(path==='/guide'){ html=guideView(params.get('id')); tab='guidelines'; }
+ else if(path==='/gtopic'){ html=topicView(params.get('id')); tab='guidelines'; }
  else if(path==='/abx'){ html='<div id="view-abx"></div>'; tab='abx'; }
  else if(path==='/archive'){ html=archiveView(); }
  else if(path.indexOf('/arch/')===0){ html=archivedView(path.slice(6)); }
@@ -2498,14 +2525,72 @@ function gNeeds(id){ return ((protoData().needs_confirmation||[]).filter(functio
 function gIsEg(x){ const n=String((x&&x.source&&x.source.name)||''); return /^(EHC|EDA|Egyptian)/i.test(n)||/مصري/.test(n); }
 const GCAT={sepsis:'Sepsis',respiratory:'Respiratory',endocrine:'Endocrine',electrolytes:'Electrolytes',airway:'Airway',gi:'Gastrointestinal',neuro:'Neuro',sedation:'Sedation & analgesia',weaning:'Weaning',prophylaxis:'Prophylaxis',hematology:'Haematology',renal:'Renal','post-arrest':'Post-arrest'};
 function gCatLabel(k){ return GCAT[k]?GCAT[k]:k; }
+function gTopics(){ return (protoData().topics||[]); }
+function gTopic(id){ return gTopics().filter(function(t){ return t.id===id; })[0]||null; }
+function gTopicOrgOrder(){ const out=[]; gTopics().forEach(function(t){ if(out.indexOf(t.org)<0) out.push(t.org); }); return out; }
+function gTopFilter(q){
+ q=(q||'').trim().toLowerCase();
+ document.querySelectorAll('.gtopic').forEach(function(el){
+  const t=el.getAttribute('data-search')||'';
+  el.style.display=(!q||t.indexOf(q)>=0)?'':'none';
+ });
+ document.querySelectorAll('#gtopics .scard').forEach(function(card){
+  const rows=card.querySelectorAll('.gtopic');
+  let vis=0; rows.forEach(function(r){ if(r.style.display!=='none') vis++; });
+  card.style.display=vis?'':'none';
+ });
+}
+function gTopicList(){
+ let h='<div class="search" style="margin-bottom:calc(9px * var(--sc))"><input id="gtq" placeholder="ابحث في المواضيع \\ Search topics" oninput="gTopFilter(this.value)"></div>';
+ h+='<div id="gtopics">';
+ gTopicOrgOrder().forEach(function(org){
+  const list=gTopics().filter(function(t){ return t.org===org; });
+  const full=(list[0]||{}).org_full||'';
+  h+='<div class="scard"><div class="scard-h"><b>'+esc(org)+'</b><span class="num">'+list.length+'</span></div>';
+  if(full) h+='<div class="src2" style="font-size:calc(10.5px * var(--sc));color:var(--dim);margin:-4px 0 8px">'+esc(full)+'</div>';
+  h+=list.map(function(t){
+   const q=(t.topic_ar+' '+t.topic_en+' '+t.org+' '+t.src_title+' '+(t.points_ar||[]).join(' ')).toLowerCase();
+   return '<a class="gtopic" href="#/gtopic?id='+esc(t.id)+'" data-search="'+esc(q)+'"><div class="tx"><b>'+esc(t.topic_ar)+'</b>'+
+    '<span class="src">'+esc(t.topic_en)+' · '+esc(t.src_ver)+'</span></div>'+
+    '<span class="gsrcchip'+(t.org==='KDIGO'?' k':'')+'">'+esc(t.org)+'</span><span class="arrow">←</span></a>';
+  }).join('');
+  h+='</div>';
+ });
+ h+='</div>';
+ h+='<p class="ref">موضوع واحد لكل شاشة، ومصدر رسمي واحد بتاريخه. الملخص مكتوب بكلماتنا ومش منقول من الجايدلاين.</p>';
+ return h;
+}
+function topicView(id){
+ const t=gTopic(id);
+ let h='<a class="backlink" href="#/guidelines">← البروتوكولات \\ Guidelines</a>';
+ if(!t) return h+hdr('الموضوع مش موجود','Topic not found','');
+ h+='<div style="height:4px"></div>';
+ h+='<div class="gt-head"><h2>'+esc(t.topic_ar)+'</h2><span class="sub">'+esc(t.topic_en)+'</span>'+
+  '<div class="gt-meta"><span class="gsrcchip'+(t.org==='KDIGO'?' k':'')+'">'+esc(t.org)+' '+esc(t.src_ver)+'</span>'+
+  '<span class="gsrcchip">آخر تحقق '+esc(t.verified)+'</span>'+
+  (t.numflag?'<span class="gsrcchip w">الأرقام محتاجة تأكيد نهائي</span>':'')+'</div></div>';
+ h+='<div class="gt-sec"><h3>الملخص بكلماتنا</h3><ul>'+(t.points_ar||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>';
+ if((t.numbers||[]).length){
+  h+='<div class="gt-sec"><h3>الأرقام اللي في المصدر</h3>'+(t.numbers||[]).map(function(n){ return '<div class="gt-num" dir="rtl"><span class="k">'+esc(n.k)+'</span><span class="v">'+esc(n.v)+'</span></div>'; }).join('')+'</div>';
+ }
+ if(t.judge_ar) h+='<div class="gt-judge"><h3>نقطة اجتهاد — مش من المصدر</h3><p>'+esc(t.judge_ar)+'</p></div>';
+ h+='<div class="gt-sec"><h3>المصدر</h3><div style="font-size:calc(12px * var(--sc));line-height:1.6;color:#cddced">'+esc(t.src_title)+'<br><span style="color:var(--dim);font-size:calc(11px * var(--sc))">'+esc(t.org_full||t.org)+' · '+esc(t.src_ver)+' · اللينك والتاريخ اتأكدوا '+esc(t.verified)+'</span></div></div>';
+ h+='<a class="gt-open" href="'+esc(t.url)+'" target="_blank" rel="noopener">افتح المصدر الرسمي ↗</a>';
+ h+='<div class="gt-hint">الملخص مش بديل عن الجايدلاين · القرار للطبيب</div>';
+ const lk=(t.links||[]).map(function(pid){ const pr=protos().filter(function(x){ return x.id===pid; })[0]; if(!pr) return ''; return '<a class="chip" href="#/guide?id='+esc(pid)+'" style="margin:0 6px 6px 0;text-decoration:none">'+esc(pr.title_en)+' ←</a>'; }).filter(Boolean).join('');
+ if(lk) h+='<div class="gt-sec" style="margin-top:10px"><h3>مرتبط في التطبيق</h3><div>'+lk+'</div></div>';
+ return h;
+}
 function guidelinesView(){
  const list=protos(), refs=gRefs();
- const v=(UI.gview==='g')?'g':'p';
+ const v=(UI.gview==='g')?'g':(UI.gview==='t'?'t':'p');
  const cats=[]; list.forEach(function(x){ if(x.category&&cats.indexOf(x.category)<0) cats.push(x.category); });
- let h=hdr('البروتوكولات \\ Protocols',list.length+' protocols · '+refs.length+' guidelines','');
+ let h=hdr('البروتوكولات \\ Protocols',list.length+' protocols · '+refs.length+' guidelines · '+gTopics().length+' topics','');
  h+='<div class="chips" style="margin-bottom:calc(9px * var(--sc))">'+
   '<button class="chip'+(v==='p'?' on':'')+'" data-act="gview" data-v="p">Protocols · '+list.length+'</button>'+
-  '<button class="chip'+(v==='g'?' on':'')+'" data-act="gview" data-v="g">Guidelines · '+refs.length+'</button></div>';
+  '<button class="chip'+(v==='g'?' on':'')+'" data-act="gview" data-v="g">Guidelines · '+refs.length+'</button>'+
+  '<button class="chip'+(v==='t'?' on':'')+'" data-act="gview" data-v="t">المواضيع · '+gTopics().length+'</button></div>';
+ if(v==='t'){ return h+gTopicList(); }
  if(v==='g'){
   const egRefsG=refs.filter(function(g){return g.tier==='egyptian';}), intlG=refs.filter(function(g){return g.tier!=='egyptian';});
   const rowG=function(g){
