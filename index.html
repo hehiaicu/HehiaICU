@@ -2541,7 +2541,7 @@ function gTopFilter(q){
  });
 }
 function gTopicList(){
- let h='<div class="search" style="margin-bottom:calc(9px * var(--sc))"><input id="gtq" placeholder="ابحث في المواضيع \\ Search topics" oninput="gTopFilter(this.value)"></div>';
+ let h='<div class="search" style="margin-bottom:calc(9px * var(--sc))"><input id="gtq" placeholder="Search topics" oninput="gTopFilter(this.value)"></div>';
  h+='<div id="gtopics">';
  gTopicOrgOrder().forEach(function(org){
   const list=gTopics().filter(function(t){ return t.org===org; });
@@ -2550,14 +2550,14 @@ function gTopicList(){
   if(full) h+='<div class="src2" style="font-size:calc(10.5px * var(--sc));color:var(--dim);margin:-4px 0 8px">'+esc(full)+'</div>';
   h+=list.map(function(t){
    const q=(t.topic_ar+' '+t.topic_en+' '+t.org+' '+t.src_title+' '+(t.points_ar||[]).join(' ')).toLowerCase();
-   return '<a class="gtopic" href="#/gtopic?id='+esc(t.id)+'" data-search="'+esc(q)+'"><div class="tx"><b>'+esc(t.topic_ar)+'</b>'+
-    '<span class="src">'+esc(t.topic_en)+' · '+esc(t.src_ver)+'</span></div>'+
+   return '<a class="gtopic" href="#/gtopic?id='+esc(t.id)+'" data-search="'+esc(q)+'"><div class="tx"><b>'+esc(t.topic_en)+'</b>'+
+    '<span class="src">'+esc(t.topic_ar)+' · '+esc(t.org)+' '+esc(t.src_ver)+'</span></div>'+
     '<span class="gsrcchip'+(t.org==='KDIGO'?' k':'')+'">'+esc(t.org)+'</span><span class="arrow">←</span></a>';
   }).join('');
   h+='</div>';
  });
  h+='</div>';
- h+='<p class="ref">موضوع واحد لكل شاشة، ومصدر رسمي واحد بتاريخه. الملخص مكتوب بكلماتنا ومش منقول من الجايدلاين.</p>';
+ h+='<p class="ref">One topic per screen, one official source with its date. The summary is written in our own words, not copied from the guideline.</p>';
  return h;
 }
 function topicView(id){
@@ -2565,20 +2565,20 @@ function topicView(id){
  let h='<a class="backlink" href="#/guidelines">← البروتوكولات \\ Guidelines</a>';
  if(!t) return h+hdr('الموضوع مش موجود','Topic not found','');
  h+='<div style="height:4px"></div>';
- h+='<div class="gt-head"><h2>'+esc(t.topic_ar)+'</h2><span class="sub">'+esc(t.topic_en)+'</span>'+
+ h+='<div class="gt-head"><h2>'+esc(t.topic_en)+'</h2><span class="sub" dir="rtl">'+esc(t.topic_ar)+'</span>'+
   '<div class="gt-meta"><span class="gsrcchip'+(t.org==='KDIGO'?' k':'')+'">'+esc(t.org)+' '+esc(t.src_ver)+'</span>'+
-  '<span class="gsrcchip">آخر تحقق '+esc(t.verified)+'</span>'+
-  (t.numflag?'<span class="gsrcchip w">الأرقام محتاجة تأكيد نهائي</span>':'')+'</div></div>';
- h+='<div class="gt-sec"><h3>الملخص بكلماتنا</h3><ul>'+(t.points_ar||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>';
+  '<span class="gsrcchip">Checked '+esc(t.verified)+'</span>'+
+  (t.numflag?'<span class="gsrcchip w">Numbers need final check</span>':'')+'</div></div>';
+ h+='<div class="gt-sec"><h3>Summary in our words</h3><ul>'+(t.points||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>';
  if((t.numbers||[]).length){
-  h+='<div class="gt-sec"><h3>الأرقام اللي في المصدر</h3>'+(t.numbers||[]).map(function(n){ return '<div class="gt-num" dir="rtl"><span class="k">'+esc(n.k)+'</span><span class="v">'+esc(n.v)+'</span></div>'; }).join('')+'</div>';
+  h+='<div class="gt-sec"><h3>Numbers from the source</h3>'+(t.numbers||[]).map(function(n){ return '<div class="gt-num"><span class="k">'+esc(n.k)+'</span><span class="v">'+esc(n.v)+'</span></div>'; }).join('')+'</div>';
  }
- if(t.judge_ar) h+='<div class="gt-judge"><h3>نقطة اجتهاد — مش من المصدر</h3><p>'+esc(t.judge_ar)+'</p></div>';
- h+='<div class="gt-sec"><h3>المصدر</h3><div style="font-size:calc(12px * var(--sc));line-height:1.6;color:#cddced">'+esc(t.src_title)+'<br><span style="color:var(--dim);font-size:calc(11px * var(--sc))">'+esc(t.org_full||t.org)+' · '+esc(t.src_ver)+' · اللينك والتاريخ اتأكدوا '+esc(t.verified)+'</span></div></div>';
- h+='<a class="gt-open" href="'+esc(t.url)+'" target="_blank" rel="noopener">افتح المصدر الرسمي ↗</a>';
- h+='<div class="gt-hint">الملخص مش بديل عن الجايدلاين · القرار للطبيب</div>';
+ if(t.judge) h+='<div class="gt-judge"><h3>Judgement point — not from the source</h3><p>'+esc(t.judge)+'</p></div>';
+ h+='<div class="gt-sec"><h3>Source</h3><div style="font-size:calc(12px * var(--sc));line-height:1.6;color:#cddced">'+esc(t.src_title)+'<br><span style="color:var(--dim);font-size:calc(11px * var(--sc))">'+esc(t.org_full||t.org)+' · '+esc(t.src_ver)+' · link and date checked '+esc(t.verified)+'</span></div></div>';
+ h+='<a class="gt-open" href="'+esc(t.url)+'" target="_blank" rel="noopener">Open the official source ↗</a>';
+ h+='<div class="gt-hint">The summary is not a substitute for the guideline · the decision belongs to the clinician</div>';
  const lk=(t.links||[]).map(function(pid){ const pr=protos().filter(function(x){ return x.id===pid; })[0]; if(!pr) return ''; return '<a class="chip" href="#/guide?id='+esc(pid)+'" style="margin:0 6px 6px 0;text-decoration:none">'+esc(pr.title_en)+' ←</a>'; }).filter(Boolean).join('');
- if(lk) h+='<div class="gt-sec" style="margin-top:10px"><h3>مرتبط في التطبيق</h3><div>'+lk+'</div></div>';
+ if(lk) h+='<div class="gt-sec" style="margin-top:10px"><h3>Linked in the app</h3><div>'+lk+'</div></div>';
  return h;
 }
 function guidelinesView(){
@@ -2589,7 +2589,7 @@ function guidelinesView(){
  h+='<div class="chips" style="margin-bottom:calc(9px * var(--sc))">'+
   '<button class="chip'+(v==='p'?' on':'')+'" data-act="gview" data-v="p">Protocols · '+list.length+'</button>'+
   '<button class="chip'+(v==='g'?' on':'')+'" data-act="gview" data-v="g">Guidelines · '+refs.length+'</button>'+
-  '<button class="chip'+(v==='t'?' on':'')+'" data-act="gview" data-v="t">المواضيع · '+gTopics().length+'</button></div>';
+  '<button class="chip'+(v==='t'?' on':'')+'" data-act="gview" data-v="t">Topics · '+gTopics().length+'</button></div>';
  if(v==='t'){ return h+gTopicList(); }
  if(v==='g'){
   const egRefsG=refs.filter(function(g){return g.tier==='egyptian';}), intlG=refs.filter(function(g){return g.tier!=='egyptian';});
