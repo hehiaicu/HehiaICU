@@ -729,6 +729,38 @@ html,body{font-size:calc(17px * var(--sc))}
 .gt-judge p{margin:0;font-size:calc(12px * var(--sc));line-height:1.6;color:#f6d4bb}
 .gt-open{display:block;text-align:center;background:var(--green);color:#fff;font-weight:700;border-radius:calc(11px * var(--sc));padding:calc(11px * var(--sc));font-size:calc(13px * var(--sc));text-decoration:none}
 .gt-hint{font-size:calc(10.5px * var(--sc));color:var(--dim);text-align:center;margin-top:calc(6px * var(--sc))}
+
+.drugbtn.hasflag{border-color:#8a6a14;color:#f0d9a8}
+.drugbtn.hasflag.d{border-color:#e05555;color:#ffc9c9}
+/* ---------- drug safety gatekeeper ---------- */
+.safechip{display:inline-flex;align-items:center;gap:calc(4px * var(--sc));font-size:calc(11px * var(--sc));font-weight:700;padding:calc(3px * var(--sc)) calc(9px * var(--sc));border-radius:calc(20px * var(--sc));background:rgba(240,180,41,.16);border:calc(1px * var(--sc)) solid #8a6a14;color:#f0b429}
+.safechip.d{background:rgba(224,85,85,.16);border-color:#e05555;color:#ffb3b3}
+.safecard{background:var(--card);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(14px * var(--sc));padding:calc(10px * var(--sc));margin:calc(8px * var(--sc)) 0}
+.safehead{display:flex;align-items:baseline;justify-content:space-between;gap:calc(8px * var(--sc));margin-bottom:calc(7px * var(--sc))}
+.safehead b{font-size:calc(13.5px * var(--sc))}
+.safehead span{font-size:calc(11px * var(--sc));color:var(--muted)}
+.saferow{border-inline-start:calc(3px * var(--sc)) solid var(--dim);padding:calc(7px * var(--sc)) calc(9px * var(--sc));border-radius:calc(9px * var(--sc));background:var(--card2);margin-bottom:calc(6px * var(--sc))}
+.saferow.d{border-inline-start-color:#e05555}
+.saferow.w{border-inline-start-color:var(--gold)}
+.saferow.i{border-inline-start-color:#2f7fd0}
+.saferow.done{opacity:.62}
+.safetop{display:flex;align-items:flex-start;gap:calc(7px * var(--sc))}
+.safetop b{flex:1;min-width:0;font-size:calc(12.5px * var(--sc));line-height:1.35}
+.sevpill{flex:none;font-size:calc(9.5px * var(--sc));font-weight:700;padding:calc(1px * var(--sc)) calc(6px * var(--sc));border-radius:calc(5px * var(--sc));border:calc(1px * var(--sc)) solid}
+.sevpill.danger{background:rgba(224,85,85,.2);color:#ffb3b3;border-color:#e05555}
+.sevpill.warn{background:rgba(240,180,41,.16);color:#f0b429;border-color:#8a6a14}
+.sevpill.info{background:rgba(47,127,208,.18);color:#9fd8ff;border-color:#2f7fd0}
+.safewhy{font-size:calc(11px * var(--sc));color:#b9cadb;margin-top:calc(3px * var(--sc));line-height:1.5}
+.safeact{font-size:calc(11.5px * var(--sc));color:#ffd9a8;margin-top:calc(4px * var(--sc));line-height:1.5}
+.safesrc{display:flex;flex-wrap:wrap;gap:calc(5px * var(--sc));margin-top:calc(6px * var(--sc))}
+.safesrc .srcchip{font-size:calc(9.5px * var(--sc));color:#9fb3c8;border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(6px * var(--sc));padding:calc(1px * var(--sc)) calc(6px * var(--sc));background:var(--card)}
+.ackbtn{font-family:inherit;font-size:calc(10px * var(--sc));color:#9fb3c8;border:calc(1px * var(--sc)) dashed var(--line);border-radius:calc(6px * var(--sc));padding:calc(2px * var(--sc)) calc(7px * var(--sc));background:none;cursor:pointer}
+.saferest{font-size:calc(10.5px * var(--sc));color:var(--dim);margin:0 0 calc(6px * var(--sc))}
+.safebtn{width:100%;font-family:inherit;font-size:calc(12px * var(--sc));font-weight:600;color:#dbe7f1;background:var(--card2);border:calc(1px * var(--sc)) solid var(--line);border-radius:calc(10px * var(--sc));padding:calc(8px * var(--sc));cursor:pointer}
+.safedone{margin-top:calc(10px * var(--sc));border-top:calc(1px * var(--sc)) solid var(--line);padding-top:calc(8px * var(--sc))}
+.safedone>b{display:block;font-size:calc(12px * var(--sc));margin-bottom:calc(6px * var(--sc));color:var(--muted)}
+.mflag{display:inline-flex;align-items:center;justify-content:center;width:calc(18px * var(--sc));height:calc(18px * var(--sc));border-radius:50%;font-size:calc(10px * var(--sc));font-weight:700;margin-inline-start:calc(5px * var(--sc));background:rgba(224,85,85,.22);color:#ffb3b3;border:calc(1px * var(--sc)) solid #e05555}
+.mflag.w{background:rgba(240,180,41,.18);color:#f0b429;border-color:#8a6a14}
 </style>
 </head>
 <body>
@@ -767,7 +799,7 @@ const LAB_PANEL=[
  {g:'غازات الدم \\ ABG', items:[['ph','pH','','pH'],['po2','PaO2','mmHg','Partial pressure of oxygen'],['pco2','PaCO2','mmHg','Partial pressure of CO2'],['hco3','HCO3','mmol/L','Bicarbonate'],['be','BE','mmol/L','Base excess'],['lac','Lac','mmol/L','Lactate'],['o2sat','SaO2','%','Arterial oxygen saturation']]},
  {g:'وظائف الكبد \\ LFT', items:[['tp','TP','g/dL','Total protein'],['alb','Alb','g/dL','Albumin'],['tbil','TBil','mg/dL','Total bilirubin'],['dbil','DBil','mg/dL','Direct bilirubin'],['alt','ALT','U/L','Alanine aminotransferase (SGPT)'],['ast','AST','U/L','Aspartate aminotransferase (SGOT)'],['alp','ALP','U/L','Alkaline phosphatase']]},
  {g:'التجلط \\ Coagulation', items:[['pt','PT','sec','Prothrombin time'],['pc','PC','%','Prothrombin concentration'],['inr','INR','','International normalised ratio'],['ptt','PTT','sec','Partial thromboplastin time']]},
- {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L','Creatine phosphokinase'],['cpkmb','CK-MB','U/L','CK-MB fraction'],['ldh','LDH','U/L','Lactate dehydrogenase'],['trop','Trop','ng/mL','Troponin']]},
+ {g:'القلب \\ Cardiac', items:[['cpk','CPK','U/L','Creatine phosphokinase'],['cpkmb','CK-MB','U/L','CK-MB fraction'],['ldh','LDH','U/L','Lactate dehydrogenase'],['trop','Trop','ng/mL','Troponin'],['qtc','QTc','ms','Corrected QT interval (ECG)']]},
  {g:'الباقي \\ Others', items:[['glu','Glu','mg/dL','Blood glucose'],['ca','Ca','mg/dL','Calcium'],['mg','Mg','mg/dL','Magnesium'],['po4','PO4','mg/dL','Phosphate'],['crp','CRP','mg/L','C-reactive protein']]}
 ];
 const CRIT={k:[6,2.5],na:[155,120],hb:[null,7],plt:[null,20],ph:[null,7.2],glu:[500,50],lac:[4,null],inr:[5,null]};
@@ -1233,7 +1265,7 @@ function saveBanner(){
                  : '⚠ التخزين الحديث مش متاح على المتصفح ده — شغال على التخزين القديم بحد 5 ميجا \ IndexedDB unavailable — using the old 5 MB store'));
  el.onclick=function(){ window.__saveFail=false; window.__recovered=false; window.__corrupt=false; window.__storageNote=false; saveBanner(); };
 }
-const APP_BUILD='2026-12-26.2';
+const APP_BUILD='2026-12-26.3';
 let __fromStorage=false;
 function writeNow(){ __dirty=true; __unsaved=true; __writeChain=__writeChain.then(flushWrites,flushWrites); return __writeChain; }
 function fmtDur(s){ s=Math.max(0,Math.round(+s||0)); const m=Math.floor(s/60), r=s%60; return m+':'+String(r).padStart(2,'0'); }
@@ -2010,6 +2042,319 @@ function vasoBlock(p,bare){
  return bare? (head+one('nor','Noradrenaline')+one('dob','Dobutamine')) : ('<div class="scard">'+head+one('nor','Noradrenaline')+one('dob','Dobutamine')+'</div>');
 
 }
+/* ================= drug safety gatekeeper =================
+   Rules are written from KDIGO (CKD/AKI), ESC 2022 cardio-oncology (QTc),
+   ACCP/CHEST (anticoagulation) and product labels. They only read data the
+   patient already has: labs, active meds, weight, creatinine, allergy, dx. */
+const SAFETY_KEY='icu-safety';
+function safetyOn(){ return lsGet(SAFETY_KEY)!=='0'; }
+function safetyFlip(){ lsSet(SAFETY_KEY, safetyOn()?'0':'1'); render(true); toast(safetyOn()?'حارس الأمان شغال \\ Safety on':'حارس الأمان مقفول \\ Safety off'); }
+function medN(s){ return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+const SAFE_TAGS=[
+ ['spiron',/spironolactone|aldactone|spirolone|spirono|اسبيرونولاكتون/],
+ ['acei',/lisinopril|enalapril|perindopril|ramipril|captopril|quinapril|benazepril|fosinopril|trandolapril|zofenopril|cilazapril/],
+ ['arb',/losartan|valsartan|candesartan|irbesartan|telmisartan|olmesartan|azilsartan/],
+ ['kcl',/potassium chloride|potassium phosphate|\bkcl\b/],
+ ['tmp',/trimethoprim|cotrimoxazole|co trimoxazole|bactrim|septazole|septrin/],
+ ['heparin',/heparin|hepari/],
+ ['lmwh',/enoxaparin|clexane|dalteparin|tinzaparin|fondaparinux/],
+ ['warfarin',/warfarin|coumadin|marevan/],
+ ['antiplt',/aspirin|clopidogrel|ticagrelor|prasugrel|dipyridamole|cilostazol|aggrex|plavix|brilinta/],
+ ['carbapenem',/meropenem|imipenem|ertapenem|doripenem|meronem|ameropem|tienam/],
+ ['glyco',/vancomycin|teicoplanin|vancolon|vancomix|targocid/],
+ ['amino',/amikacin|gentamicin|tobramycin|streptomycin|neomycin|amikabiotic|garamycin|amikin/],
+ ['colistin',/colistin|colistimethate|colomycin|colimex/],
+ ['ampho',/amphotericin|fungizone|ambisome/],
+ ['acyclo',/acyclovir|aciclovir|ganciclovir/],
+ ['nsaid',/ibuprofen|diclofenac|ketorolac|naproxen|indomethacin|mefenamic|piroxicam|celecoxib|meloxicam|ketoprofen|brufen|cataflam|voltaren|toradol/],
+ ['metformin',/metformin|glucophage|cidophage|glucovance/],
+ ['qt',/ondansetron|granisetron|tropisetron|haloperidol|droperidol|amiodarone|amiron|azithromycin|clarithromycin|erythromycin|levofloxacin|ciprofloxacin|moxifloxacin|zithromax|klacid|erythrocin|tavanic/],
+ ['loop',/furosemide|frusemide|lasix|diusex|frusetone|torsemide|bumetanide/],
+ ['linezolid',/linezolid|zyvox/],
+ ['ssri',/fluoxetine|sertraline|paroxetine|citalopram|escitalopram|fluvoxamine|venlafaxine|duloxetine|amitriptyline|nortriptyline|imipramine|clomipramine/],
+ ['azole',/fluconazole|voriconazole|itraconazole|ketoconazole|posaconazole|diflucan/],
+ ['macrolide',/azithromycin|clarithromycin|erythromycin|zithromax|klacid/],
+ ['benzo',/midazolam|dormicum|midathetic|lorazepam|diazepam|clonazepam|alprazolam/],
+ ['ppi',/omeprazole|pantoprazole|esomeprazole|lansoprazole|rabeprazole|controloc|nexium|antopral/],
+ ['digoxin',/digoxin|lanoxin/],
+ ['theo',/theophylline|aminophylline/]
+];
+const SAFE_CLASSES=[
+ ['carbapenem','كاربابينيم'],['glyco','جليكوبيبتيد'],['amino','أمينوجليكوزيد'],['loop','مدر عروي'],
+ ['nsaid','NSAID'],['acei','ACEI'],['arb','ARB'],['benzo','بنزوديازيبين'],['ppi','PPI'],['ssri','SSRI']
+];
+function medTags(name){
+ const n=medN(name), out=[];
+ SAFE_TAGS.forEach(function(d){ if(d[1].test(n)) out.push(d[0]); });
+ return out;
+}
+function activeMeds(p){ return (p.meds||[]).filter(function(m){ return m.status!=='stopped' && String(m.name||'').trim(); }); }
+function latestLab(p,k){
+ const sets=labsSorted(p);
+ for(let i=sets.length-1;i>=0;i--){ const v=sets[i].vals?sets[i].vals[k]:''; if(v!==undefined&&v!==null&&String(v).trim()!==''){ const n=numParse(v); if(isFinite(n)) return {n:n,raw:String(v).trim(),set:sets[i]}; } }
+ return null;
+}
+function prevLab(p,k){
+ const sets=labsSorted(p); let seen=0;
+ for(let i=sets.length-1;i>=0;i--){ const v=sets[i].vals?sets[i].vals[k]:''; if(v!==undefined&&v!==null&&String(v).trim()!==''){ const n=numParse(v); if(!isFinite(n)) continue; seen++; if(seen===2) return {n:n,raw:String(v).trim(),set:sets[i]}; } }
+ return null;
+}
+function labWhen(l){ return l&&l.set?(fmtDate(l.set.date)+(l.set.time?' '+l.set.time:'')):''; }
+function safetyAckMap(p){ p.safety=p.safety||{}; p.safety.ack=p.safety.ack||{}; return p.safety.ack; }
+function safetyKey(a){ return a.id+'|'+a.sig; }
+function safetyAcked(p,a){ return !!safetyAckMap(p)[safetyKey(a)]; }
+function safetySetAck(p,a,on){
+ const m=safetyAckMap(p), k=safetyKey(a);
+ if(on) m[k]=Date.now(); else delete m[k];
+ p.updatedAt=new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ persist(); render(true);
+}
+function safetyAlerts(p){
+ const out=[]; if(!p) return out;
+ const add=function(o){ o.sig=String(o.sig||''); out.push(o); };
+ const act=activeMeds(p);
+ const onTag=function(t){ return act.filter(function(m){ return medTags(m.name).indexOf(t)>=0; }); };
+ const names=function(l){ return l.map(function(m){ return m.name; }).join(' · '); };
+ const crcl=crclOf(p);
+ const kL=latestLab(p,'k'), qL=latestLab(p,'qtc'), hbL=latestLab(p,'hb'), inrL=latestLab(p,'inr'), pltL=latestLab(p,'plt'), crL=latestLab(p,'creat');
+ const hbPrev=prevLab(p,'hb');
+ const wb=wtBasisOf(p);
+
+ /* ---- potassium ---- */
+ const kUp=[].concat(onTag('spiron'),onTag('acei'),onTag('arb'),onTag('tmp'),onTag('kcl'),onTag('heparin'));
+ if(kL&&kL.n>=5.5&&kUp.length){
+  add({id:'k_raise',sev:'danger',sig:kL.raw+'/'+kUp.length,
+   t:'بوتاسيوم '+kL.raw+' مع '+(kUp.length===1?'دوا واحد':kUp.length+' أدوية')+' بيرفع البوتاسيوم',
+   why:'آخر تحليل '+labWhen(kL)+' · '+names(kUp),
+   act:'راجع الأدوية دي فورًا · ECG · احصر كل مصادر البوتاسيوم (KCl في المحاليل).',
+   src:['KDIGO 2024','ملصق المنتج'],meds:kUp.map(function(m){return m.id;})});
+ }
+
+ /* ---- kidney ---- */
+ const carba=onTag('carbapenem');
+ if(crcl!==null&&crcl<30&&carba.length){
+  add({id:'crcl_carba',sev:'warn',sig:crcl+'/'+carba.length,
+   t:'CrCl '+crcl+' · '+names(carba),
+   why:'كرياتينين '+(crL?crL.raw:'—')+' · وزن '+numTxt(p.weight||'—')+(wb?' ('+wb.basis+' '+wb.w+' kg)':''),
+   act:'راجع الجرعة للـ CrCl ١٥–٢٩: ميروبينيم ٥٠٠ مجم كل ١٢ ساعة.',
+   src:['ملصق المنتج','KDIGO'],meds:carba.map(function(m){return m.id;})});
+ }
+ const glyco=onTag('glyco');
+ if(crcl!==null&&crcl<30&&glyco.length){
+  add({id:'crcl_glyco',sev:'warn',sig:crcl+'/'+glyco.length,
+   t:'CrCl '+crcl+' · '+names(glyco),
+   why:'كرياتينين '+(crL?crL.raw:'—')+' · وزن '+numTxt(p.weight||'—'),
+   act:'راجع الجرعة والتراكيز (AUC أو trough) · خطر تراكم وسمية كلوية.',
+   src:['ملصق المنتج','KDIGO'],meds:glyco.map(function(m){return m.id;})});
+ }
+ const amino=onTag('amino');
+ if(crcl!==null&&crcl<30&&amino.length){
+  add({id:'crcl_amino',sev:'warn',sig:crcl+'/'+amino.length,
+   t:'CrCl '+crcl+' · '+names(amino),
+   why:'كرياتينين '+(crL?crL.raw:'—'),
+   act:'مدّ الفاصل الزمني أو قلّل الجرعة · مستوى الدوا ووظيفة الكلى يوميًا.',
+   src:['ملصق المنتج','KDIGO'],meds:amino.map(function(m){return m.id;})});
+ }
+ const lmwh=onTag('lmwh');
+ if(crcl!==null&&crcl<30&&lmwh.length){
+  add({id:'crcl_lmwh',sev:'warn',sig:crcl+'/'+lmwh.length,
+   t:'CrCl '+crcl+' · '+names(lmwh),
+   why:'كرياتينين '+(crL?crL.raw:'—'),
+   act:'راجع الجرعة الوقائية/العلاجية · anti-Xa لو متاح.',
+   src:['ملصق المنتج','ACCP'],meds:lmwh.map(function(m){return m.id;})});
+ }
+ const nephro=[].concat(onTag('glyco'),onTag('amino'),onTag('colistin'),onTag('ampho'),onTag('acyclo'),onTag('nsaid'));
+ const rise=creatRise(p);
+ if(rise&&nephro.length){
+  add({id:'nephro_rise',sev:'warn',sig:rise.crit+'/'+nephro.length,
+   t:'كرياتينين طالع + '+names(nephro),
+   why:'من '+rise.prev+' إلى '+rise.cur+' ('+rise.crit+') · منذ '+rise.when,
+   act:'راجع الأدوية دي كسبب محتمل · سوائل/توقف الدوا النيتروتوكسيك لو ممكن.',
+   src:['KDIGO 2024'],meds:nephro.map(function(m){return m.id;})});
+ }
+ const metf=onTag('metformin');
+ if(crcl!==null&&crcl<30&&metf.length){
+  add({id:'metformin_crcl',sev:'danger',sig:crcl+'/'+metf.length,
+   t:'ميتفورمين مع CrCl '+crcl,
+   why:'كرياتينين '+(crL?crL.raw:'—')+' · الوزن '+numTxt(p.weight||'—'),
+   act:'أوقف الميتفورمين · خطر حماض لاكتيكي.',
+   src:['ملصق المنتج','KDIGO'],meds:metf.map(function(m){return m.id;})});
+ }
+ const nsaid=onTag('nsaid');
+ if(crcl!==null&&crcl<45&&nsaid.length){
+  add({id:'nsaid_crcl',sev:'warn',sig:crcl+'/'+nsaid.length,
+   t:'NSAID مع CrCl '+crcl,
+   why:'كرياتينين '+(crL?crL.raw:'—'),
+   act:'بلاش NSAID · استخدم باراسيتامول أو بديل حسب الحالة.',
+   src:['KDIGO 2024','ملصق المنتج'],meds:nsaid.map(function(m){return m.id;})});
+ }
+
+ /* ---- QT ---- */
+ const qt=onTag('qt');
+ if(qL&&qL.n>=500&&qt.length){
+  add({id:'qtc_high',sev:'danger',sig:qL.raw+'/'+qt.length,
+   t:'QTc '+qL.raw+' مع '+names(qt),
+   why:'ECG '+labWhen(qL),
+   act:'بديل أقل تأثيرًا على QT · ECG متكرر · صحّح K و Mg.',
+   src:['ESC 2022'],meds:qt.map(function(m){return m.id;})});
+ } else if(qL&&qL.n>=450&&qt.length>=2){
+  add({id:'qtc_border',sev:'warn',sig:qL.raw+'/'+qt.length,
+   t:'QTc '+qL.raw+' مع '+qt.length+' دوا بيطوّل QT',
+   why:'ECG '+labWhen(qL)+' · '+names(qt),
+   act:'قلّل عدد الأدوية اللي تطوّل QT · ECG متكرر.',
+   src:['ESC 2022'],meds:qt.map(function(m){return m.id;})});
+ }
+
+ /* ---- bleeding ---- */
+ const thinners=[].concat(onTag('heparin'),onTag('lmwh'),onTag('warfarin'),onTag('antiplt'));
+ const bleedEv=[];
+ if(hbL&&hbPrev&&(hbPrev.n-hbL.n)>=2) bleedEv.push('هيموجلوبين نازل من '+hbPrev.raw+' إلى '+hbL.raw);
+ if(inrL&&inrL.n>=5) bleedEv.push('INR '+inrL.raw);
+ if(pltL&&pltL.n<50) bleedEv.push('صفائح '+pltL.raw);
+ const evText=(p.events||[]).map(function(e){ return String(e.text||''); }).join(' ');
+ if(/bleed|نزيف|melena|hematemesis|haematemesis|hematuria|epistaxis|hematoma/i.test(evText)) bleedEv.push('حدث نزيف مسجّل');
+ if(thinners.length&&bleedEv.length){
+  add({id:'bleed_thinner',sev:'danger',sig:bleedEv.join(',')+'/'+thinners.length,
+   t:'مضاد تخثر/صفائح + علامات نزيف',
+   why:bleedEv.join(' · ')+' · '+names(thinners),
+   act:'راجع الاستمرار والجرعة · Hb وINR/anti-Xa · خطط للعكس لو نزيف نشط.',
+   src:['ACCP/CHEST','ملصق المنتج'],meds:thinners.map(function(m){return m.id;})});
+ }
+ const dxTxt=String((p.pres&&p.pres.dx)||'')+' '+evText;
+ if(/dvt|deep vein|pulmonary embol|\bpe\b|جلطة/i.test(dxTxt)&&bleedEv.length){
+  add({id:'dvt_bleed',sev:'danger',sig:bleedEv.join(','),
+   t:'جلطة (DVT/PE) + علامات نزيف',
+   why:bleedEv.join(' · '),
+   act:'وازن خطر النزيف مع الحاجة لمضاد التخثر · ناقش البديل (فلتر/جرعة أقل).',
+   src:['ACCP/CHEST'],meds:thinners.map(function(m){return m.id;})});
+ }
+
+ /* ---- interactions ---- */
+ const acei=onTag('acei'), arb=onTag('arb');
+ if(acei.length&&arb.length){
+  add({id:'acei_arb',sev:'warn',sig:acei.length+arb.length,
+   t:'ACEI + ARB مع بعض',
+   why:names(acei.concat(arb)),
+   act:'واحد بس · الازدواج بيزود خطر الكلى وفرط البوتاسيوم.',
+   src:['ملصق المنتج'],meds:acei.concat(arb).map(function(m){return m.id;})});
+ }
+ const loop=onTag('loop');
+ if(amino.length&&loop.length){
+  add({id:'amino_loop',sev:'warn',sig:amino.length+loop.length,
+   t:'أمينوجليكوزيد + مدر عروي',
+   why:names(amino.concat(loop)),
+   act:'زيادة خطر السمية السمعية والكلوية · راقب السمع والكرياتينين.',
+   src:['ملصق المنتج'],meds:amino.concat(loop).map(function(m){return m.id;})});
+ }
+ const lin=onTag('linezolid'), ssri=onTag('ssri');
+ if(lin.length&&ssri.length){
+  add({id:'linezolid_ssri',sev:'danger',sig:lin.length+ssri.length,
+   t:'لينيزوليد + مضاد اكتئاب',
+   why:names(lin.concat(ssri)),
+   act:'خطر سيروتونين · بديل أو مراقبة أعراض · راجع الطبيب المعالج.',
+   src:['ملصق المنتج'],meds:lin.concat(ssri).map(function(m){return m.id;})});
+ }
+ const warf=onTag('warfarin'), mac=onTag('macrolide'), az=onTag('azole'), amio=onTag('qt').filter(function(m){ return /amiodarone|amiron/i.test(m.name||''); });
+ if(warf.length&&(mac.length||az.length||amio.length)){
+  const bad=mac.concat(az,amio);
+  add({id:'warf_interact',sev:'warn',sig:bad.length,
+   t:'وارفارين + '+names(bad),
+   why:names(warf.concat(bad)),
+   act:'INR بعد ٣–٥ أيام · احتمال يحتاج تخفيض جرعة الوارفارين.',
+   src:['ACCP/CHEST','ملصق المنتج'],meds:warf.concat(bad).map(function(m){return m.id;})});
+ }
+ SAFE_CLASSES.forEach(function(c){
+  const grp=act.filter(function(m){ return medTags(m.name).indexOf(c[0])>=0; });
+  if(grp.length<2) return;
+  add({id:'dup_'+c[0],sev:'warn',sig:grp.length,
+   t:'تكرار نفس العائلة: '+c[1],
+   why:names(grp),
+   act:'راجع لو واحد منهم كافي · التكرار بيزود السمية من غير فايدة.',
+   src:['ملصق المنتج'],meds:grp.map(function(m){return m.id;})});
+ });
+
+ /* ---- allergy ---- */
+ if(String((p.safety&&p.safety.allergy)||'').trim()){
+  act.forEach(function(m){
+   const hit=allergyHits(p,m.name);
+   if(hit.length){
+    add({id:'allergy_'+m.id,sev:'danger',sig:hit.join(','),
+     t:'دوا داخل في الحساسية المسجّلة: '+m.name,
+     why:'الحساسية: '+p.safety.allergy+' · العائلة: '+hit.join(', '),
+     act:'أوقف الدوا وبدّله · راجع كل العائلة في الروشتة.',
+     src:['ملف المريض'],meds:[m.id]});
+   }
+  });
+ }
+ return out;
+}
+function safetyActive(p){ return safetyAlerts(p).filter(function(a){ return !safetyAcked(p,a); }); }
+function safetyCount(p){ if(!safetyOn()) return 0; return safetyActive(p).length; }
+function safetyBadge(p){
+ const n=safetyCount(p); if(!n) return '';
+ const danger=safetyActive(p).some(function(a){ return a.sev==='danger'; });
+ return '<span class="safechip'+(danger?' d':'')+'">⚠ '+n+' '+(n===1?'تحذير أمان':'تحذيرات أمان')+'</span>';
+}
+function safetyCard(p){
+ if(!safetyOn()) return '';
+ const list=safetyActive(p); if(!list.length) return '';
+ const show=list.slice(0,3);
+ let h='<div class="safecard"><div class="safehead"><b>أمان الأدوية \\ Drug safety</b><span>'+list.length+' نشِط</span></div>';
+ h+=show.map(function(a){ return safetyRow(a,false); }).join('');
+ if(list.length>3) h+='<div class="saferest">و'+(list.length-3)+' كمان</div>';
+ h+='<button class="safebtn" data-act="safetysheet">كل التحذيرات \\ All alerts</button></div>';
+ return h;
+}
+function safetyRow(a,full){
+ let h='<div class="saferow '+(a.sev==='danger'?'d':(a.sev==='warn'?'w':'i'))+'">';
+ h+='<div class="safetop"><b>'+esc(a.t)+'</b><span class="sevpill '+a.sev+'">'+(a.sev==='danger'?'خطر':(a.sev==='warn'?'تحذير':'متابعة'))+'</span></div>';
+ h+='<div class="safewhy" dir="rtl">'+esc(a.why)+'</div>';
+ if(full){
+  h+='<div class="safeact" dir="rtl">'+esc(a.act)+'</div>';
+  h+='<div class="safesrc">'+(a.src||[]).map(function(s){ return '<span class="srcchip">'+esc(s)+'</span>'; }).join('')+'</div>';
+ }
+ return h+'</div>';
+}
+function openSafetySheet(){
+ const p=curP(); if(!p){ toast('افتح ملف عيان الأول \\ Open a patient first'); return; }
+ if(!safetyOn()){ openModal('<h3>أمان الأدوية \\ Drug safety</h3><p class="demo">حارس الأمان مقفول من الإعدادات.</p><button class="btn ghost" data-act="closemodal">Close</button>'); return; }
+ const all=safetyAlerts(p);
+ const live=all.filter(function(a){ return !safetyAcked(p,a); });
+ const done=all.filter(function(a){ return safetyAcked(p,a); });
+ let h='<h3>أمان الأدوية \\ Drug safety</h3><p class="demo">'+esc(p.name||'')+' · bed '+esc((curBed()||{}).no||'—')+' · '+live.length+' نشِط من '+all.length+'</p>';
+ if(live.length){
+  h+=live.map(function(a){
+   return '<div class="saferow '+(a.sev==='danger'?'d':(a.sev==='warn'?'w':'i'))+'">'+
+    '<div class="safetop"><b>'+esc(a.t)+'</b><span class="sevpill '+a.sev+'">'+(a.sev==='danger'?'خطر':(a.sev==='warn'?'تحذير':'متابعة'))+'</span></div>'+
+    '<div class="safewhy" dir="rtl">'+esc(a.why)+'</div>'+
+    '<div class="safeact" dir="rtl">'+esc(a.act)+'</div>'+
+    '<div class="safesrc">'+(a.src||[]).map(function(s){ return '<span class="srcchip">'+esc(s)+'</span>'; }).join('')+
+     '<button class="ackbtn" data-act="safeack" data-k="'+esc(safetyKey(a))+'">تمت المراجعة</button></div></div>';
+  }).join('');
+ } else {
+  h+='<p class="demo">مفيش تحذيرات نشطة دلوقتي.</p>';
+ }
+ if(done.length){
+  h+='<div class="safedone"><b>اتشافت \\ Reviewed ('+done.length+')</b>';
+  h+=done.map(function(a){
+   return '<div class="saferow done"><div class="safetop"><b>'+esc(a.t)+'</b><button class="ackbtn" data-act="safeunack" data-k="'+esc(safetyKey(a))+'">رجّعها</button></div>'+
+    '<div class="safewhy" dir="rtl">'+esc(a.why)+'</div></div>';
+  }).join('');
+  h+='</div>';
+ }
+ h+='<p class="ref">القواعد مكتوبة من KDIGO و ESC و ACCP وملصقات المنتج. التطبيق بيقترح للمراجعة، والقرار للطبيب.</p>';
+ h+='<button class="btn ghost" data-act="closemodal">Close</button>';
+ openModal(h,true);
+}
+function safetyAckByKey(k,on){
+ const p=curP(); if(!p) return;
+ const m=safetyAckMap(p);
+ if(on) m[k]=Date.now(); else delete m[k];
+ persist(); render(true);
+ const el=document.querySelector('#modal .box');
+ if(el){ const sh=document.documentElement.scrollTop; openSafetySheet(); document.documentElement.scrollTop=sh; }
+}
+
 function bedCard(bed){
  const p=pOfBed(bed);
  if(!p) return '<div class="bed empty" data-act="newpt" data-bed="'+bed.id+'"><div class="btop"><div class="bname">Bed '+esc(bed.no)+' — empty</div><button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div><div class="bmeta">Tap to admit a patient</div></div>';
@@ -2019,7 +2364,7 @@ function bedCard(bed){
  '<div class="btop"><div class="bname">'+esc(p.name||'Unnamed')+'</div>'+(bg?'<span class="gchip" title="group">'+esc(bg)+'</span>':'')+'<button class="bno" data-act="editbedno" data-bed="'+bed.id+'">'+esc(bed.no)+'</button></div>'+
  '<div class="bmeta">'+esc(p.age||'—')+' y · ICU day '+icuDay(p)+' · adm '+fmtDate(p.adm)+'</div>'+
  (p.pres.dx?'<div class="bdx">'+esc(p.pres.dx)+'</div>':'')+
- '<div class="brow-c">'+(function(){ var c=courseInfo(p); return '<button class="cchip '+(c?c.key:'unset')+'" data-act="setcourse" data-bed="'+bed.id+'">'+(c?esc(c.label):'— set status —')+'</button>'; })()+'</div>'+
+ (safetyBadge(p)?'<div style="margin-top:7px">'+safetyBadge(p)+'</div>':'')+'<div class="brow-c">'+(function(){ var c=courseInfo(p); return '<button class="cchip '+(c?c.key:'unset')+'" data-act="setcourse" data-bed="'+bed.id+'">'+(c?esc(c.label):'— set status —')+'</button>'; })()+'</div>'+
  '<div class="ksum">'+
   '<div class="krow"><span>GCS</span><b>'+esc(v.gcs||'—')+'</b></div>'+
   '<div class="krow"><span>Resp</span><b>'+esc(respLine(p))+'</b></div>'+
@@ -2108,6 +2453,7 @@ function patientView(bedId){
  if(!p.safety.isolation) h+='<button class="chip ghost" data-act="editisolation">+ عزل \\ Isolation</button>';
  h+='</div>';
  h+='<div class="psub" style="margin:2px 0 8px;cursor:pointer" data-act="editweight" title="tap to change weight">Weight '+esc(p.weight||'—')+' kg</div>';
+ h+=safetyCard(p);
  const secs=[['today','اليوم','Today'],['history','التاريخ','History'],['presentation','الشكوى','Present.'],['labs','التحاليل','Labs'],['fluids','العلاج والسوائل','Meds & Fluids'],['radiology','الأشعة','Radiology'],['events','الأحداث','Events'],['consult','الاستشارات','Consults'],['plan','الخطة','Plan']];
  h+='<div class="pwrap"><nav class="rail">'+secs.map(function(s){
   return '<button class="railbtn'+(sec===s[0]?' on':'')+(s[1].length>10?' long':'')+'" data-act="sec" data-s="'+s[0]+'"><span class="r-ar" dir="rtl">'+s[1]+'</span><span class="r-en">'+s[2]+'</span></button>'; }).join('')+'</nav><div class="pbody">';
@@ -2234,9 +2580,15 @@ function sectionBody(p,sec,bed){
   const actM=meds.filter(function(m){return m.status!=='stopped';});
   const stopM=meds.filter(function(m){return m.status==='stopped';}).sort(function(a,b){return (b.end||'').localeCompare(a.end||'');});
   let h='<div class="scard"><div class="scard-h"><b>العلاج \\ Medications</b><span>'+actM.length+' active</span></div>';
+  const __sa=safetyOn()?safetyActive(p):[];
+  const __mflag=function(mid){ const a=__sa.filter(function(x){ return (x.meds||[]).indexOf(mid)>=0; });
+   if(!a.length) return {cls:'',pre:''};
+   const hard=a.some(function(x){ return x.sev==='danger'; });
+   return {cls:' hasflag'+(hard?' d':''),pre:'⚠ '}; };
   h+=actM.map(function(m){
+   const __f=__mflag(m.id);
    return '<div class="mrow"><div class="mrow1">'+
-    '<button class="chip drugbtn" data-act="pickmed" data-mid="'+m.id+'">'+esc(m.name||'دواء \\ Drug')+' ▾</button>'+
+    '<button class="chip drugbtn'+__f.cls+'" data-act="pickmed" data-mid="'+m.id+'">'+__f.pre+esc(m.name||'دواء \\ Drug')+' ▾</button>'+
     '<button class="stopbtn" data-act="stopmed" data-mid="'+m.id+'">إيقاف \\ Stop</button></div>'+
     '<div class="mrow2">'+
     '<input class="in sm2" style="flex:1;min-width:0" data-f="med.dose" data-mid="'+m.id+'" value="'+esc(m.dose)+'" placeholder="Dose e.g. 1 g">'+
@@ -2920,7 +3272,9 @@ function reportView(bedId){
  }
  const sMed=rptSec('Latest medicine patient on',ms.join(''));
  const sPlan=rptSec('Current plan',M.plan.length?'<ol class="rpt-num">'+M.plan.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>':'<div class="rpt-empty">—</div>');
- h+=rptPrune(sPatient+sHist+sMed+sAdm+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan);
+ const __safe=(safetyOn()?safetyActive(p):[]);
+ const sSafe=__safe.length?rptSec('أمان الأدوية \\ Drug safety',__safe.map(function(a){ return '<div class="rpt-line">'+(a.sev==='danger'?'⚠ ':'· ')+esc(a.t)+' — '+esc(a.why)+'</div>'; }).join('')):'';
+ h+=rptPrune(sPatient+sHist+sMed+sAdm+sSafe+sTl+sCur+sVit+sDev+sLabs+sMic+sImg+sFl+sPr+sPlan);
  h+='<div class="pactions"><button class="act" data-act="reppdf">Download PDF</button><button class="act" data-act="repimg">Download image</button></div>';
  return h;
 }
@@ -3628,6 +3982,10 @@ document.addEventListener('click', function(e){
  if(act==='sec'){ go('#/bed/'+(bed?bed.id:'')+'?s='+ds.s); return; }
  if(act==='openguidefile'){ const pid=UI.lastPid||localStorage.getItem('icu-last-pid'); const beds=(DB.beds||[]); const b=beds.filter(function(x){return x.pid===pid;})[0]||beds.filter(function(x){return x.id===localStorage.getItem('icu-last-bed');})[0]; if(b){ go('#/bed/'+b.id); } else { toast('افتح ملف عيان الأول \ Open a patient first'); } return; }
  if(act==='settings'){ openSettings(); return; }
+ if(act==='safetysheet'){ openSafetySheet(); return; }
+ if(act==='safetyflip'){ safetyFlip(); openSettings(); return; }
+ if(act==='safeack'){ safetyAckByKey(ds.k,true); return; }
+ if(act==='safeunack'){ safetyAckByKey(ds.k,false); return; }
  if(act==='dellegacy'){
   const t=(__storageMode==='idb')?lsGet(KEY):null;
   if(!t){ toast('مفيش نسخة قديمة \\ No old copy'); return; }
@@ -3710,7 +4068,8 @@ document.addEventListener('click', function(e){
   const mo={id:uid('m'),name:nm,dose:'',freq:'',status:'active',start:todayISO(),end:''};
   if(dd){ if(dd.fo&&dd.fo.length) mo.opts=dd.fo.slice(); if(dd.fr) mo.freq=dd.fr; if(dd.m) mo.meal=dd.m; }
   p.meds.push(mo);
-  persist(); render(); closeModal();
+  try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){}
+  persist(); render(true); closeModal();
   const q=document.getElementById('medq'); if(q) q.value='';
   return;
  }
@@ -4380,6 +4739,7 @@ function openSettings(){
  h+='<button class="btn sm3" data-act="exportjson" style="margin-bottom:7px">نسخة احتياطية \\ Backup (JSON)</button>';
  h+='<button class="btn sm3" data-act="importjson" style="margin-bottom:7px">استيراد \\ Import (JSON)</button>';
  h+='<button class="btn sm3" data-act="archive" style="margin-bottom:7px">Archived patients ('+DB.archive.length+')</button>';
+ h+='<button class="btn sm3" data-act="safetyflip" style="margin-bottom:7px">حارس أمان الأدوية: '+(safetyOn()?'شغال':'مقفول')+' \\ Drug safety: '+(safetyOn()?'on':'off')+'</button>';
  const __lg=(__storageMode==='idb')?lsGet(KEY):null;
  if(__lg) h+='<button class="btn sm3" data-act="dellegacy" style="margin-bottom:7px;color:#f0ce8b;border-color:#5c4a2c">امسح النسخة القديمة ('+(__lg.length<1024?(__lg.length+' بايت'):(Math.round(__lg.length/1024)+' ك.ب'))+') \\ Delete the old copy</button>';
  if(DB.demo!==false) h+='<button class="btn sm3" data-act="resetdemo" style="margin-bottom:11px;color:#f0ce8b;border-color:#5c4a2c">Reset demo data</button>';
@@ -4756,6 +5116,8 @@ function finalBlocks(p,bedNo){
  B.push({t:'sub',text:'Blood sugar'}); B.push({t:'line',text:M.sugar?(M.sugar+' mg/dL'):'—'});
  B.push({t:'h',text:'Prophylaxis'});
  B.push({t:'chips',items:M.proph.map(function(x){ return x.k+': '+x.v; })});
+ const __safe=(safetyOn()?safetyActive(p):[]);
+ if(__safe.length){ B.push({t:'h',text:'Drug safety'}); __safe.forEach(function(a){ B.push({t:'line',text:(a.sev==='danger'?'! ':'· ')+a.t+' — '+a.why}); }); }
  B.push({t:'h',text:'Current plan'});
  if(M.plan.length) B.push({t:'num',items:M.plan}); else B.push({t:'p',text:'—'});
  return B;
