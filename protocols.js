@@ -2223,38 +2223,46 @@ window.PROTOCOLS = {
   "org_full": "Surviving Sepsis Campaign (SCCM/ESICM)",
   "topic_en": "Sepsis and septic shock — first hours",
   "topic_ar": "الإنتان والصدمة الإنتانية",
-  "src_title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
-  "src_ver": "2021",
-  "src_date": "2021",
-  "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-guidelines-2021",
+  "src_title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026 (Intensive Care Med 52:863–936)",
+  "src_ver": "2026",
+  "src_date": "2026-03-23",
+  "url": "https://survivingsepsis.org/survivingsepsiscampaign/guidelines-and-resources/surviving-sepsis-campaign-adult-guidelines",
   "verified": "2026-12-26",
   "numflag": false,
   "points": [
-   "Sepsis is infection plus organ dysfunction. Septic shock is needing a vasopressor to hold pressure with a raised lactate.",
-   "Crystalloid in the first 3 hours with repeated reassessment, not a blind fixed pour.",
-   "Noradrenaline is the first vasopressor; vasopressin is added at high doses.",
-   "Antibiotics within one hour in shock, with cultures taken first when that does not delay them.",
-   "Lactate is followed as a marker of response, not used as a diagnosis on its own."
+   "Sepsis is infection with organ dysfunction; septic shock is the subset with circulatory dysfunction and a higher risk of death. The panel asks for a plain label on the chart: definite, probable, possible or unlikely sepsis.",
+   "Treatment is an emergency and starts before the diagnosis is certain. Antimicrobials go immediately, ideally within the first hour, in septic shock and in probable or definite sepsis; possible sepsis without shock gets a time-limited rapid work-up, and antimicrobials within 3 hours of first suspicion if concern for infection persists.",
+   "Blood cultures before antibiotics when that does not delay them. Lactate is measured as a marker of hypoperfusion, and capillary refill can be used alongside it.",
+   "Fluids: at least 30 mL/kg of crystalloid in the first 3 hours for hypoperfusion or shock, a balanced solution rather than saline, then reassess instead of pouring more.",
+   "Noradrenaline first, and it can be started peripherally while central access is being arranged. MAP target 65 mmHg, and 60–65 in patients 65 or older. Hydrocortisone when shock persists on vasopressors."
   ],
   "numbers": [
    {
-    "k": "MAP",
-    "v": "≥65 mmHg"
+    "k": "MAP target",
+    "v": "65 mmHg (60–65 if 65 years or older)"
    },
    {
     "k": "Fluids",
     "v": "at least 30 mL/kg crystalloid in the first 3 hours"
    },
    {
-    "k": "Septic shock (Sepsis-3)",
-    "v": "vasopressor to keep MAP ≥65 mmHg + lactate >2 mmol/L after adequate fluids"
+    "k": "Antibiotics",
+    "v": "immediately, ideally within 1 hour of recognition"
+   },
+   {
+    "k": "Possible sepsis, no shock",
+    "v": "rapid work-up, then antimicrobials within 3 hours of first suspicion if concern persists"
+   },
+   {
+    "k": "Lactate",
+    "v": ">2 mmol/L with a vasopressor requirement defines septic shock (Sepsis-3)"
    },
    {
     "k": "Hydrocortisone",
-    "v": "200 mg/day IV (50 mg every 6 h or infusion) when shock persists on vasopressors"
+    "v": "200 mg/day IV when shock persists on vasopressors"
    }
   ],
-  "judge": "The empirical antibiotic choice is entirely local and antibiogram-driven — see the Antibiotics tab and the Egyptian policy.",
+  "judge": "The empirical antibiotic choice is entirely local and antibiogram-driven — see the Antibiotics tab and the Egyptian policy. How much fluid a heart-failure or dialysis patient takes, and when to stop, is a bedside decision.",
   "links": [
    "sepsis_septic_shock"
   ]
